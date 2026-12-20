@@ -1,0 +1,93 @@
+package kg.ecla.astra.model;
+
+import java.util.List;
+import java.util.ArrayList;
+
+/** IDs 0..14 are stable database keys. Each course has three introductory lessons. */
+public record Lesson(int id,boolean en) {
+    public static final List<String> LANGUAGES=List.of("Java","Python","JavaScript","C++","C#");
+    public int course(){return id/3;}
+    public int topic(){return id%3;}
+    public String language(){return LANGUAGES.get(course());}
+    private String t(String ru,String english){return en?english:ru;}
+    public String title(){return switch(topic()){
+        case 0 -> t("Переменные","Variables");
+        case 1 -> t("Условия","Conditions");
+        default -> t("Циклы","Loops");
+    };}
+    public String question(){return switch(topic()){
+        case 0 -> t("Как обновить счёт игрока и сохранить новое значение?","How do you update a player’s score?");
+        case 1 -> t("Когда заказ получит скидку?","When does an order qualify for a discount?");
+        default -> t("Как повторить действие, записав его один раз?","How can one line run several times?");
+    };}
+    public String theory(){return switch(topic()){
+        case 0 -> t("Переменная — это имя для значения. В начале score хранит 3. Запись score += 2 означает score = score + 2. Сначала считаем сумму, потом заменяем прежнее значение. На экране появится 5.",
+            "A variable names a value. At first score holds 3. Writing score += 2 means score = score + 2. Calculate the sum, then replace the old value. The program prints 5.");
+        case 1 -> t("Условие if решает, выполнять ли команду. Цена 5 больше порога 3, поэтому мы вычитаем 1. При равенстве строгое сравнение > ложно, и цена останется прежней.",
+            "An if statement decides whether a command runs. The price 5 exceeds 3, so we subtract 1. Equal values fail the strict > comparison and the price stays unchanged.");
+        default -> t("Цикл for повторяет команду. Счётчик i принимает значения 0, 1 и 2. На каждом шаге заряд растёт на 2. Начинаем с 1 и получаем 3, 5, затем 7. При i = 3 повторения заканчиваются.",
+            "A for loop repeats a command. The counter i takes the values 0, 1 and 2. Charge increases by 2 each time. Starting at 1, we get 3, 5 and 7. The loop ends before a fourth step.");
+    };}
+    public String syntax(){return switch(course()){
+        case 0 -> t("int хранит целые числа. System.out.println выводит значение и переводит строку.","int stores whole numbers. System.out.println prints a value and ends the line.");
+        case 1 -> t("В Python не пишут int перед именем. Отступы показывают, какие команды входят в блок.","Python infers the type. Indentation determines which statements belong to a block.");
+        case 2 -> t("let позволяет присваивать новое значение. console.log выводит его в консоль.","let allows reassignment. console.log prints to the console.");
+        case 3 -> t("В C++ оператор << передаёт значение в поток вывода std::cout.","In C++, << sends the value to the std::cout output stream.");
+        default -> t("В C# важен регистр букв. Console.WriteLine начинается с заглавной C.","C# is case sensitive. Console.WriteLine starts with an uppercase C.");
+    };}
+    public String name(){return List.of("score","price","charge").get(topic());}
+    public int initial(boolean practice){
+        if(!practice)return new int[]{3,5,1}[topic()];
+        return new int[][]{{6,8,2},{10,3,4},{4,9,3},{7,6,5},{5,2,8}}[course()][topic()];
+    }
+    public int parameter(){return topic()==0?2:3;}
+    public int result(boolean practice,int value){
+        int x=initial(practice);
+        return switch(topic()){case 0 -> x+value;case 1 -> x>value?x-1:x;default -> x+2*value;};
+    }
+    public int answer(){return result(true,parameter());}
+    public List<Integer> choices(){
+        int x=initial(true);
+        var options=new ArrayList<>(switch(topic()){
+            case 0 -> List.of(x,x+4);
+            case 1 -> List.of(x==answer()?x-1:x,x+1);
+            default -> List.of(x+4,x+8);
+        });
+        options.add((course()+topic()+1)%3,answer());
+        return options;
+    }
+    public String code(boolean practice,int value){
+        String n=name();
+        boolean py=course()==1;
+        String first=(py?"":course()==2?"let ":"int ")+n+" = "+initial(practice)+(py?"":";");
+        String middle=switch(topic()){
+            case 0 -> n+" += "+value+(py?"":";");
+            case 1 -> py?"if price > "+value+":\n    price -= 1":"if (price > "+value+") {\n    price -= 1;\n}";
+            default -> py?"for i in range("+value+"):\n    charge += 2":"for ("+(course()==2?"let":"int")+" i = 0; i < "+value+"; i++) {\n    charge += 2;\n}";
+        };
+        String out=switch(course()){
+            case 0 -> "System.out.println("+n+");"; case 1 -> "print("+n+")";
+            case 2 -> "console.log("+n+");"; case 3 -> "std::cout << "+n+";"; default -> "Console.WriteLine("+n+");";
+        };
+        return first+"\n"+middle+"\n"+out;
+    }
+    public String challenge(){return switch(topic()){
+        case 0 -> t("У игрока 3 очка. Подбери бонус, чтобы получить 10.","Choose a bonus that takes the score from 3 to 10.");
+        case 1 -> t("Найди минимальный порог, при котором цена останется равна 5.","Find the smallest threshold that keeps the price at 5.");
+        default -> t("Сколько повторений нужно для заряда 11?","How many iterations bring the charge to 11?");
+    };}
+    public boolean reached(int v){return v==(topic()==0?7:5);}
+    public String hint(){return switch(topic()){
+        case 0 -> t("Прибавь 2 к начальному значению один раз.","Add 2 to the starting value once.");
+        case 1 -> t("Сравни цену с 3. При равенстве скидки нет.","Compare the price with 3. Equal values do not trigger a discount.");
+        default -> t("Учти повторение с i = 0. Всего их три.","Count the iteration at i = 0. There are three iterations.");
+    };}
+    public String calculation(boolean practice,int v){
+        int x=initial(practice);
+        return switch(topic()){
+            case 0 -> x+" + "+v+" = "+(x+v);
+            case 1 -> x+" > "+v+" → "+(x>v)+"   ·   price = "+result(practice,v);
+            default -> x+" + 2 × "+v+" = "+(x+2*v);
+        };
+    }
+}

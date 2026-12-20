@@ -21,13 +21,14 @@ public class App extends Application {
     private final Path folder;
     public App(){this(Path.of(System.getProperty("user.home"),".astracode"));}
     App(Path folder){this.folder=folder;}
-    public boolean english,dark;
+    public boolean english,dark=true,motion=true;
+    public static final java.util.List<String> MARKS=java.util.List.of("Navi","Fold","Orbit","Byte","Spark","Script");
     public int goal=3;
     private int mark;
     public int mark(){return mark;}
     public void setMark(int value) throws java.io.IOException{
-        if(value<0||value>2)throw new IllegalArgumentException();
-        Files.writeString(folder.resolve("appearance.txt"), Integer.toString(value));
+        if(value<0||value>=MARKS.size())throw new IllegalArgumentException();
+        Files.writeString(folder.resolve("navi-symbol.txt"), Integer.toString(value));
         mark=value;
         applyIcon();
     }
@@ -55,10 +56,11 @@ public class App extends Application {
             db=new Database(folder.resolve("study.db"));
             users=new UserDao(db,Clock.systemUTC());
             stage.setTitle("AstraCode");
-            Path appearance=folder.resolve("appearance.txt");
+            Path appearance=folder.resolve("navi-symbol.txt");
             if(Files.isRegularFile(appearance)){
-                try{mark=switch(Files.readString(appearance).strip()){case "1"->1;case "2"->2;default->0;};}
-                catch(java.io.IOException ignored){mark=0;}
+                try{int saved=Integer.parseInt(Files.readString(appearance).strip());
+                    if(saved>=0&&saved<MARKS.size())mark=saved;}
+                catch(java.io.IOException|NumberFormatException ignored){mark=0;}
             }
             applyIcon();
             stage.setMinWidth(940);stage.setMinHeight(660);

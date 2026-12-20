@@ -31,3 +31,15 @@ OpenAI Codex (GPT-6). Prompt summary — Restore recognizable course logos, impr
 ## December 20, 2026 — Sign-in and identity, version 1.0.2
 
 OpenAI Codex (GPT-6). Prompt summary — Keep the five course cards, replace the flower icon and bracket graphic, and redesign sign-in. Created the folded swift mark and illustrated landscape, added field labels and a show-password control. Fixed a stretched sun after reviewing screenshots. Checked both themes, password visibility, five automated tests, seven Windows icon sizes and startup of the packaged app. Rebuilt the guide from isolated test data.
+
+## December 20, 2026 — Navi and the capstone review
+
+OpenAI. (2026, December 20). *Codex* (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Keep the cat covering its eyes, bring the approved animations and six A symbols into JavaFX, check Git history and follow the original capstone brief. Create a private GitHub repository and push the reviewed history.
+
+Kept the five course cards and the existing account and storage model. Replaced the mountain graphics with layered artwork and JavaFX timelines. A login field focus change controls the paws. The greeting preview displays a string and runs no arbitrary code. The six symbols are selectable in Profile. The executable keeps the Navi symbol.
+
+The assistant initially assumed a light theme after logout in ScreenCheck. The test failed because the previous screen had selected dark mode. Changed the test to assert the retained dark state. The first illustration export also clipped the paw at the SVG origin. Shifted the artwork into its canvas and compensated in JavaFX. Inspected the registration, covered eyes, home and profile screenshots. All four StorageTest cases and ScreenCheck passed. Built the Windows package, launched its bundled app and checked the eight guide pages.
+
+The repository was first pushed on December 20. Local commit dates were preserved. A clean Windows installation, instructor access, personal review and the student-recorded demo remain pending.

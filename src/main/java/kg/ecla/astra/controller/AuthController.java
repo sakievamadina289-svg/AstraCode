@@ -10,10 +10,13 @@ import java.nio.file.Path;
 import javafx.stage.FileChooser;
 
 public class AuthController {
-    @FXML private Label brand,heading,message,caption,sample,sampleCaption,userLabel,passLabel,repeatLabel,safety;
+    @FXML private Label brand,heading,message,caption,sample,userLabel,passLabel,repeatLabel,safety;
     @FXML private TextField username,revealed;
     @FXML private PasswordField password,confirm;
-    @FXML private Button submit,language,theme,restore,eye;
+    @FXML private Button submit,language,theme,restore,eye,run,motion;
+    @FXML private StackPane stageArt;
+    private Navi navi;
+    private final javafx.animation.PauseTransition reset=new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2.4));
     @FXML private VBox form;
     
     private App app;
@@ -23,6 +26,17 @@ public class AuthController {
     public void init(App app,UserDao users,boolean create){
         this.app=app;this.users=users;this.create=create;
         brand.setGraphic(Ui.picture("concept-"+app.mark(),35));
+        navi=new Navi(app.mark(),app.motion);
+        stageArt.getChildren().add(navi);
+        var root=app.window().getScene().getRoot();
+        root.setOnMouseMoved(e->navi.watch(2*e.getSceneX()/root.getLayoutBounds().getWidth()-1,
+                2*e.getSceneY()/root.getLayoutBounds().getHeight()-1));
+        for(var field:new Control[]{password,revealed,confirm,eye}){
+            field.focusedProperty().addListener((o,a,b)->javafx.application.Platform.runLater(()->
+                navi.coverEyes(password.isFocused()||revealed.isFocused()||confirm.isFocused()||eye.isFocused())));
+        }
+        username.textProperty().addListener((o,a,b)->sampleLine());
+        reset.setOnFinished(e->sampleLine());
         brand.setGraphicTextGap(10);
         userLabel.setLabelFor(username);passLabel.setLabelFor(password);repeatLabel.setLabelFor(confirm);
         repeatLabel.setVisible(create);repeatLabel.setManaged(create);
@@ -51,8 +65,11 @@ public class AuthController {
     private void labels(){
         heading.setText(create?t("Создать аккаунт","Create account"):t("С возвращением","Welcome back"));
         caption.setText(create?t("Один локальный профиль. Сохрани пароль — его нельзя восстановить.","One local profile. Keep your password safe. It cannot be recovered."):t("Войди, чтобы продолжить обучение.","Sign in to continue learning."));
-        sample.setText(t("print(\"Привет, мир!\")","print(\"Hello, world!\")"));
-        sampleCaption.setText(t("Python   /   Первая строка кода","Python   /   Your first line of code"));
+        sampleLine();
+        motion.setText(app.motion?"Ⅱ":"▷");
+        motion.setAccessibleText(app.motion?t("Остановить анимацию","Pause motion"):t("Включить анимацию","Resume motion"));
+        motion.setTooltip(new Tooltip(motion.getAccessibleText()));
+        run.setAccessibleText(t("Показать результат print","Preview print output"));
         safety.setText(t("Данные хранятся на этом компьютере","Your data stays on this computer"));
         userLabel.setText(t("Имя пользователя","Username"));
         passLabel.setText(t("Пароль","Password"));
@@ -64,6 +81,25 @@ public class AuthController {
         submit.setText(create?t("Создать аккаунт","Create account"):t("Войти","Sign in"));
         restore.setText(t("У меня есть резервная копия","Restore an existing backup"));
         language.setText(app.english?"RU":"EN");theme.setText(app.dark?"☀":"☾");message.setText("");
+    }
+    private String greeting(){
+        String name=username.getText().strip();
+        if(name.isEmpty())name=t("мир","World");
+        if(name.codePointCount(0,name.length())>14)name=name.substring(0,name.offsetByCodePoints(0,14))+"…";
+        return t("Привет, ","Hello, ")+name+"!";
+    }
+    private void sampleLine(){
+        reset.stop();
+        sample.setText("print(\""+greeting().replace("\\","\\\\").replace("\"","\\\"")+"\")");
+    }
+    @FXML private void run(){
+        sample.setText(greeting());
+        navi.celebrate();reset.playFromStart();
+    }
+    @FXML private void motion(){
+        app.motion=!app.motion;
+        navi.setMotion(app.motion);
+        labels();
     }
     @FXML private void language(){app.english=!app.english;labels();}
     @FXML private void theme(){app.dark=!app.dark;app.theme();labels();}

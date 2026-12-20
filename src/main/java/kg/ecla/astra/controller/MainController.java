@@ -120,7 +120,7 @@ public class MainController {
         var copy=box("heroCopy",row(languageIcon(current.course(),25),label(tag(current),"tag")),
                 label(current.title(),"heroTitle"),label(current.question(),"description"),start);
         copy.setAlignment(Pos.CENTER_LEFT);copy.setPrefWidth(480);copy.setMinWidth(335);
-        var hero=row(copy,gap());hero.getStyleClass().add("hero");
+        var hero=row(copy,gap(),new Navi(app.mark(),app.motion));hero.getStyleClass().add("hero");
         var corners=new javafx.scene.shape.Rectangle();
         corners.widthProperty().bind(hero.widthProperty());
         corners.heightProperty().bind(hero.heightProperty());
@@ -365,12 +365,11 @@ public class MainController {
         var status=label("","good");
         var settings=box("card",label(name,"heading"),row(label(t("Заданий в день","Exercises per day"),"body"),goal,
             button(t("Сохранить","Save"),"outline",()->{app.goal=goal.getValue();app.preferences();status.setText(t("Сохранено","Saved"));})));
-        var marks=row();
-        for(int i=0;i<3;i++){
+        var marks=new FlowPane(8,8);
+        for(int i=0;i<App.MARKS.size();i++){
             int variant=i;
-            var option=button(List.of("Blue","Iris","Teal").get(i),app.mark()==i?"selected":"outline",()->{
+            var option=button(App.MARKS.get(i),app.mark()==i?"selected":"outline",()->{
                 app.setMark(variant);
-                app.goal=goal.getValue();app.preferences();
                 render();
             });
             option.setGraphic(picture("concept-"+i,36));

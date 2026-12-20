@@ -56,6 +56,9 @@ class ScreenCheck {
             fx(()->{app=new App(dir);stage=new Stage();app.start(stage);});
             fx(()->{
                 shot("register");
+                ((Button)root().lookup("#motion")).fire();
+                ((Button)root().lookup("#motion")).fire();
+                click("☀");
                 ((TextField)root().lookup("#username")).setText("Madina");
                 for(String key:new String[]{"#password","#confirm"})((TextField)root().lookup(key)).setText("example-only");
                 clickEye();
@@ -88,7 +91,9 @@ class ScreenCheck {
                 table.getSelectionModel().select(0);shot("notes");click("Статистика");
             });
             fx(()->{shot("stats");click("M");});
-            fx(()->{click("Iris");assertEquals(1,app.mark());click("Teal");assertEquals(2,app.mark());click("Blue");shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));shot("login");});
+            fx(()->{for(int i=0;i<App.MARKS.size();i++){click(App.MARKS.get(i));assertEquals(i,app.mark());}click("Navi");shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));assertTrue(app.dark);shot("login");((TextField)root().lookup("#password")).requestFocus();});
+            Thread.sleep(600);
+            fx(()->{shot("covered");});
             fx(()->{
                 click("EN");
                 ((TextField)root().lookup("#username")).setText("Madina");

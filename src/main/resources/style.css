@@ -135,14 +135,11 @@
 .table-row-cell:filled:selected .table-cell {-fx-text-fill:-ink;}
 .welcome {-fx-background-color:-paper;}
 .welcome.dark {-fx-background-color:#080809;}
-.landscape {
- -fx-background-image:url("icons/dawn.png");-fx-background-position:center center;
- -fx-background-size:cover;-fx-background-repeat:no-repeat;-fx-padding:34 42 38 42;-fx-spacing:6;
- -fx-background-color:#0c1c42;
-}
-.signature {-fx-text-fill:white;-fx-font-size:25px;-fx-font-weight:bold;}
-.sample {-fx-font-family:Consolas;-fx-text-fill:white;-fx-font-size:23px;-fx-font-weight:bold;}
-.sampleCaption {-fx-text-fill:#cbd8ff;-fx-font-size:14px;}
+ .naviPanel {-fx-padding:18 16 45 30;-fx-background-color:radial-gradient(center 50% 55%, radius 49%,#dbe3ff,transparent);}
+.dark .naviPanel {-fx-background-color:radial-gradient(center 50% 56%, radius 50%,#343d99,#181b43 50%,transparent);}
+.signature {-fx-font-size:24px;-fx-font-weight:bold;}
+.sample {-fx-font-family:Consolas;-fx-font-size:18px;}
+.button.runSample {-fx-background-radius:30;-fx-border-radius:30;-fx-border-color:-line;-fx-padding:5 10;}
 .loginTools {-fx-padding:16 22 8 0;}
 .loginTools .button {-fx-background-color:-canvas;-fx-border-color:-line;-fx-padding:7 12;}
 .accountForm {-fx-padding:0 14 8 14;}
@@ -158,10 +155,5 @@
 .safety {-fx-padding:9 0 24 0;}
 .securityText {-fx-font-size:13px;-fx-text-fill:-dim;-fx-graphic-text-gap:8;}
 .securityText .glyph {-fx-stroke-width:1.35;}
-.hero,.dark .hero {
- -fx-background-color:-paper;-fx-background-image:url("icons/range.png");
- -fx-background-size:69% auto;-fx-background-position:right center;-fx-background-repeat:no-repeat;
- -fx-border-width:0;-fx-padding:21 34;-fx-min-height:235;
-}
+ .hero,.dark .hero {-fx-padding:12 34;-fx-min-height:235;-fx-pref-height:245;}
 .heroCopy .description {-fx-max-width:395;}
-

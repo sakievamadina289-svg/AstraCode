@@ -22,11 +22,11 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Swift. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Navi. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
-The swift symbol, dawn illustration and mountain banner are drawn locally by tools/graphics.cjs. The profile selector changes the in-app symbol. The Windows executable uses the blue icon. Language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs with Node, playwright-core and Edge.
+Navi and the six A symbols are rendered into transparent layers using tools/navi.cjs. The app animates these layers directly with JavaFX. On the login screen, click the play button to preview the output of a greeting. No user code is executed. Select a logo in Profile. The executable and Windows shortcut keep the Navi mark. Language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs followed by tools/navi.cjs with Node, playwright-core and Edge. The second step replaces legacy branding.
 
 ## Data and features
 
@@ -43,10 +43,13 @@ Opening Notes joins notes to lessons. The table supports add, edit, confirmed de
 
 ## Project materials
 
+- [Repository](https://github.com/sakievamadina289-svg/AstraCode)
+- [Capstone status and evidence](CAPSTONE.md)
+
 - [M1 proposal](docs/AstraCode-M1.pdf)
 - [Illustrated Windows guide](docs/AstraCode-Guide.pdf)
 - [AI log](AI_LOG.md)
 - [Russian walkthrough for code review](WALKTHROUGH-RU.md)
 - [Demo and presentation outline](DEMO.md)
 
-The student-narrated screencast, final slides, clean Windows installation check, GitHub links and Moodle submission are outstanding. No screencast URL is available yet.
+The student-narrated screencast, final slides, clean Windows installation check, instructor access and the GitHub Release and Moodle submission are outstanding. No screencast URL is available yet.

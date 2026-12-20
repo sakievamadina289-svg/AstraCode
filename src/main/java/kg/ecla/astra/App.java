@@ -23,6 +23,25 @@ public class App extends Application {
     App(Path folder){this.folder=folder;}
     public boolean english,dark;
     public int goal=3;
+    private int mark;
+    public int mark(){return mark;}
+    public void setMark(int value) throws java.io.IOException{
+        if(value<0||value>2)throw new IllegalArgumentException();
+        Files.writeString(folder.resolve("appearance.txt"), Integer.toString(value));
+        mark=value;
+        applyIcon();
+    }
+    private void applyIcon(){
+        window.getIcons().clear();
+        if(mark!=0){
+            window.getIcons().add(new javafx.scene.image.Image(getClass().getResource("/icons/concept-"+mark+".png").toExternalForm()));
+            return;
+        }
+        for(int size:new int[]{16,24,32,48,64,128,256}){
+            var url=getClass().getResource("/icons/brand-"+size+".png");
+            window.getIcons().add(new javafx.scene.image.Image(url.toExternalForm()));
+        }
+    }
     public String text(String ru,String en){return english?en:ru;}
     public static void main(String[] args){launch(args);}
 
@@ -36,6 +55,12 @@ public class App extends Application {
             db=new Database(folder.resolve("study.db"));
             users=new UserDao(db,Clock.systemUTC());
             stage.setTitle("AstraCode");
+            Path appearance=folder.resolve("appearance.txt");
+            if(Files.isRegularFile(appearance)){
+                try{mark=switch(Files.readString(appearance).strip()){case "1"->1;case "2"->2;default->0;};}
+                catch(java.io.IOException ignored){mark=0;}
+            }
+            applyIcon();
             stage.setMinWidth(940);stage.setMinHeight(660);
             var bounds=javafx.stage.Screen.getPrimary().getVisualBounds();
             stage.setScene(new Scene(new javafx.scene.layout.StackPane(),Math.min(1300,bounds.getWidth()-40),Math.min(820,bounds.getHeight()-80)));

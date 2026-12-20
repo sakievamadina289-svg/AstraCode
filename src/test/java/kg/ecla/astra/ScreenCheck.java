@@ -60,7 +60,7 @@ class ScreenCheck {
                 fx(()->ready.set(root().lookup("#header")!=null));
                 if(ready.get())break;
             }
-            fx(()->{shot("home");click("Уроки");});
+            fx(()->{shot("home");click("☾");shot("dark-home");click("☀");click("Уроки");});
             fx(()->{shot("lesson");click("☾");click("Эксперимент");});
             fx(()->{shot("experiment");click("Практика");});
             fx(()->{click("8");click("Проверить");shot("exercise");click("Заметки");});
@@ -80,7 +80,7 @@ class ScreenCheck {
                 table.getSelectionModel().select(0);shot("notes");click("Статистика");
             });
             fx(()->{shot("stats");click("M");});
-            fx(()->{shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));shot("login");});
+            fx(()->{click("Iris");assertEquals(1,app.mark());click("Cobalt");assertEquals(2,app.mark());click("Indigo");shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));shot("login");});
             fx(()->{
                 click("EN");
                 ((TextField)root().lookup("#username")).setText("Madina");

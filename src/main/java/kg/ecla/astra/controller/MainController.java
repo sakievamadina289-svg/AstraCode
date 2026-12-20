@@ -60,11 +60,15 @@ public class MainController {
     }
     private void go(int page)throws Exception{this.page=page;render();scroll.setVvalue(0);}
     private void render()throws Exception{
-        header.getChildren().setAll(button("Λ  AstraCode","brand",()->go(0)),gap());
+        var brand=button("AstraCode","brand",()->go(0));
+        brand.setGraphic(picture("concept-"+app.mark(),35));brand.setGraphicTextGap(10);
+        header.getChildren().setAll(brand,gap());
         String[] tabs={t("Главная","Home"),t("Уроки","Lessons"),t("Заметки","Notes"),t("Статистика","Progress")};
         for(int i=0;i<tabs.length;i++){
             int index=i;
-            header.getChildren().add(button(tabs[i],page==i?"selected":"plain",()->go(index)));
+            var nav=button(tabs[i],page==i?"selected":"plain",()->go(index));
+            nav.setGraphic(navigationIcon(i));nav.setGraphicTextGap(8);
+            header.getChildren().add(nav);
         }
         header.getChildren().addAll(gap(),button(app.english?"RU":"EN","plain",()->{
             app.english=!app.english;app.preferences();render();
@@ -96,30 +100,48 @@ public class MainController {
         for(var entry:progress.entrySet())if(entry.getValue().wrong()){target=entry.getKey();break;}
         int key=target;
         var current=new Lesson(key,app.english);
-        var hello=row(label(t("Привет, ","Hi, ")+name,"heading"),gap(),
-                button(t("Цель на день   ","Daily goal   ")+today()+" / "+app.goal,"outline",()->go(3)));
-        var copy=box("plain",label(tag(current),"tag"),label(current.title(),"heroTitle"),
-                label(current.question(),"muted"),button((at(key).wrong()?t("Разобрать ошибку","Review mistake"):
-                progress.isEmpty()?t("Начать урок","Start lesson"):t("Продолжить","Continue"))+"     →","primary",()->{
-                    if(at(key).wrong()){open(key);mode(2);}else if(key==id&&progress.containsKey(key))go(1);else open(key);
-                }));
-        copy.setAlignment(Pos.CENTER_LEFT);copy.setPrefWidth(475);
+        var date=LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern(
+            app.english?"EEEE, MMMM d":"EEEE, d MMMM",app.english?Locale.ENGLISH:Locale.forLanguageTag("ru")));
+        var intro=box("intro",label(date.toUpperCase(Locale.ROOT),"date"),label(t("Привет, ","Hi, ")+name,"heading"));
+        var daily=button(t("Цель на день    ","Daily goal    ")+today()+" / "+app.goal,"outline",()->go(3));
+        var goalRing=new javafx.scene.shape.Arc(10,10,8,8,90,-360.0*Math.min(1.0,today()/(double)app.goal));
+        goalRing.getStyleClass().add("goalRing");
+        var rim=new javafx.scene.shape.Circle(8);
+        rim.getStyleClass().add("rim");
+        daily.setGraphic(new StackPane(rim,goalRing));
+        daily.setGraphicTextGap(10);
+        var hello=row(intro,gap(),daily);
+        var start=button(at(key).wrong()?t("Разобрать ошибку","Review mistake"):
+            progress.isEmpty()?t("Начать урок","Start lesson"):t("Продолжить","Continue"),"primary",()->{
+                if(at(key).wrong()){open(key);mode(2);}else if(key==id&&progress.containsKey(key))go(1);else open(key);
+            });
+        start.setGraphic(glyph("M1 8H17M11 2L17 8L11 14"));
+        start.setContentDisplay(ContentDisplay.RIGHT);start.setGraphicTextGap(19);
+        var copy=box("heroCopy",row(languageIcon(current.course(),25),label(tag(current),"tag")),
+                label(current.title(),"heroTitle"),label(current.question(),"description"),start);
+        copy.setAlignment(Pos.CENTER_LEFT);copy.setPrefWidth(480);copy.setMinWidth(335);
         var hero=row(copy,gap(),art());hero.getStyleClass().add("hero");
-        var cards=row();cards.setFillHeight(true);
-        String[] badges={"Jv","Py","JS","C++","C#"};
+        var cards=row();cards.setSpacing(14);
         for(int i=0;i<5;i++){
             int c=i;
-            var mark=label(badges[i],"badge");mark.getStyleClass().add("lang"+i);
-            var tile=box("tile",row(mark,gap(),label("↗","muted")),label(Lesson.LANGUAGES.get(i),"sub"),
-                    label(count(i)+" / 3 "+t("решено","solved"),"muted"),expand(new ProgressBar(count(i)/3.0)));
-            tile.setPrefSize(130,118);tile.setMinHeight(118);tile.setMaxHeight(118);
-            var b=button("","course",()->open(next(c)));b.setGraphic(tile);b.setMinWidth(0);b.setPrefWidth(150);b.setMaxWidth(500);
-            b.setMinHeight(150);b.setPrefHeight(150);b.setMaxHeight(150);
+            var arrow=glyph("M3 14L15 2M4 2H15V13");
+            var mark=new StackPane(languageIcon(c,45));mark.setMinSize(48,48);
+            var title=label(Lesson.LANGUAGES.get(i),"courseName");
+            var detail=label(count(i)==3?t("Завершён","Completed"):new Lesson(next(c),app.english).title(),"courseNext");
+            var counter=label(count(i)+"/3","courseCount");
+            var state=new boolean[]{at(c*3).complete(),at(c*3+1).complete(),at(c*3+2).complete()};
+            var tile=box("tile",row(mark,gap(),arrow),title,row(detail,gap(),counter),segments(c,state));
+            tile.setPrefSize(130,126);tile.setMinHeight(126);tile.setMaxHeight(126);
+            var b=button("","course",()->open(next(c))); 
+            b.getStyleClass().add("course"+i);
+            b.setGraphic(tile);b.setMinWidth(0);b.setPrefWidth(150);b.setMaxWidth(500);
+            b.setMinHeight(164);b.setPrefHeight(164);b.setMaxHeight(164);
             tile.prefWidthProperty().bind(b.widthProperty().subtract(34));
-            b.setAccessibleText(Lesson.LANGUAGES.get(i));if(current.course()==i)b.getStyleClass().add("current");
+            b.setAccessibleText(Lesson.LANGUAGES.get(i)+" "+count(i)+"/3");
+            if(current.course()==i)b.getStyleClass().add("current");
             cards.getChildren().add(expand(b));
         }
-        var v=frame(hello,hero,row(label(t("Курсы","Courses"),"heading"),gap(),label(solved()+" / 15","muted")),cards);
+        var v=frame(hello,hero,row(label(t("Курсы","Courses"),"heading"),gap(),label(t("Решено   ","Solved   ")+solved()+" / 15","muted")),cards);
         var bookmarks=new FlowPane(10,10);
         for(int i=0;i<15;i++)if(at(i).bookmark()){
             int saved=i;var item=new Lesson(i,app.english);
@@ -136,6 +158,7 @@ public class MainController {
         for(int i=0;i<5;i++){
             int course=i;
             var b=button(Lesson.LANGUAGES.get(i)+"    "+count(i)+"/3",i==l.course()?"selected":"plain",()->open(next(course)));
+            b.setGraphic(languageIcon(i,23));b.setGraphicTextGap(10);
             b.setAlignment(Pos.CENTER_LEFT);side.getChildren().add(expand(b));
         }
         side.getChildren().addAll(new Separator(),label(t("ТЕМЫ","TOPICS"),"tag"));
@@ -144,7 +167,7 @@ public class MainController {
             var b=button((at(key).complete()?"✓  ":"0"+(j+1)+"  ")+new Lesson(key,app.english).title(),id==key?"selected":"plain",()->open(key));
             b.setAlignment(Pos.CENTER_LEFT);side.getChildren().add(expand(b));
         }
-        var top=row(label(tag(l),"tag"),gap(),button("+ "+t("Заметка","Note"),"outline",()->edit(null)),
+        var top=row(languageIcon(l.course(),25),label(tag(l),"tag"),gap(),button("+ "+t("Заметка","Note"),"outline",()->edit(null)),
                 button(at(id).bookmark()?"★":"☆","selected",()->{
                     var p=at(id);update(new Progress(p.attempts(),p.hits(),p.solved(),!p.bookmark(),p.wrong()));render();
                 }));
@@ -320,7 +343,7 @@ public class MainController {
         }
         var v=frame(label(t("Статистика","Progress"),"title"),metrics,label(t("Курсы","Courses"),"heading"));
         for(int i=0;i<5;i++){
-            int c=i;var b=button(Lesson.LANGUAGES.get(i),"plain",()->open(next(c)));b.setPrefWidth(138);
+            int c=i;var b=button(Lesson.LANGUAGES.get(i),"plain",()->open(next(c)));b.setGraphic(languageIcon(i,23));b.setGraphicTextGap(10);b.setAlignment(Pos.CENTER_LEFT);b.setPrefWidth(168);
             v.getChildren().add(row(b,expand(new ProgressBar(count(i)/3.0)),label(count(i)+" / 3","muted")));
         }
         var week=row();
@@ -337,6 +360,19 @@ public class MainController {
         var status=label("","good");
         var settings=box("card",label(name,"heading"),row(label(t("Заданий в день","Exercises per day"),"body"),goal,
             button(t("Сохранить","Save"),"outline",()->{app.goal=goal.getValue();app.preferences();status.setText(t("Сохранено","Saved"));})));
+        var marks=row();
+        for(int i=0;i<3;i++){
+            int variant=i;
+            var option=button(List.of("Indigo","Iris","Cobalt").get(i),app.mark()==i?"selected":"outline",()->{
+                app.setMark(variant);
+                app.goal=goal.getValue();app.preferences();
+                render();
+            });
+            option.setGraphic(picture("concept-"+i,36));
+            option.setGraphicTextGap(10);
+            marks.getChildren().add(option);
+        }
+        settings.getChildren().addAll(new Separator(),label(t("Знак в приложении","App symbol"),"sub"),marks);
         var backup=button(t("Создать копию","Back up"),"outline",()->{
             var picker=chooser();picker.setInitialFileName("AstraCode-"+LocalDate.now()+".db");
             var file=picker.showSaveDialog(app.window());

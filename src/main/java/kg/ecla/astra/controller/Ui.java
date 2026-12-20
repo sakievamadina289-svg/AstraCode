@@ -4,11 +4,8 @@ import kg.ecla.astra.App;
 import javafx.scene.*;
 import javafx.scene.layout.*;
 import javafx.scene.control.*;
-import javafx.scene.canvas.Canvas;
-import javafx.scene.paint.*;
 import javafx.geometry.Pos;
 import javafx.stage.FileChooser;
-import javafx.beans.binding.Bindings;
 import java.io.File;
 
 final class Ui {
@@ -25,24 +22,50 @@ final class Ui {
     static <T extends Region> T expand(T node){
         node.setMaxWidth(Double.MAX_VALUE);HBox.setHgrow(node,Priority.ALWAYS);return node;
     }
-    static Canvas art(){
-        Canvas canvas=new Canvas(355,240);
-        var g=canvas.getGraphicsContext2D();
-        g.setFill(Color.web("#7094e0",.25));
-        for(int x=7;x<355;x+=15)for(int y=7;y<240;y+=15)g.fillOval(x,y,1.6,1.6);
-        double[] xs={48,177,306,177};
-        String[] colors={"#214eda","#7da5ff","#dce9ff"};
-        for(int i=0;i<3;i++){
-            double y=163-43*i;
-            double[] ys={y,y-64,y,y+64};
-            g.setFill(new LinearGradient(0,0,1,1,true,CycleMethod.NO_CYCLE,new Stop(0,Color.web(colors[i],.94)),new Stop(1,Color.web("#ccddff",.75))));
-            g.fillPolygon(xs,ys,4);g.setStroke(Color.web("#4a70d9"));g.strokePolygon(xs,ys,4);
+    private static final String[] LANGUAGE_ICONS = {"java","python","javascript","cplusplus","csharp"};
+    private static final java.util.Map<String, javafx.scene.image.Image> images=new java.util.HashMap<>();
+
+    static javafx.scene.image.ImageView picture(String resource, double width){
+        var image=images.computeIfAbsent(resource, key -> new javafx.scene.image.Image(
+                Ui.class.getResource("/icons/"+key+".png").toExternalForm()));
+        var view=new javafx.scene.image.ImageView(image);
+        view.setSmooth(true);
+        view.setPreserveRatio(true);
+        view.setFitWidth(width);
+        return view;
+    }
+    static javafx.scene.image.ImageView languageIcon(int course,double width){
+        return picture(LANGUAGE_ICONS[course],course==2?width*.86:width);
+    }
+    static Node art(){return picture("syntax",392);}
+
+    static javafx.scene.shape.SVGPath glyph(String path){
+        var shape=new javafx.scene.shape.SVGPath();
+        shape.setContent(path);
+        shape.getStyleClass().add("glyph");
+        return shape;
+    }
+
+    static Node navigationIcon(int index){
+        return glyph(switch(index){
+            case 0 -> "M2 8L10 1L18 8V18H12V12H8V18H2Z";
+            case 1 -> "M10 5Q6 2 1 3V16Q6 15 10 18Q14 15 19 16V3Q14 2 10 5V18";
+            case 2 -> "M4 2H16Q18 2 18 4V16Q18 18 16 18H4ZM1 6H6M1 10H6M1 14H6M9 7H14M9 11H13";
+            default -> "M3 17V10M10 17V3M17 17V7M1 19H19";
+        });
+    }
+    static HBox segments(int course,boolean[] solved){
+        var track=new HBox(5);
+        track.getStyleClass().add("segments");
+        for(boolean complete:solved){
+            var part=new Region();
+            part.setPrefSize(1,5);
+            part.setMinHeight(5);
+            part.getStyleClass().add(complete?"done":"remaining");
+            part.getStyleClass().add("color"+course);
+            track.getChildren().add(expand(part));
         }
-        g.setLineWidth(4);g.setStroke(Color.web("#234ec5"));
-        g.strokePolyline(new double[]{149,126,149},new double[]{66,77,88},3);
-        g.strokePolyline(new double[]{205,228,205},new double[]{66,77,88},3);
-        g.strokeLine(188,59,166,95);
-        return canvas;
+        return track;
     }
     static boolean confirm(App a,String message){
         var dialog=new Alert(Alert.AlertType.CONFIRMATION,message,ButtonType.CANCEL,ButtonType.OK);

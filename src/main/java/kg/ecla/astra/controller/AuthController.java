@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import javafx.stage.FileChooser;
 
 public class AuthController {
-    @FXML private Label heading,message,caption;
+    @FXML private Label brand,heading,message,caption;
     @FXML private TextField username;
     @FXML private PasswordField password,confirm;
     @FXML private Button submit,language,theme,restore;
@@ -22,6 +22,8 @@ public class AuthController {
 
     public void init(App app,UserDao users,boolean create){
         this.app=app;this.users=users;this.create=create;
+        brand.setGraphic(Ui.picture("concept-"+app.mark(),35));
+        brand.setGraphicTextGap(10);
         illustration.getChildren().add(Ui.art());
         confirm.setVisible(create);confirm.setManaged(create);
         restore.setVisible(create);restore.setManaged(create);

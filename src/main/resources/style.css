@@ -52,12 +52,6 @@
 .button.course.current,.button.course:hover {-fx-border-color:-accent;}
 .button.course:hover {-fx-background-color:-soft;}
 .tile {-fx-spacing:8;}
-.badge {-fx-font-family:Consolas;-fx-font-size:15px;-fx-font-weight:bold;-fx-padding:10;-fx-background-radius:12;}
-.lang0 {-fx-background-color:#fcebe4;-fx-text-fill:#a23b13;}
-.lang1 {-fx-background-color:#dfedfc;-fx-text-fill:#1b5c96;}
-.lang2 {-fx-background-color:#fff2d7;-fx-text-fill:#845100;}
-.lang3 {-fx-background-color:#e5edff;-fx-text-fill:#2446a3;}
-.lang4 {-fx-background-color:#f0e6fb;-fx-text-fill:#643595;}
 .progress-bar {-fx-pref-height:6;-fx-min-height:6;-fx-max-height:6;}
 .progress-bar .track {-fx-background-color:-line;-fx-background-radius:5;}
 .progress-bar .bar {-fx-background-color:-accent;-fx-background-insets:0;-fx-padding:3;-fx-background-radius:5;}
@@ -86,3 +80,56 @@
 .trace {-fx-text-fill:#94e7d6;-fx-background-color:#ffffff0d;-fx-background-radius:7;-fx-padding:14;}
 .button.step {-fx-text-fill:#f5f6ff;-fx-border-color:#ffffff40;}
 .button.step:hover {-fx-background-color:#ffffff16;}
+.root { -fx-font-family:"Segoe UI"; -canvas:#f6f7fb;-ink:#151c32;-dim:#59647d;-accent:#415ce3;-soft:#edf0ff; }
+.root.dark { -canvas:black;-paper:#111114;-ink:#f6f6fa;-dim:#a8acba;-accent:#a3b5ff;-line:#292a30;-soft:#212333;}
+.button { -fx-font-family:"Segoe UI Semibold";-fx-font-weight:normal;-fx-font-size:14px; }
+.button.primary { -fx-background-color:#4055da;-fx-text-fill:white; -fx-padding:12 20; }
+.button.primary:hover { -fx-background-color:#3044c6;-fx-text-fill:white;}
+.dark .button.primary { -fx-background-color:#d9e2ff;-fx-text-fill:#171e48;}
+.dark .button.primary:hover { -fx-background-color:white; }
+.glyph { -fx-fill:transparent;-fx-stroke:-dim;-fx-stroke-width:1.6;-fx-stroke-line-cap:round;-fx-stroke-line-join:round; }
+.selected .glyph,.button:hover .glyph { -fx-stroke:-accent; }
+.primary .glyph,.primary:hover .glyph { -fx-stroke:white; }
+.dark .primary .glyph,.dark .primary:hover .glyph { -fx-stroke:#171e48; }
+.header { -fx-padding:9 24; }
+.header .button { -fx-padding:9 11; }
+.header .brand,.header .button.brand {-fx-font-family:"Segoe UI";-fx-font-size:21px;-fx-font-weight:bold;-fx-padding:3 5; }
+.header .brand:focused {-fx-border-color:transparent;}
+.header .button.avatar { -fx-min-width:37; -fx-min-height:37;-fx-padding:7;-fx-background-radius:30; }
+.header .plain {-fx-text-fill:-dim;}
+.header .plain:hover {-fx-text-fill:-ink;}
+.header .selected {-fx-text-fill:-accent;}
+.intro {-fx-spacing:1;}
+.date {-fx-font-size:11px;-fx-text-fill:-dim;-fx-font-family:"Segoe UI Semibold";}
+.heading {-fx-font-size:24px;-fx-font-family:"Segoe UI Semibold";-fx-font-weight:normal;}
+.heroTitle {-fx-font-size:44px;}
+.hero {-fx-background-color:linear-gradient(to right,#ffffff 36%, #e6eeff 76%,#ede8ff 100%);-fx-padding:14 30;-fx-border-radius:21;-fx-background-radius:21;-fx-border-color:#dce2f6;}
+.dark .hero {-fx-background-color:linear-gradient(to right,#101013 31%, #111937 75%, #201c43 100%);-fx-border-color:#2d3046;}
+.heroCopy {-fx-spacing:9;}
+.heroCopy .tag {-fx-font-family:Consolas;-fx-font-weight:bold;-fx-font-size:14;}
+.description {-fx-font-size:16px;-fx-text-fill:-dim;-fx-padding:0 0 8 0;}
+.goalRing,.rim {-fx-fill:transparent;-fx-stroke:-line;-fx-stroke-width:3;}
+.goalRing {-fx-stroke:#6078fa;-fx-stroke-line-cap:round;}
+.tile {-fx-spacing:8;-fx-font-family:"Segoe UI";-fx-font-weight:normal;}
+.tile .courseName {-fx-font-size:19px;-fx-font-weight:bold;}
+.tile .courseNext,.tile .courseCount {-fx-text-fill:-dim;-fx-font-size:13px;}
+.tile .courseCount {-fx-font-family:Consolas;}
+.tile .remaining {-fx-background-color:-line;-fx-background-radius:5;}
+.tile .done {-fx-background-color:-tint;-fx-background-radius:5;}
+.button.course {-fx-padding:16;-fx-background-radius:18;-fx-border-radius:18;-fx-cursor:hand;}
+.button.course0 {-tint:#e26347;-fx-background-color:linear-gradient(to bottom right,#fff2ed,#fff 64%);}
+.button.course1 {-tint:#458eda;-fx-background-color:linear-gradient(to bottom right,#eaf5ff,#fff 64%);}
+.button.course2 {-tint:#d9aa18;-fx-background-color:linear-gradient(to bottom right,#fff8da,#fff 64%);}
+.button.course3 {-tint:#4378dc;-fx-background-color:linear-gradient(to bottom right,#edf2ff,#fff 64%);}
+.button.course4 {-tint:#ac66d8;-fx-background-color:linear-gradient(to bottom right,#f6edff,#fff 64%);}
+.dark .button.course0 {-fx-background-color:linear-gradient(to bottom right,#281b1c,#111114 68%);}
+.dark .button.course1 {-fx-background-color:linear-gradient(to bottom right,#152539,#111114 68%);}
+.dark .button.course2 {-fx-background-color:linear-gradient(to bottom right,#292517,#111114 68%);}
+.dark .button.course3 {-fx-background-color:linear-gradient(to bottom right,#122440,#111114 68%);}
+.dark .button.course4 {-fx-background-color:linear-gradient(to bottom right,#2c1b38,#111114 68%);}
+.button.course.current {-fx-border-color:-accent;}
+.button.course:hover,.button.course:focused {-fx-border-color:-tint;-fx-effect:dropshadow(gaussian,rgba(30,40,84,.10),17,.05,0,5);}
+.button.course:hover .glyph {-fx-stroke:-tint;}
+.sidebar .button { -fx-font-size:14px;-fx-padding:10 8;}
+.inset {-fx-padding:13;-fx-background-radius:10;}
+.table-row-cell:filled:selected .table-cell {-fx-text-fill:-ink;}

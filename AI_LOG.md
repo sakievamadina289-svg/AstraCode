@@ -23,3 +23,7 @@ Same task and model. Kept the approved navigation and two themes. Three issues f
 ## December 20, 2026 — Local packaging and verification
 
 Continued the same request with Codex (GPT-6). Added a test of the note creation and edit dialogs, search and a second login. Captured the English screens from a temporary account. Built a Windows application image and an installer, opened the portable application and confirmed 15 lessons and no existing user on first launch. The installer still needs a clean-machine test. Generated the M1 proposal and an eight-page guide and checked the rendered pages. No student narration, publication or student verification is claimed.
+
+## December 20, 2026 — Desktop design revision
+
+OpenAI Codex (GPT-6). Prompt summary — Restore recognizable course logos, improve visual hierarchy and redesign the Windows icon around an aster flower. Removed the rejected letter placeholders and striped logo. Used the Devicon set with an included license. Created a vector aster with a terminal prompt in the centre. Added three in-app colour choices and a separate small icon with wider petals. Verified the app in both themes with an isolated test database. Confirmed all seven icon sizes in the packaged Windows executable. Updated the illustrated guide from the new screenshots. No profile or database migration was needed.

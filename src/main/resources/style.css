@@ -133,3 +133,35 @@
 .sidebar .button { -fx-font-size:14px;-fx-padding:10 8;}
 .inset {-fx-padding:13;-fx-background-radius:10;}
 .table-row-cell:filled:selected .table-cell {-fx-text-fill:-ink;}
+.welcome {-fx-background-color:-paper;}
+.welcome.dark {-fx-background-color:#080809;}
+.landscape {
+ -fx-background-image:url("icons/dawn.png");-fx-background-position:center center;
+ -fx-background-size:cover;-fx-background-repeat:no-repeat;-fx-padding:34 42 38 42;-fx-spacing:6;
+ -fx-background-color:#0c1c42;
+}
+.signature {-fx-text-fill:white;-fx-font-size:25px;-fx-font-weight:bold;}
+.sample {-fx-font-family:Consolas;-fx-text-fill:white;-fx-font-size:23px;-fx-font-weight:bold;}
+.sampleCaption {-fx-text-fill:#cbd8ff;-fx-font-size:14px;}
+.loginTools {-fx-padding:16 22 8 0;}
+.loginTools .button {-fx-background-color:-canvas;-fx-border-color:-line;-fx-padding:7 12;}
+.accountForm {-fx-padding:0 14 8 14;}
+.accountForm .title {-fx-font-size:36px;}
+.accountForm .muted {-fx-font-size:15px;-fx-padding:0 0 9 0;}
+.accountForm .fieldLabel {-fx-font-family:"Segoe UI Semibold";-fx-font-size:14px;-fx-padding:5 0 0 0;}
+.accountForm .text-field {-fx-background-color:-canvas;-fx-padding:12 15;-fx-border-radius:11;-fx-background-radius:11;}
+.accountForm .text-field:focused {-fx-border-color:-accent;-fx-background-color:-paper;}
+.accountForm #password,.accountForm #revealed {-fx-padding:12 55 12 15;}
+.accountForm .eye {-fx-padding:10;-fx-background-radius:10;}
+.accountForm .error {-fx-font-size:13px;}
+.accountForm .primary {-fx-font-size:16px;-fx-padding:13 18;-fx-graphic-text-gap:12;}
+.safety {-fx-padding:9 0 24 0;}
+.securityText {-fx-font-size:13px;-fx-text-fill:-dim;-fx-graphic-text-gap:8;}
+.securityText .glyph {-fx-stroke-width:1.35;}
+.hero,.dark .hero {
+ -fx-background-color:-paper;-fx-background-image:url("icons/range.png");
+ -fx-background-size:69% auto;-fx-background-position:right center;-fx-background-repeat:no-repeat;
+ -fx-border-width:0;-fx-padding:21 34;-fx-min-height:235;
+}
+.heroCopy .description {-fx-max-width:395;}
+

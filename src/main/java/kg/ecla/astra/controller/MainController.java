@@ -120,7 +120,12 @@ public class MainController {
         var copy=box("heroCopy",row(languageIcon(current.course(),25),label(tag(current),"tag")),
                 label(current.title(),"heroTitle"),label(current.question(),"description"),start);
         copy.setAlignment(Pos.CENTER_LEFT);copy.setPrefWidth(480);copy.setMinWidth(335);
-        var hero=row(copy,gap(),art());hero.getStyleClass().add("hero");
+        var hero=row(copy,gap());hero.getStyleClass().add("hero");
+        var corners=new javafx.scene.shape.Rectangle();
+        corners.widthProperty().bind(hero.widthProperty());
+        corners.heightProperty().bind(hero.heightProperty());
+        corners.setArcHeight(40);corners.setArcWidth(40);
+        hero.setClip(corners);
         var cards=row();cards.setSpacing(14);
         for(int i=0;i<5;i++){
             int c=i;
@@ -363,7 +368,7 @@ public class MainController {
         var marks=row();
         for(int i=0;i<3;i++){
             int variant=i;
-            var option=button(List.of("Indigo","Iris","Cobalt").get(i),app.mark()==i?"selected":"outline",()->{
+            var option=button(List.of("Blue","Iris","Teal").get(i),app.mark()==i?"selected":"outline",()->{
                 app.setMark(variant);
                 app.goal=goal.getValue();app.preferences();
                 render();

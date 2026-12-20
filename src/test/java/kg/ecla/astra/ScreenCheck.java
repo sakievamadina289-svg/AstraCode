@@ -44,6 +44,12 @@ class ScreenCheck {
         pane.getButtonTypes().stream().filter(t->t.getButtonData()==ButtonBar.ButtonData.OK_DONE)
             .findFirst().ifPresent(t->((Button)pane.lookupButton(t)).fire());
     }
+    private void clickEye(){
+        var field=root().lookup("#revealed");
+        boolean before=field.isVisible();
+        ((Button)root().lookup("#eye")).fire();
+        assertNotEquals(before,field.isVisible());
+    }
     @Test void screens()throws Exception{
         Platform.startup(()->Platform.setImplicitExit(false));
         try{
@@ -52,6 +58,8 @@ class ScreenCheck {
                 shot("register");
                 ((TextField)root().lookup("#username")).setText("Madina");
                 for(String key:new String[]{"#password","#confirm"})((TextField)root().lookup(key)).setText("example-only");
+                clickEye();
+                clickEye();
                 ((Button)root().lookup("#submit")).fire();
             });
             for(int i=0;i<120;i++){
@@ -80,7 +88,7 @@ class ScreenCheck {
                 table.getSelectionModel().select(0);shot("notes");click("Статистика");
             });
             fx(()->{shot("stats");click("M");});
-            fx(()->{click("Iris");assertEquals(1,app.mark());click("Cobalt");assertEquals(2,app.mark());click("Indigo");shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));shot("login");});
+            fx(()->{click("Iris");assertEquals(1,app.mark());click("Teal");assertEquals(2,app.mark());click("Blue");shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));shot("login");});
             fx(()->{
                 click("EN");
                 ((TextField)root().lookup("#username")).setText("Madina");

@@ -11,7 +11,7 @@ for face,suffix in [('UI',''),('Bold','b')]:
 navy,blue,grey='#101F3C','#2652BF','#435570'
 pages=[
 ('login','Your first sign-in',[
-('Install on Windows','Run AstraCode-1.0.1.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
+('Install on Windows','Run AstraCode-1.0.2.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
 ('Create one local profile','Choose EN for English. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
 ('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
 ('home','Choose a course',[
@@ -35,7 +35,7 @@ pages=[
 ('Find and change an entry','Search for part of the title, text or language. Clear the search to see everything. Select a row to read its text below the table. Scroll down if needed. Choose Edit to make changes or Open lesson to revisit the topic.'),
 ('Delete with care','Select a row, choose Delete and confirm. Cancel leaves it in place. Back up first if the entry matters. Restoring a backup replaces the entire database, including other changes.')]),
 ('progress','Read your progress',[
-('Set a daily goal','Select your initial, set the daily goal and choose Save. Today counts first-time solutions. Indigo, Iris and Cobalt change the flower in the app. The Windows shortcut stays Indigo.'),
+('Set a daily goal','Select your initial, set the daily goal and choose Save. Today counts first-time solutions. Blue, Iris and Teal change the bird in the app. The Windows shortcut stays blue.'),
 ('Understand the numbers','Solved counts distinct exercises across the five courses. Attempts counts checked answers. Accuracy is correct answers divided by attempts. A dash means no attempts yet.'),
 ('Plan your next session','The bars show completed exercises in each course. Select a language to resume. Scroll down for seven daily counts. Pick one missed question from Home and explain it in your own words.')]),
 ('profile','Protect your work',[

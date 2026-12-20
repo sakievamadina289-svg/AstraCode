@@ -1,19 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="kg.ecla.astra.controller.AuthController">
- <top><HBox styleClass="header" alignment="CENTER_LEFT" spacing="10">
-  <Label fx:id="brand" text="AstraCode" styleClass="brand"/><Region HBox.hgrow="ALWAYS"/>
-  <Button fx:id="language" onAction="#language"/><Button fx:id="theme" onAction="#theme"/>
- </HBox></top>
- <center><HBox alignment="CENTER" spacing="42">
-  <StackPane fx:id="illustration"/>
-  <VBox fx:id="form" spacing="14" maxWidth="410" prefWidth="410" maxHeight="-Infinity" styleClass="card,form">
+<HBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="kg.ecla.astra.controller.AuthController" styleClass="welcome">
+ <VBox fx:id="illustration" styleClass="landscape" prefWidth="600" minWidth="300" HBox.hgrow="ALWAYS">
+  <Label fx:id="brand" text="AstraCode" styleClass="signature"/>
+  <Region VBox.vgrow="ALWAYS"/>
+  <Label fx:id="sample" styleClass="sample"/>
+  <Label fx:id="sampleCaption" styleClass="sampleCaption"/>
+ </VBox>
+ <BorderPane prefWidth="600" minWidth="465" HBox.hgrow="ALWAYS">
+  <top><HBox alignment="CENTER_RIGHT" spacing="8" styleClass="loginTools">
+   <Button fx:id="language" onAction="#language"/><Button fx:id="theme" onAction="#theme"/>
+  </HBox></top>
+  <center><VBox fx:id="form" spacing="9" maxWidth="414" maxHeight="-Infinity" styleClass="accountForm">
    <Label fx:id="heading" styleClass="title"/><Label fx:id="caption" wrapText="true" styleClass="muted"/>
-   <TextField fx:id="username"/><PasswordField fx:id="password"/><PasswordField fx:id="confirm"/>
+   <Label fx:id="userLabel" styleClass="fieldLabel"/>
+   <TextField fx:id="username"/>
+   <Label fx:id="passLabel" styleClass="fieldLabel"/>
+   <StackPane alignment="CENTER_RIGHT">
+    <PasswordField fx:id="password"/><TextField fx:id="revealed" visible="false"/>
+    <Button fx:id="eye" onAction="#togglePassword" styleClass="eye"/>
+   </StackPane>
+   <Label fx:id="repeatLabel" styleClass="fieldLabel"/>
+   <PasswordField fx:id="confirm"/>
    <Label fx:id="message" styleClass="error" wrapText="true"/>
    <Button fx:id="submit" onAction="#submit" maxWidth="Infinity" styleClass="primary"/>
    <Button fx:id="restore" onAction="#restore" maxWidth="Infinity"/>
-  </VBox>
- </HBox></center>
-</BorderPane>
+  </VBox></center>
+  <bottom><HBox alignment="CENTER" styleClass="safety"><Label fx:id="safety" styleClass="securityText"/></HBox></bottom>
+ </BorderPane>
+</HBox>

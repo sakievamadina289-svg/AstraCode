@@ -37,7 +37,7 @@ final class Ui {
     static javafx.scene.image.ImageView languageIcon(int course,double width){
         return picture(LANGUAGE_ICONS[course],course==2?width*.86:width);
     }
-    static Node art(){return picture("syntax",392);}
+
 
     static javafx.scene.shape.SVGPath glyph(String path){
         var shape=new javafx.scene.shape.SVGPath();

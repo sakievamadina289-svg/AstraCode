@@ -10,12 +10,12 @@ import java.nio.file.Path;
 import javafx.stage.FileChooser;
 
 public class AuthController {
-    @FXML private Label brand,heading,message,caption;
-    @FXML private TextField username;
+    @FXML private Label brand,heading,message,caption,sample,sampleCaption,userLabel,passLabel,repeatLabel,safety;
+    @FXML private TextField username,revealed;
     @FXML private PasswordField password,confirm;
-    @FXML private Button submit,language,theme,restore;
+    @FXML private Button submit,language,theme,restore,eye;
     @FXML private VBox form;
-    @FXML private StackPane illustration;
+    
     private App app;
     private UserDao users;
     private boolean create;
@@ -24,18 +24,43 @@ public class AuthController {
         this.app=app;this.users=users;this.create=create;
         brand.setGraphic(Ui.picture("concept-"+app.mark(),35));
         brand.setGraphicTextGap(10);
-        illustration.getChildren().add(Ui.art());
+        userLabel.setLabelFor(username);passLabel.setLabelFor(password);repeatLabel.setLabelFor(confirm);
+        repeatLabel.setVisible(create);repeatLabel.setManaged(create);
+        submit.setContentDisplay(ContentDisplay.RIGHT);
+        submit.setGraphic(Ui.glyph("M1 8H17M11 2L17 8L11 14"));
+        safety.setGraphic(Ui.glyph("M3 8H15V17H3ZM5 8V5A4 4 0 0 1 13 5V8M9 12V14"));
+        revealed.textProperty().bindBidirectional(password.textProperty());
+        updateEye();
         confirm.setVisible(create);confirm.setManaged(create);
         restore.setVisible(create);restore.setManaged(create);
         submit.setDefaultButton(true);labels();
+    }
+    private void updateEye(){
+        boolean visible=revealed.isVisible();
+        eye.setGraphic(Ui.glyph("M1 10Q11 -3 21 10Q11 23 1 10ZM14 10A3 3 0 1 1 8 10A3 3 0 1 1 14 10"+(visible?"M2 2L20 18":"")));
+        String help=visible?t("Скрыть пароль","Hide password"):t("Показать пароль","Show password");
+        eye.setAccessibleText(help);eye.setTooltip(new Tooltip(help));
+    }
+    @FXML private void togglePassword(){
+        boolean show=!revealed.isVisible();
+        revealed.setVisible(show);password.setVisible(!show);
+        var active=show?revealed:password;
+        passLabel.setLabelFor(active);active.requestFocus();active.end();updateEye();
     }
     private String t(String a,String b){return app.text(a,b);}
     private void labels(){
         heading.setText(create?t("Создать аккаунт","Create account"):t("С возвращением","Welcome back"));
         caption.setText(create?t("Один локальный профиль. Сохрани пароль — его нельзя восстановить.","One local profile. Keep your password safe. It cannot be recovered."):t("Войди, чтобы продолжить обучение.","Sign in to continue learning."));
-        username.setPromptText(t("Имя пользователя","Username"));
-        password.setPromptText(create?t("Пароль • от 8 символов","Password • 8 or more characters"):t("Пароль","Password"));
-        confirm.setPromptText(t("Повтори пароль","Confirm password"));
+        sample.setText(t("print(\"Привет, мир!\")","print(\"Hello, world!\")"));
+        sampleCaption.setText(t("Python   /   Первая строка кода","Python   /   Your first line of code"));
+        safety.setText(t("Данные хранятся на этом компьютере","Your data stays on this computer"));
+        userLabel.setText(t("Имя пользователя","Username"));
+        passLabel.setText(t("Пароль","Password"));
+        repeatLabel.setText(t("Подтверждение пароля","Confirm password"));
+        username.setPromptText(t("Введи имя","Enter your username"));
+        updateEye();
+        password.setPromptText(create?t("От 8 символов","At least 8 characters"):t("Введи пароль","Enter your password"));
+        revealed.setPromptText(password.getPromptText());confirm.setPromptText(t("Повтори пароль","Repeat the password"));
         submit.setText(create?t("Создать аккаунт","Create account"):t("Войти","Sign in"));
         restore.setText(t("У меня есть резервная копия","Restore an existing backup"));
         language.setText(app.english?"RU":"EN");theme.setText(app.dark?"☀":"☾");message.setText("");
@@ -56,7 +81,7 @@ public class AuthController {
             message.setText(t("Минимум 8 символов. Пароли должны совпадать.","Use 8 or more characters. Passwords must match."));return;
         }
         char[] secret=password.getText().toCharArray();
-        password.clear();confirm.clear();
+        password.clear();confirm.clear();if(revealed.isVisible())togglePassword();
         form.setDisable(true);language.setDisable(true);theme.setDisable(true);
         message.setText(t("Проверяем…","Checking…"));
         // PBKDF2 is intentionally slow. Keep it off the JavaFX application thread.

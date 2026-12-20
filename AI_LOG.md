@@ -27,3 +27,7 @@ Continued the same request with Codex (GPT-6). Added a test of the note creation
 ## December 20, 2026 — Desktop design revision
 
 OpenAI Codex (GPT-6). Prompt summary — Restore recognizable course logos, improve visual hierarchy and redesign the Windows icon around an aster flower. Removed the rejected letter placeholders and striped logo. Used the Devicon set with an included license. Created a vector aster with a terminal prompt in the centre. Added three in-app colour choices and a separate small icon with wider petals. Verified the app in both themes with an isolated test database. Confirmed all seven icon sizes in the packaged Windows executable. Updated the illustrated guide from the new screenshots. No profile or database migration was needed.
+
+## December 20, 2026 — Sign-in and identity, version 1.0.2
+
+OpenAI Codex (GPT-6). Prompt summary — Keep the five course cards, replace the flower icon and bracket graphic, and redesign sign-in. Created the folded swift mark and illustrated landscape, added field labels and a show-password control. Fixed a stretched sun after reviewing screenshots. Checked both themes, password visibility, five automated tests, seven Windows icon sizes and startup of the packaged app. Rebuilt the guide from isolated test data.

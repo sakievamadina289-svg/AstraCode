@@ -3,19 +3,31 @@ package kg.ecla.astra.model;
 import java.util.List;
 import java.util.ArrayList;
 
-/** IDs 0..14 are stable database keys. Each course has three introductory lessons. */
+/** Keep legacy IDs stable even when a new lesson precedes an existing one. */
 public record Lesson(int id,boolean en) {
     public static final List<String> LANGUAGES=List.of("Java","Python","JavaScript","C++","C#");
-    public int course(){return id/3;}
-    public int topic(){return id%3;}
+    private static final List<Integer> ORDER=List.of(3,0,4,5, 6,1,7,8, 2,9,10,11, 12,13,14,15);
+    public static final int SIZE=ORDER.size(), TOTAL=SIZE*LANGUAGES.size(), LEGACY=15;
+    public Lesson {if(id<0||id>=TOTAL)throw new IllegalArgumentException("Unknown lesson");}
+    public int course(){return id<LEGACY?id/3:(id-LEGACY)/(SIZE-3);}
+    public int topic(){return id<LEGACY?id%3:3+(id-LEGACY)%(SIZE-3);}
+    public int position(){return ORDER.indexOf(topic());}
+    public boolean workshop(){return id>=LEGACY;}
+    public boolean project(){return position()%4==3;}
+    public static int key(int course,int position){
+        int topic=ORDER.get(position);
+        return topic<3?course*3+topic:LEGACY+course*(SIZE-3)+topic-3;
+    }
+    public static int ordered(int index){return key(index/SIZE,index%SIZE);}
+    public Workshop lab(int variant){return new Workshop(this,variant);}
     public String language(){return LANGUAGES.get(course());}
     private String t(String ru,String english){return en?english:ru;}
-    public String title(){return switch(topic()){
+    public String title(){if(workshop())return lab(0).title();return switch(topic()){
         case 0 -> t("Переменные","Variables");
         case 1 -> t("Условия","Conditions");
         default -> t("Циклы","Loops");
     };}
-    public String question(){return switch(topic()){
+    public String question(){if(workshop())return lab(0).goal();return switch(topic()){
         case 0 -> t("Как обновить счёт игрока и сохранить новое значение?","How do you update a player’s score?");
         case 1 -> t("Когда заказ получит скидку?","When does an order qualify for a discount?");
         default -> t("Как повторить действие, записав его один раз?","How can one line run several times?");

@@ -2,6 +2,7 @@ package kg.ecla.astra.db;
 
 import java.nio.file.*;
 import java.sql.*;
+import kg.ecla.astra.model.Lesson;
 import java.io.IOException;
 import static java.nio.file.StandardCopyOption.*;
 
@@ -13,16 +14,31 @@ public final class Database {
         try(var c=open()) {
             c.setAutoCommit(false);
             for(String sql : SCHEMA) try(var p=c.prepareStatement(sql)){p.execute();}
-            try(var p=c.prepareStatement("INSERT OR IGNORE INTO lessons VALUES(?,?,?)")){
-                for(int id=0;id<15;id++){
-                    p.setInt(1,id);
-                    p.setString(2,kg.ecla.astra.model.Lesson.LANGUAGES.get(id/3));
-                    p.setInt(3,id%3);
-                    p.executeUpdate();
-                }
-            }
+            seed(c);
             c.commit();
         }
+    }
+    private static void seed(Connection c)throws SQLException{
+        try(var p=c.prepareStatement("INSERT OR IGNORE INTO lessons VALUES(?,?,?)")){
+            for(int id=0;id<Lesson.TOTAL;id++){
+                var lesson=new Lesson(id,true);
+                p.setInt(1,id);p.setString(2,lesson.language());p.setInt(3,lesson.topic());
+                p.addBatch();
+            }
+            p.executeBatch();
+        }
+    }
+    private static void validateCatalog(Connection c)throws Exception{
+        int count=0;
+        try(var p=c.prepareStatement("SELECT id,language,topic FROM lessons ORDER BY id");var rows=p.executeQuery()){
+            while(rows.next()){
+                if(count>=Lesson.TOTAL||rows.getInt(1)!=count)throw new IOException();
+                var lesson=new Lesson(count++,true);
+                if(!lesson.language().equals(rows.getString(2))||lesson.topic()!=rows.getInt(3))throw new IOException();
+            }
+        }
+        if(count!=Lesson.LEGACY&&count!=Lesson.TOTAL)throw new IOException();
+        if(count==Lesson.LEGACY)seed(c);
     }
     private static final String[] SCHEMA={
         "CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY CHECK(id=1),name TEXT NOT NULL,verifier TEXT NOT NULL,key_salt TEXT NOT NULL, failures INTEGER DEFAULT 0, locked_until INTEGER DEFAULT 0,goal INTEGER DEFAULT 3,dark INTEGER DEFAULT 0,english INTEGER DEFAULT 0)",
@@ -65,9 +81,10 @@ public final class Database {
                     while(r.next())if(!required.remove(r.getString(1)))throw new IOException();
                     if(!required.isEmpty())throw new IOException();
                 }
-                try(var p=c.prepareStatement("SELECT id FROM users WHERE id=1 AND (SELECT count(*) FROM lessons)=15");var r=p.executeQuery()){
+                try(var p=c.prepareStatement("SELECT id FROM users WHERE id=1 ");var r=p.executeQuery()){
                     if(!r.next()) throw new IOException();
                 }
+                validateCatalog(c);
                 try(var p=c.prepareStatement("PRAGMA foreign_key_check");var r=p.executeQuery()){
                     if(r.next())throw new IOException();
                 }

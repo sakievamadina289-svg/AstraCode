@@ -71,6 +71,55 @@ class StorageTest {
         assertTrue(new Lesson(4,true).feedback(2).contains("3 > 3"));
         assertTrue(new Lesson(5,true).feedback(12).contains("range(3)"));
     }
+    @Test void fullCourse(){
+        var keys=new java.util.HashSet<Integer>();
+        int projects=0;
+        for(int i=0;i<Lesson.TOTAL;i++){
+            int id=Lesson.ordered(i);
+            assertTrue(keys.add(id));
+            var unit=new Lesson(id,true);
+            assertEquals(i/Lesson.SIZE,unit.course());
+            assertEquals(i%Lesson.SIZE,unit.position());
+            if(unit.project())projects++;
+            if(!unit.workshop())continue;
+            for(int n=0;n<3;n++){
+                var lab=unit.lab(n);
+                var ru=new Lesson(id,false).lab(n);
+                assertEquals(lab.runnable(),ru.runnable());
+                assertEquals(lab.output(),ru.output());
+                assertFalse(lab.runnable().contains("~"));
+                assertFalse(lab.runnable().contains("【"));
+                assertTrue(lab.answers().size()>=(unit.project()?3:1));
+                for(int k=0;k<lab.answers().size();k++){
+                    assertTrue(lab.accepts(k,lab.answers().get(k)));
+                    assertFalse(lab.accepts(k,"wrong token"));
+                }
+                assertTrue(lab.accepts(lab.answers().size(),lab.output()));
+            }
+        }
+        assertEquals(20,projects);
+    }
+    @Test void upgradeAndRestoreOriginalCourse()throws Exception{
+        var path=dir.resolve("legacy.db");
+        var db=new Database(path);
+        var user=new UserDao(db,clock).register("M",sample(),true,true);
+        var dao=new StudyDao(db,user.vault());
+        dao.save(0,14,"loops","C#");
+        dao.record(4,new Progress(1,1,"2026-12-20",true,false));
+        try(var c=DriverManager.getConnection("jdbc:sqlite:"+path);var p=c.prepareStatement("DELETE FROM lessons WHERE id>=15")){
+            p.executeUpdate();
+        }
+        var old=dir.resolve("old.db");db.backup(old);
+        db=new Database(path);
+        dao=new StudyDao(db,user.vault());
+        dao.save(0,79,"New","Test");
+        db.restore(old);
+        assertEquals(1,dao.notes().size());
+        assertEquals("C#",dao.notes().getFirst().language());
+        assertTrue(dao.progress().get(4).complete());
+        dao.save(0,79,"New","Restored");
+        user.vault().close();
+    }
     @Test void curriculum(){
         for(int i=0;i<15;i++){
             var l=new Lesson(i,true);

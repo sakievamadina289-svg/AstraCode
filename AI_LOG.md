@@ -51,3 +51,13 @@ OpenAI. (2026, December 20). *Codex* (GPT-6) [AI coding assistant]. https://open
 Prompt summary — Continue the capstone, prioritizing the original goal of helping beginners understand program logic. The assistant chose to improve practice feedback. Kept the existing line tracer and replaced the repeated hint with an explanation for each wrong choice. The rules use the selected answer and lesson data, without a network call.
 
 Checked both language settings across 15 lessons, including strict equality at the discount threshold and the exclusive upper bound of Python range. Five model/storage tests and the JavaFX screen test passed. The first guide capture still showed Experiment on the practice page. Split the test into JavaFX events and verified the corrected page after selecting an incorrect answer, checking it and starting the trace. The Windows package was rebuilt locally.
+
+## December 20, 2026 — Beginner curriculum and guided projects
+
+OpenAI. (2026, December 20). *Codex* (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Expand all five courses from zero with gradual difficulty, hands-on practice and mini-projects that explain program logic to a beginner.
+
+Kept original lesson IDs so notes and progress still refer to their original lessons. Separated display order from storage order, added bilingual guided programs, output prediction, three input variants and complete source export. Replaced the initial plan of identical final challenges with language-specific scoring, revenue, filtering, walking and reward tasks. These are authored token checks, not a general compiler. Authentication, grades and user credentials were not used in generating examples.
+
+Verified all 195 guided examples in batches with javac/java, Python, Node.js, g++ and the Windows C# compiler. Each result matched the model. Seven model and storage tests plus the JavaFX screen test passed, including original backup restoration, the first program, a wrong prediction, checkout and the final quiz. The student still needs to try the courses personally.

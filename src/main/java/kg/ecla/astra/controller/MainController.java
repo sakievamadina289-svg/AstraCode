@@ -27,21 +27,22 @@ public class MainController {
     private Map<Integer,Progress> progress;
     private int page,id,tab,parameter,step=-1,choice=-1;
     private boolean hint,checked;
+    private final WorkshopPanel lab=new WorkshopPanel();
     private String t(String ru,String en){return app.text(ru,en);}
     private Lesson lesson(){return new Lesson(id,app.english);}
     private Progress at(int key){return progress.getOrDefault(key,Progress.EMPTY);}
-    private long count(int c){return progress.entrySet().stream().filter(e->e.getKey()/3==c&&e.getValue().complete()).count();}
+    private long count(int c){return progress.entrySet().stream().filter(e->new Lesson(e.getKey(),true).course()==c&&e.getValue().complete()).count();}
     private long solved(){return progress.values().stream().filter(Progress::complete).count();}
     private long today(){return progress.values().stream().filter(p->LocalDate.now().toString().equals(p.solved())).count();}
 
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
         this.app=app;this.db=db;this.dao=dao;this.name=name;
         progress=dao.progress();
-        id=progress.keySet().stream().findFirst().orElse(0);
+        id=progress.keySet().stream().findFirst().orElse(Lesson.key(0,0));
         parameter=lesson().parameter();
         // Scene-level shortcuts are removed when the user signs out.
         app.window().getScene().setOnKeyPressed(event->{
-            if(page!=1||tab!=2||event.isControlDown()||event.isAltDown())return;
+            if(page!=1||tab!=2||lesson().workshop()||event.isControlDown()||event.isAltDown())return;
             int n=switch(event.getCode()){
                 case DIGIT1,NUMPAD1 -> 0;case DIGIT2,NUMPAD2 -> 1;case DIGIT3,NUMPAD3 -> 2;default -> -1;
             };
@@ -81,13 +82,16 @@ public class MainController {
         dao.record(id,p);progress.put(id,p);
     }
     private void open(int key)throws Exception{
-        id=key;tab=0;parameter=lesson().parameter();reset();update(at(id));go(1);
+        lab.reset();id=key;tab=0;parameter=lesson().parameter();reset();update(at(id));go(1);
     }
     private void reset(){step=-1;hint=false;choice=-1;checked=false;}
     private void mode(int m)throws Exception{tab=m;reset();render();}
     private int next(int course){
-        for(int j=0;j<3;j++)if(!at(3*course+j).complete())return 3*course+j;
-        return 3*course;
+        for(int j=0;j<Lesson.SIZE;j++){
+            int key=Lesson.key(course,j);
+            if(!at(key).complete())return key;
+        }
+        return Lesson.key(course,0);
     }
     private VBox frame(Node... nodes){
         var frame=box("frame",nodes);frame.setMaxWidth(1160);frame.setSpacing(20);return frame;
@@ -95,7 +99,11 @@ public class MainController {
     private VBox home(){
         int target=id;
         if(at(id).complete()&&!at(id).wrong()){
-            for(int j=1;j<15;j++)if(!at((id+j)%15).complete()){target=(id+j)%15;break;}
+            int start=lesson().course()*Lesson.SIZE+lesson().position();
+            for(int j=1;j<Lesson.TOTAL;j++){
+                int candidate=Lesson.ordered((start+j)%Lesson.TOTAL);
+                if(!at(candidate).complete()){target=candidate;break;}
+            }
         }
         for(var entry:progress.entrySet())if(entry.getValue().wrong()){target=entry.getKey();break;}
         int key=target;
@@ -132,9 +140,10 @@ public class MainController {
             var arrow=glyph("M3 14L15 2M4 2H15V13");
             var mark=new StackPane(languageIcon(c,45));mark.setMinSize(48,48);
             var title=label(Lesson.LANGUAGES.get(i),"courseName");
-            var detail=label(count(i)==3?t("Завершён","Completed"):new Lesson(next(c),app.english).title(),"courseNext");
-            var counter=label(count(i)+"/3","courseCount");
-            var state=new boolean[]{at(c*3).complete(),at(c*3+1).complete(),at(c*3+2).complete()};
+            var detail=label(count(i)==Lesson.SIZE?t("Завершён","Completed"):new Lesson(next(c),app.english).title(),"courseNext");
+            var counter=label(count(i)+"/"+Lesson.SIZE,"courseCount");
+            var state=new boolean[Lesson.SIZE];
+            for(int k=0;k<state.length;k++)state[k]=at(Lesson.key(c,k)).complete();
             var tile=box("tile",row(mark,gap(),arrow),title,row(detail,gap(),counter),segments(c,state));
             tile.setPrefSize(130,126);tile.setMinHeight(126);tile.setMaxHeight(126);
             var b=button("","course",()->open(next(c))); 
@@ -142,34 +151,45 @@ public class MainController {
             b.setGraphic(tile);b.setMinWidth(0);b.setPrefWidth(150);b.setMaxWidth(500);
             b.setMinHeight(164);b.setPrefHeight(164);b.setMaxHeight(164);
             tile.prefWidthProperty().bind(b.widthProperty().subtract(34));
-            b.setAccessibleText(Lesson.LANGUAGES.get(i)+" "+count(i)+"/3");
+            b.setAccessibleText(Lesson.LANGUAGES.get(i)+" "+count(i)+"/"+Lesson.SIZE);
             if(current.course()==i)b.getStyleClass().add("current");
             cards.getChildren().add(expand(b));
         }
-        var v=frame(hello,hero,row(label(t("Курсы","Courses"),"heading"),gap(),label(t("Решено   ","Solved   ")+solved()+" / 15","muted")),cards);
+        var v=frame(hello,hero,row(label(t("Курсы","Courses"),"heading"),gap(),label(t("Решено   ","Solved   ")+solved()+" / "+Lesson.TOTAL,"muted")),cards);
         var bookmarks=new FlowPane(10,10);
-        for(int i=0;i<15;i++)if(at(i).bookmark()){
+        for(int i=0;i<Lesson.TOTAL;i++)if(at(i).bookmark()){
             int saved=i;var item=new Lesson(i,app.english);
             bookmarks.getChildren().add(button(item.language()+" · "+item.title(),"outline",()->open(saved)));
         }
         if(!bookmarks.getChildren().isEmpty())v.getChildren().addAll(label(t("Закладки","Bookmarks"),"sub"),bookmarks);
         return v;
     }
-    private String tag(Lesson l){return l.language().toUpperCase(Locale.ROOT)+"    /    "+t("УРОК ","LESSON ")+"0"+(l.topic()+1);}
+    private String tag(Lesson l){return l.language().toUpperCase(Locale.ROOT)+"    /    "+t("УРОК ","LESSON ")+String.format("%02d",l.position()+1)+(l.project()?t("  ·  ПРОЕКТ","  ·  PROJECT"):"");}
     private HBox study(){
         var l=lesson();
         var side=box("sidebar",label(t("КУРСЫ","COURSES"),"tag"));
-        side.setPrefWidth(195);side.setMinWidth(170);side.setSpacing(8);
+        side.setPrefWidth(204);side.setMinWidth(180);side.setSpacing(5);
         for(int i=0;i<5;i++){
             int course=i;
-            var b=button(Lesson.LANGUAGES.get(i)+"    "+count(i)+"/3",i==l.course()?"selected":"plain",()->open(next(course)));
+            var b=button(Lesson.LANGUAGES.get(i)+"    "+count(i)+"/"+Lesson.SIZE,i==l.course()?"selected":"plain",()->open(next(course)));
             b.setGraphic(languageIcon(i,23));b.setGraphicTextGap(10);
             b.setAlignment(Pos.CENTER_LEFT);side.getChildren().add(expand(b));
         }
-        side.getChildren().addAll(new Separator(),label(t("ТЕМЫ","TOPICS"),"tag"));
-        for(int j=0;j<3;j++){
-            int key=l.course()*3+j;
-            var b=button((at(key).complete()?"✓  ":"0"+(j+1)+"  ")+new Lesson(key,app.english).title(),id==key?"selected":"plain",()->open(key));
+        var module=new ComboBox<String>();
+        module.setId("module");
+        module.getItems().addAll(t("1  Основы","1  Basics"),t("2  Решения","2  Decisions"),
+            t("3  Коллекции","3  Collections"),t("4  Функции","4  Functions"));
+        module.getSelectionModel().select(l.position()/4);
+        module.setMaxWidth(Double.MAX_VALUE);
+        module.setOnAction(e->attempt(()->open(Lesson.key(l.course(),module.getSelectionModel().getSelectedIndex()*4))));
+        side.getChildren().addAll(new Separator(),label(t("ЭТАП","STAGE"),"tag"),module);
+        int start=l.position()/4*4;
+        for(int j=start;j<start+4;j++){
+            int key=Lesson.key(l.course(),j);
+            var unit=new Lesson(key,app.english);
+            var b=button((at(key).complete()?"✓  ":String.format("%02d  ",j+1))+unit.title(),id==key?"selected":"plain",()->open(key));
+            b.setId("unit"+(j+1));
+            b.setMinWidth(0);b.setWrapText(true);
             b.setAlignment(Pos.CENTER_LEFT);side.getChildren().add(expand(b));
         }
         var top=row(languageIcon(l.course(),25),label(tag(l),"tag"),gap(),button("+ "+t("Заметка","Note"),"outline",()->edit(null)),
@@ -177,14 +197,15 @@ public class MainController {
                     var p=at(id);update(new Progress(p.attempts(),p.hits(),p.solved(),!p.bookmark(),p.wrong()));render();
                 }));
         var tabs=row();
-        String[] titles={t("Теория","Theory"),t("Эксперимент","Experiment"),t("Практика","Practice")};
+        String[] titles={t("Теория","Theory"),t("Эксперимент","Experiment"),l.project()?t("Проект","Project"):t("Практика","Practice")};
         for(int i=0;i<3;i++){int m=i;tabs.getChildren().add(button(titles[i],tab==i?"selected":"plain",()->mode(m)));}
-        var right=switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
-        var editor=code(l);editor.setPrefWidth(480);editor.setMinWidth(300);right.setPrefWidth(440);right.setMinWidth(300);
+        var right=l.workshop()?lab.panel(l,tab,()->attempt(this::render),m->attempt(()->mode(m)),
+            ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l))):switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
+        var editor=l.workshop()?lab.editor(l,tab):code(l);editor.setPrefWidth(480);editor.setMinWidth(300);right.setPrefWidth(440);right.setMinWidth(300);
         var split=row(expand(editor),expand(right));split.setAlignment(Pos.TOP_LEFT);split.setSpacing(18);
-        var v=box("workspace",top,label(l.title(),"title"),label(l.question(),"muted"),tabs,split,
+        var v=box("workspace",top,label(l.title(),"title"),label(l.workshop()?lab.goal():l.question(),"muted"),tabs,split,
             row(button("‹  "+t("К курсам","Courses"),"plain",()->go(0)),gap(),
-            button(l.topic()<2?t("Далее  →","Next  →"):t("Статистика  →","Progress  →"),"plain",()->{if(l.topic()<2)open(id+1);else go(3);})));
+            button(l.position()<Lesson.SIZE-1?t("Далее  →","Next  →"):t("Статистика  →","Progress  →"),"plain",()->{if(l.position()<Lesson.SIZE-1)open(Lesson.key(l.course(),l.position()+1));else go(3);})));
         v.setMinWidth(0);
         var layout=new HBox(side,expand(v));layout.setAlignment(Pos.TOP_LEFT);layout.setMaxWidth(1450);
         side.minHeightProperty().bind(scroll.heightProperty().subtract(3));return layout;
@@ -210,9 +231,16 @@ public class MainController {
     private void pick(int n)throws Exception{if(checked&&correct())return;choice=n;checked=false;render();}
     private void check()throws Exception{
         if(choice<0||checked)return;
-        var old=at(id);boolean ok=correct();
-        update(new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok));
+        recordResult(correct());
         checked=true;render();
+    }
+    private void advance(Lesson l)throws Exception{
+        if(l.position()<Lesson.SIZE-1)open(Lesson.key(l.course(),l.position()+1));
+        else go(3);
+    }
+    private void recordResult(boolean ok)throws Exception{
+        var old=at(id);
+        update(new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok));
     }
     private VBox practice(Lesson l){
         var options=row();
@@ -237,7 +265,7 @@ public class MainController {
             }
         }
         if(checked&&correct())v.getChildren().add(button(t("Далее  →","Next  →"),"primary",()->{
-            if(count(l.course())==3)go(0);else open(next(l.course()));
+            if(count(l.course())==Lesson.SIZE)go(0);else open(next(l.course()));
         }));
         else{
             var b=button(t("Проверить","Check"),"primary",this::check);b.setDisable(choice<0||checked);
@@ -326,17 +354,18 @@ public class MainController {
         var title=new TextField(note==null?"":note.title());
         var body=new TextArea(note==null?"":note.body());body.setWrapText(true);body.setPrefRowCount(8);
         var lesson=new ComboBox<String>();
-        for(int i=0;i<15;i++){
-            var item=new Lesson(i,app.english);lesson.getItems().add(item.language()+" · "+item.title());
+        for(int i=0;i<Lesson.TOTAL;i++){
+            var item=new Lesson(Lesson.ordered(i),app.english);lesson.getItems().add(item.language()+" · "+item.title());
         }
-        lesson.getSelectionModel().select(note==null?id:note.lesson());
+        var selected=new Lesson(note==null?id:note.lesson(),app.english);
+        lesson.getSelectionModel().select(selected.course()*Lesson.SIZE+selected.position());
         var error=label("","error");
         var dialog=new Dialog<Void>();dialog.initOwner(app.window());dialog.setTitle(t("Заметка","Note"));
         Action save=()->{
             if(title.getText().isBlank()||title.getLength()>100||body.getText().isBlank()||body.getLength()>10000){
                 error.setText(t("Заполни заголовок (до 100 символов) и текст (до 10 000).","Enter a title (max 100) and text (max 10,000)."));return;
             }
-            dao.save(note==null?0:note.id(),lesson.getSelectionModel().getSelectedIndex(),title.getText().strip(),body.getText());go(2);
+            dao.save(note==null?0:note.id(),Lesson.ordered(lesson.getSelectionModel().getSelectedIndex()),title.getText().strip(),body.getText());go(2);
             dialog.close();
         };
         var cancel=new ButtonType(t("Отмена","Cancel"),ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -354,14 +383,14 @@ public class MainController {
         int tries=progress.values().stream().mapToInt(Progress::attempts).sum(),hits=progress.values().stream().mapToInt(Progress::hits).sum();
         var metrics=row();
         for(String[] pair:List.of(new String[]{t("Сегодня","Today"),today()+" / "+app.goal},
-                new String[]{t("Решено","Solved"),solved()+" / 15"},new String[]{t("Попытки","Attempts"),""+tries},
+                new String[]{t("Решено","Solved"),solved()+" / "+Lesson.TOTAL},new String[]{t("Попытки","Attempts"),""+tries},
                 new String[]{t("Точность","Accuracy"),tries==0?"—":Math.round(100.0*hits/tries)+"%"})){
             metrics.getChildren().add(expand(box("card",label(pair[0],"muted"),label(pair[1],"heading"))));
         }
         var v=frame(label(t("Статистика","Progress"),"title"),metrics,label(t("Курсы","Courses"),"heading"));
         for(int i=0;i<5;i++){
             int c=i;var b=button(Lesson.LANGUAGES.get(i),"plain",()->open(next(c)));b.setGraphic(languageIcon(i,23));b.setGraphicTextGap(10);b.setAlignment(Pos.CENTER_LEFT);b.setPrefWidth(168);
-            v.getChildren().add(row(b,expand(new ProgressBar(count(i)/3.0)),label(count(i)+" / 3","muted")));
+            v.getChildren().add(row(b,expand(new ProgressBar(count(i)/(double)Lesson.SIZE)),label(count(i)+" / "+Lesson.SIZE,"muted")));
         }
         var week=row();
         for(int j=6;j>=0;j--){

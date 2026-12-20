@@ -1,0 +1,124 @@
+package kg.ecla.astra.controller;
+
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.text.*;
+import javafx.scene.input.*;
+import java.util.*;
+import java.util.function.*;
+import kg.ecla.astra.model.*;
+import static kg.ecla.astra.controller.Ui.*;
+
+/** One editor for authored examples, input experiments and guided builds. */
+final class WorkshopPanel {
+    private int variant,round=1;
+    private boolean solved,showHint,english;
+    private final List<String> entries=new ArrayList<>();
+    private final VBox lines=new VBox(6);
+    private Workshop unit;
+    private String t(String ru,String en){return english?en:ru;}
+    void reset(){variant=0;round=1;clear();}
+    private void clear(){solved=false;showHint=false;entries.clear();}
+    private Button action(String text,String style,Runnable run){
+        var b=new Button(text);
+        b.getStyleClass().add(style);
+        b.setOnAction(e->run.run());
+        return b;
+    }
+    VBox panel(Lesson lesson,int tab,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next){
+        english=lesson.en();
+        unit=lesson.lab(tab==0?0:tab==1?variant:round);
+        if(tab==0)return box("card",label(t("Как это работает","How it works"),"sub"),
+            label(unit.theory(),"body"),label(t("Результат","Output")+"   ·   "+unit.output(),"inset"),
+            expand(action(t("Изменить данные  →","Change inputs  →"),"primary",()->mode.accept(1))));
+        if(tab==1){
+            var cases=row();
+            for(int i=0;i<3;i++){
+                int n=i;
+                cases.getChildren().add(expand(action(""+(i+1),i==variant?"selected":"outline",()->{variant=n;refresh.run();})));
+            }
+            return box("card",label(t("Три примера","Three examples"),"sub"),cases,
+                label(t("Сравни исходные данные слева. Как изменится результат?","Compare the inputs on the left. How does the result change?"),"body"),
+                label(unit.trace(),"inset"),label(t("Вывод","Output")+"   →   "+unit.output(),"good"),
+                expand(action(lesson.project()?t("Собрать проект","Build project"):t("К практике","Practice"),"primary",()->mode.accept(2))));
+        }
+        if(solved){
+            var copy=action(t("Скопировать программу","Copy program"),"outline",()->{});
+            copy.setOnAction(e->{
+                var data=new ClipboardContent();data.putString(unit.runnable());
+                if(Clipboard.getSystemClipboard().setContent(data))copy.setText(t("Скопировано","Copied"));
+            });
+            return box("card",label(lesson.project()?t("Проект собран!","Project complete!"):t("Верно!","Correct!"),"good"),
+                label(unit.trace(),"inset"),label(t("Вывод","Output")+"   →   "+unit.output(),"body"),expand(copy),
+                expand(action(t("Другие данные","Try another input"),"outline",()->{round=(round+1)%3;clear();refresh.run();})),
+                expand(action(t("Далее  →","Continue  →"),"primary",next)));
+        }
+        var content=box("card",row(label(t("Заполни пропуски","Complete the code"),"sub"),gap(),
+            action("Navi","selected",()->{showHint=!showHint;refresh.run();})));
+        content.setSpacing(10);
+        if(showHint)content.getChildren().add(label(unit.hint(),"inset"));
+        var feedback=label("","error");feedback.setId("labFeedback");
+        var fields=new ArrayList<TextField>();
+        int count=unit.answers().size();
+        while(entries.size()<=count)entries.add("");
+        var check=action(t("Проверить","Check"),"primary",()->{
+            for(int i=0;i<=count;i++){
+                String value=entries.get(i);
+                if(value.isBlank()){
+                    feedback.setText(t("Сначала заполни это поле.","Fill in this field first."));
+                    fields.get(i).requestFocus();return;
+                }
+            }
+            for(int i=0;i<=count;i++){
+                if(!unit.accepts(i,entries.get(i))){
+                    record.accept(false);
+                    feedback.setText(i==count?t("Код собран. Пересчитай вывод по строкам.","Code complete. Trace the output again."):
+                        t("Проверь пропуск ","Review blank ")+(i+1)+". "+unit.clue(i)+". "+unit.hint());
+                    fields.get(i).requestFocus();fields.get(i).selectAll();return;
+                }
+            }
+            record.accept(true);solved=true;refresh.run();
+        });
+        check.setId("checkLab");
+        for(int i=0;i<=count;i++){
+            int index=i;
+            var field=new TextField(entries.get(i));
+            field.setId("part"+i);
+            field.setTextFormatter(new TextFormatter<String>(change->change.getControlNewText().length()<=32?change:null));
+            field.setPromptText(unit.clue(i));
+            field.textProperty().addListener((o,old,value)->{
+                entries.set(index,value);feedback.setText("");
+                if(index<count)draw(unit.code(entries));
+            });
+            field.setOnAction(e->{if(index<count)fields.get(index+1).requestFocus();else check.fire();});
+            var name=label(i==count?t("Вывод","Output"):"【"+(i+1)+"】","body");
+            name.setLabelFor(field);name.setMinWidth(58);
+            fields.add(field);content.getChildren().add(row(name,expand(field)));
+        }
+        content.getChildren().addAll(expand(check),feedback);
+        return content;
+    }
+    String goal(){return unit.goal();}
+    VBox editor(Lesson lesson,int tab){
+        draw(tab==2?unit.code(entries):unit.example());
+        return box("editor",row(label("Main."+List.of("java","py","js","cpp","cs").get(lesson.course()),"codeHead"),
+            gap(),label(lesson.language(),"codeHead")),lines);
+    }
+    private void draw(String program){
+        lines.getChildren().clear();
+        int line=0;
+        for(String source:program.split("\n")){
+            var flow=new TextFlow();
+            for(String token:source.split("(?=\\b)|(?<=\\b)")){
+                var text=new Text(token);
+                text.getStyleClass().add(token.matches("[0-9]+")?"literal":
+                    token.matches("if|for|let|int|range|in|String|def|return|function|static")?"keyword":"normal");
+                flow.getChildren().add(text);
+            }
+            flow.setMinWidth(0);
+            var codeLine=row(label(" "+(++line),"codeHead"),expand(flow));
+            codeLine.getStyleClass().add(source.contains("【")?"activeLine":"codeLine");
+            lines.getChildren().add(codeLine);
+        }
+    }
+}

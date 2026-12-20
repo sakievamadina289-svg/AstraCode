@@ -55,7 +55,7 @@ final class Ui {
         });
     }
     static HBox segments(int course,boolean[] solved){
-        var track=new HBox(5);
+        var track=new HBox(2);
         track.getStyleClass().add("segments");
         for(boolean complete:solved){
             var part=new Region();

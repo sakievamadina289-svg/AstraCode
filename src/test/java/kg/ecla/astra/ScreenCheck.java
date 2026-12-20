@@ -72,6 +72,25 @@ class ScreenCheck {
                 if(ready.get())break;
             }
             fx(()->{shot("home");click("☾");shot("dark-home");click("☀");click("Уроки");});
+            fx(()->{shot("intro");click("Практика");});
+            fx(()->{
+                ((TextField)root().lookup("#part0")).setText("\"Navi\"");
+                ((TextField)root().lookup("#part1")).setText("Navi");
+                ((Button)root().lookup("#checkLab")).fire();
+                assertNotNull(root().lookup(".good"));
+                ((Button)root().lookup("#unit4")).fire();click("Проект");
+            });
+            fx(()->{
+                int i=0;
+                for(var value:new String[]{"*","-","change","19"})
+                    ((TextField)root().lookup("#part"+i++)).setText(value);
+                ((Button)root().lookup("#checkLab")).fire();
+                assertFalse(((Label)root().lookup("#labFeedback")).getText().isBlank());
+                ((TextField)root().lookup("#part3")).setText("18");
+                ((Button)root().lookup("#checkLab")).fire();
+                assertNotNull(root().lookup(".good"));shot("project");
+                ((Button)root().lookup("#unit2")).fire();
+            });
             fx(()->{shot("lesson");click("☾");click("Эксперимент");});
             fx(()->{shot("experiment");click("Практика");});
             fx(()->{
@@ -114,7 +133,22 @@ class ScreenCheck {
                 fx(()->ready.set(root().lookup("#header")!=null));
                 if(ready.get())break;
             }
-            fx(()->{click("EN");click("☀");shot("english-home");click("Lessons");});
+            fx(()->{click("EN");click("☀");shot("english-home");click("Lessons");((Button)root().lookup("#unit4")).fire();click("Project");});
+            fx(()->{
+                shot("english-project");
+                ((ComboBox<?>)root().lookup("#module")).getSelectionModel().select(3);
+                ((Button)root().lookup("#unit16")).fire();click("Project");
+            });
+            fx(()->{
+                int n=0;
+                for(String value:new String[]{"4","i",">=","+=","2","bonus","4"})
+                    ((TextField)root().lookup("#part"+n++)).setText(value);
+                ((Button)root().lookup("#checkLab")).fire();
+                assertNotNull(root().lookup(".good"));
+                shot("final-project");
+                ((ComboBox<?>)root().lookup("#module")).getSelectionModel().select(0);
+                ((Button)root().lookup("#unit2")).fire();
+            });
             fx(()->{shot("english-lesson");click("Experiment");shot("english-lab");click("Practice");});
             fx(()->{click("6");click("Check");click("Trace with Navi");});
             fx(()->{shot("english-practice");click("Notes");});

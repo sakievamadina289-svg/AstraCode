@@ -1,0 +1,66 @@
+package kg.ecla.astra;
+
+import javafx.application.Platform;
+import javafx.stage.Stage;
+import javafx.scene.*;
+import javafx.scene.control.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.*;
+import java.util.concurrent.*;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Run explicitly with -Dtest=ScreenCheck on a graphical Windows desktop. */
+class ScreenCheck {
+    Stage stage;
+    App app;
+    @TempDir Path dir;
+    private void fx(Runnable action)throws Exception{
+        var future=new FutureTask<Void>(action,null);
+        Platform.runLater(future);future.get(15,TimeUnit.SECONDS);
+    }
+    private Parent root(){return stage.getScene().getRoot();}
+    private void click(String s){
+        root().lookupAll(".button").stream().filter(n->n instanceof Button b&&s.equals(b.getText()))
+            .map(n->(Button)n).findFirst().orElseThrow(()->new AssertionError("Missing: "+s)).fire();
+    }
+    private void shot(String title){
+        try{
+            var image=root().snapshot(null,null);
+            int w=(int)image.getWidth(),h=(int)image.getHeight();
+            var out=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
+            for(int x=0;x<w;x++)for(int y=0;y<h;y++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));
+            ImageIO.write(out,"png",Path.of("target",title+".png").toFile());
+        }catch(Exception e){throw new AssertionError(e);}
+    }
+    @Test void screens()throws Exception{
+        Platform.startup(()->Platform.setImplicitExit(false));
+        try{
+            fx(()->{app=new App(dir);stage=new Stage();app.start(stage);});
+            fx(()->{
+                shot("register");
+                ((TextField)root().lookup("#username")).setText("Madina");
+                for(String key:new String[]{"#password","#confirm"})((TextField)root().lookup(key)).setText("example-only");
+                ((Button)root().lookup("#submit")).fire();
+            });
+            for(int i=0;i<120;i++){
+                Thread.sleep(120);
+                var ready=new java.util.concurrent.atomic.AtomicBoolean();
+                fx(()->ready.set(root().lookup("#header")!=null));
+                if(ready.get())break;
+            }
+            fx(()->{shot("home");click("Уроки");});
+            fx(()->{shot("lesson");click("☾");click("Эксперимент");});
+            fx(()->{shot("experiment");click("Практика");});
+            fx(()->{click("8");click("Проверить");shot("exercise");click("Заметки");});
+            fx(()->{shot("notes");click("Статистика");});
+            fx(()->{shot("stats");click("M");});
+            fx(()->{shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));shot("login");});
+        }finally{
+            fx(()->{try{stage.close();app.stop();}catch(Exception e){throw new AssertionError(e);}});
+            Platform.exit();
+        }
+    }
+}

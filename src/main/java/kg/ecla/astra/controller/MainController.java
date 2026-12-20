@@ -1,0 +1,356 @@
+package kg.ecla.astra.controller;
+
+import javafx.fxml.FXML;
+import javafx.scene.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.geometry.*;
+import javafx.scene.text.*;
+import javafx.scene.input.*;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.function.Function;
+import kg.ecla.astra.App;
+import kg.ecla.astra.db.*;
+import kg.ecla.astra.model.*;
+import static kg.ecla.astra.controller.Ui.*;
+
+public class MainController {
+    @FXML private HBox header;
+    @FXML private VBox content;
+    @FXML private ScrollPane scroll;
+    private App app;
+    private Database db;
+    private StudyDao dao;
+    private String name;
+    private Map<Integer,Progress> progress;
+    private int page,id,tab,parameter,step=-1,choice=-1;
+    private boolean hint,checked;
+    private String t(String ru,String en){return app.text(ru,en);}
+    private Lesson lesson(){return new Lesson(id,app.english);}
+    private Progress at(int key){return progress.getOrDefault(key,Progress.EMPTY);}
+    private long count(int c){return progress.entrySet().stream().filter(e->e.getKey()/3==c&&e.getValue().complete()).count();}
+    private long solved(){return progress.values().stream().filter(Progress::complete).count();}
+    private long today(){return progress.values().stream().filter(p->LocalDate.now().toString().equals(p.solved())).count();}
+
+    public void init(App app,Database db,StudyDao dao,String name)throws Exception{
+        this.app=app;this.db=db;this.dao=dao;this.name=name;
+        progress=dao.progress();
+        id=progress.keySet().stream().findFirst().orElse(0);
+        parameter=lesson().parameter();
+        // Scene-level shortcuts are removed when the user signs out.
+        app.window().getScene().setOnKeyPressed(event->{
+            if(page!=1||tab!=2||event.isControlDown()||event.isAltDown())return;
+            int n=switch(event.getCode()){
+                case DIGIT1,NUMPAD1 -> 0;case DIGIT2,NUMPAD2 -> 1;case DIGIT3,NUMPAD3 -> 2;default -> -1;
+            };
+            if(n>=0){event.consume();attempt(()->pick(n));}
+            if(event.getCode()==KeyCode.ENTER&&choice>=0&&!checked){event.consume();attempt(this::check);}
+        });
+        render();
+    }
+    @FunctionalInterface private interface Action {void run()throws Exception;}
+    private void attempt(Action a){
+        try{a.run();}catch(Exception e){app.error(t("Не удалось выполнить действие. Проверь файл и доступ к папке.","Action failed. Check the file and folder permissions."));}
+    }
+    private Button button(String title,String style,Action action){
+        var b=new Button(title);b.getStyleClass().add(style);b.setMinWidth(Region.USE_PREF_SIZE);
+        b.setOnAction(e->attempt(action));return b;
+    }
+    private void go(int page)throws Exception{this.page=page;render();scroll.setVvalue(0);}
+    private void render()throws Exception{
+        header.getChildren().setAll(button("Λ  AstraCode","brand",()->go(0)),gap());
+        String[] tabs={t("Главная","Home"),t("Уроки","Lessons"),t("Заметки","Notes"),t("Статистика","Progress")};
+        for(int i=0;i<tabs.length;i++){
+            int index=i;
+            header.getChildren().add(button(tabs[i],page==i?"selected":"plain",()->go(index)));
+        }
+        header.getChildren().addAll(gap(),button(app.english?"RU":"EN","plain",()->{
+            app.english=!app.english;app.preferences();render();
+        }),button(app.dark?"☀":"☾","plain",()->{app.dark=!app.dark;app.preferences();render();}),
+            button(name.substring(0,name.offsetByCodePoints(0,1)).toUpperCase(Locale.ROOT),"avatar",()->go(4)));
+        Node panel=switch(page){case 1->study();case 2->notebook();case 3->stats();case 4->profile();default->home();};
+        content.getChildren().setAll(panel);
+    }
+    private void update(Progress p)throws Exception{
+        dao.record(id,p);progress.put(id,p);
+    }
+    private void open(int key)throws Exception{
+        id=key;tab=0;parameter=lesson().parameter();reset();update(at(id));go(1);
+    }
+    private void reset(){step=-1;hint=false;choice=-1;checked=false;}
+    private void mode(int m)throws Exception{tab=m;reset();render();}
+    private int next(int course){
+        for(int j=0;j<3;j++)if(!at(3*course+j).complete())return 3*course+j;
+        return 3*course;
+    }
+    private VBox frame(Node... nodes){
+        var frame=box("frame",nodes);frame.setMaxWidth(1160);frame.setSpacing(20);return frame;
+    }
+    private VBox home(){
+        int target=id;
+        if(at(id).complete()&&!at(id).wrong()){
+            for(int j=1;j<15;j++)if(!at((id+j)%15).complete()){target=(id+j)%15;break;}
+        }
+        for(var entry:progress.entrySet())if(entry.getValue().wrong()){target=entry.getKey();break;}
+        int key=target;
+        var current=new Lesson(key,app.english);
+        var hello=row(label(t("Привет, ","Hi, ")+name,"heading"),gap(),
+                button(t("Цель на день   ","Daily goal   ")+today()+" / "+app.goal,"outline",()->go(3)));
+        var copy=box("plain",label(tag(current),"tag"),label(current.title(),"heroTitle"),
+                label(current.question(),"muted"),button((at(key).wrong()?t("Разобрать ошибку","Review mistake"):
+                progress.isEmpty()?t("Начать урок","Start lesson"):t("Продолжить","Continue"))+"     →","primary",()->{
+                    if(at(key).wrong()){open(key);mode(2);}else if(key==id&&progress.containsKey(key))go(1);else open(key);
+                }));
+        copy.setAlignment(Pos.CENTER_LEFT);copy.setPrefWidth(475);
+        var hero=row(copy,gap(),art());hero.getStyleClass().add("hero");
+        var cards=row();cards.setFillHeight(true);
+        String[] badges={"Jv","Py","JS","C++","C#"};
+        for(int i=0;i<5;i++){
+            int c=i;
+            var mark=label(badges[i],"badge");mark.getStyleClass().add("lang"+i);
+            var tile=box("tile",row(mark,gap(),label("↗","muted")),label(Lesson.LANGUAGES.get(i),"sub"),
+                    label(count(i)+" / 3 "+t("решено","solved"),"muted"),expand(new ProgressBar(count(i)/3.0)));
+            tile.setPrefSize(130,118);tile.setMinHeight(118);tile.setMaxHeight(118);
+            var b=button("","course",()->open(next(c)));b.setGraphic(tile);b.setMinWidth(0);b.setPrefWidth(150);b.setMaxWidth(500);
+            b.setMinHeight(150);b.setPrefHeight(150);b.setMaxHeight(150);
+            tile.prefWidthProperty().bind(b.widthProperty().subtract(34));
+            b.setAccessibleText(Lesson.LANGUAGES.get(i));if(current.course()==i)b.getStyleClass().add("current");
+            cards.getChildren().add(expand(b));
+        }
+        var v=frame(hello,hero,row(label(t("Курсы","Courses"),"heading"),gap(),label(solved()+" / 15","muted")),cards);
+        var bookmarks=new FlowPane(10,10);
+        for(int i=0;i<15;i++)if(at(i).bookmark()){
+            int saved=i;var item=new Lesson(i,app.english);
+            bookmarks.getChildren().add(button(item.language()+" · "+item.title(),"outline",()->open(saved)));
+        }
+        if(!bookmarks.getChildren().isEmpty())v.getChildren().addAll(label(t("Закладки","Bookmarks"),"sub"),bookmarks);
+        return v;
+    }
+    private String tag(Lesson l){return l.language().toUpperCase(Locale.ROOT)+"    /    "+t("УРОК ","LESSON ")+"0"+(l.topic()+1);}
+    private HBox study(){
+        var l=lesson();
+        var side=box("sidebar",label(t("КУРСЫ","COURSES"),"tag"));
+        side.setPrefWidth(195);side.setMinWidth(170);side.setSpacing(8);
+        for(int i=0;i<5;i++){
+            int course=i;
+            var b=button(Lesson.LANGUAGES.get(i)+"    "+count(i)+"/3",i==l.course()?"selected":"plain",()->open(next(course)));
+            b.setAlignment(Pos.CENTER_LEFT);side.getChildren().add(expand(b));
+        }
+        side.getChildren().addAll(new Separator(),label(t("ТЕМЫ","TOPICS"),"tag"));
+        for(int j=0;j<3;j++){
+            int key=l.course()*3+j;
+            var b=button((at(key).complete()?"✓  ":"0"+(j+1)+"  ")+new Lesson(key,app.english).title(),id==key?"selected":"plain",()->open(key));
+            b.setAlignment(Pos.CENTER_LEFT);side.getChildren().add(expand(b));
+        }
+        var top=row(label(tag(l),"tag"),gap(),button("+ "+t("Заметка","Note"),"outline",()->edit(null)),
+                button(at(id).bookmark()?"★":"☆","selected",()->{
+                    var p=at(id);update(new Progress(p.attempts(),p.hits(),p.solved(),!p.bookmark(),p.wrong()));render();
+                }));
+        var tabs=row();
+        String[] titles={t("Теория","Theory"),t("Эксперимент","Experiment"),t("Практика","Practice")};
+        for(int i=0;i<3;i++){int m=i;tabs.getChildren().add(button(titles[i],tab==i?"selected":"plain",()->mode(m)));}
+        var right=switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
+        var editor=code(l);editor.setPrefWidth(480);editor.setMinWidth(300);right.setPrefWidth(440);right.setMinWidth(300);
+        var split=row(expand(editor),expand(right));split.setAlignment(Pos.TOP_LEFT);split.setSpacing(18);
+        var v=box("workspace",top,label(l.title(),"title"),label(l.question(),"muted"),tabs,split,
+            row(button("‹  "+t("К курсам","Courses"),"plain",()->go(0)),gap(),
+            button(l.topic()<2?t("Далее  →","Next  →"):t("Статистика  →","Progress  →"),"plain",()->{if(l.topic()<2)open(id+1);else go(3);})));
+        v.setMinWidth(0);
+        var layout=new HBox(side,expand(v));layout.setAlignment(Pos.TOP_LEFT);layout.setMaxWidth(1450);
+        side.minHeightProperty().bind(scroll.heightProperty().subtract(3));return layout;
+    }
+    private VBox theory(Lesson l){
+        return box("card",label(t("Как это работает","How it works"),"sub"),label(l.theory(),"body"),
+            label(l.language()+"  ·  "+l.syntax(),"inset"),
+            row(button(t("Попробовать  →","Try it  →"),"primary",()->mode(1)),button(t("К практике","Practice"),"plain",()->mode(2))));
+    }
+    private VBox experiment(Lesson l){
+        var minus=button("−","selected",()->{parameter--;render();});minus.setDisable(parameter==0);
+        var plus=button("+","selected",()->{parameter++;render();});plus.setDisable(parameter==8);
+        String field=switch(l.topic()){case 0->t("Бонус","Bonus");case 1->t("Порог","Threshold");default->t("Шаги","Steps");};
+        var text=l.reached(parameter)?t("Верно! Цель достигнута.","Correct! Target reached."):
+            l.topic()==1&&parameter>5?t("А можно уменьшить порог?","Can you lower the threshold?"):t("Поменяй значение и проверь вывод.","Change the value and check the output.");
+        return box("card",label(t("Эксперимент","Experiment"),"sub"),label(l.challenge(),"body"),
+            row(label(field,"body"),gap(),minus,label(""+parameter,"sub"),plus),
+            expand(new ProgressBar(l.result(false,parameter)/(double)new int[]{11,5,17}[l.topic()])),
+            label(text,l.reached(parameter)?"good":"muted"),row(button(t("К практике","Practice"),"primary",()->mode(2)),
+            button(t("Сбросить","Reset"),"plain",()->{parameter=l.parameter();render();})));
+    }
+    private boolean correct(){return choice>=0&&lesson().choices().get(choice)==lesson().answer();}
+    private void pick(int n)throws Exception{if(checked&&correct())return;choice=n;checked=false;render();}
+    private void check()throws Exception{
+        if(choice<0||checked)return;
+        var old=at(id);boolean ok=correct();
+        update(new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok));
+        checked=true;render();
+    }
+    private VBox practice(Lesson l){
+        var options=row();
+        for(int i=0;i<3;i++){
+            int n=i;
+            var b=button(""+l.choices().get(i),choice==i?"selected":"outline",()->pick(n));
+            b.setDisable(checked&&correct());options.getChildren().add(expand(b));
+        }
+        var v=box("card",row(label(t("Что выведет код?","What will it print?"),"sub"),gap(),button("Navi","selected",()->{hint=!hint;render();})),options);
+        if(hint)v.getChildren().add(label(l.hint(),"inset"));
+        if(checked)v.getChildren().add(label(correct()?t("Верно! ","Correct! ")+l.calculation(true,l.parameter()):t("Попробуй ещё раз. ","Try again. ")+l.hint(),correct()?"good":"error"));
+        if(checked&&correct())v.getChildren().add(button(t("Далее  →","Next  →"),"primary",()->{
+            if(count(l.course())==3)go(0);else open(next(l.course()));
+        }));
+        else{
+            var b=button(t("Проверить","Check"),"primary",this::check);b.setDisable(choice<0||checked);
+            v.getChildren().addAll(expand(b),label(t("1–3  выбор ответа   ·   Enter  проверка","1–3  select   ·   Enter  check"),"muted"));
+        }
+        return v;
+    }
+    private record Step(int line,String detail){}
+    private List<Step> steps(Lesson l,boolean practice,int last){
+        var s=new ArrayList<Step>();
+        int x=l.initial(practice);String n=l.name();
+        s.add(new Step(0,t("Начальное значение: ","Initial value: ")+n+" = "+x));
+        switch(l.topic()){
+            case 0 -> s.add(new Step(1,n+" = "+l.calculation(practice,2)));
+            case 1 -> {
+                s.add(new Step(1,x+" > 3 → "+(x>3)));
+                if(x>3)s.add(new Step(2,"price = "+x+" − 1 = "+(x-1)));
+            }
+            default -> {
+                for(int i=0;i<3;i++){
+                    s.add(new Step(1,"i = "+i+"   ·   "+i+" < 3 → true"));
+                    s.add(new Step(2,"charge = "+x+" + 2 = "+(x+2)));x+=2;
+                }
+                if(l.course()!=1)s.add(new Step(1,"3 < 3 → false"));
+            }
+        }
+        s.add(new Step(last,t("Вывод: ","Output: ")+l.result(practice,l.parameter())));return s;
+    }
+    private VBox code(Lesson l){
+        boolean practice=tab==2;
+        int value=tab==1?parameter:l.parameter();
+        String[] lines=l.code(practice,value).split("\n");
+        var trace=steps(l,practice,lines.length-1);
+        var box=box("editor",row(label("Main."+List.of("java","py","js","cpp","cs").get(l.course()),"codeHead"),gap(),label(l.language(),"codeHead")));
+        for(int i=0;i<lines.length;i++){
+            boolean active=tab==1?i==1:step>=0&&trace.get(step).line()==i;
+            var flow=new TextFlow();
+            for(String part:lines[i].split("(?=\\b)|(?<=\\b)")){
+                Text text=new Text(part);
+                text.getStyleClass().add(part.matches("[0-9]+")?"literal":part.matches("if|for|int|let|range|in")?"keyword":"normal");
+                flow.getChildren().add(text);
+            }
+            flow.setMinWidth(0);
+            var line=row(label(" "+(i+1),"codeHead"),expand(flow));
+            line.getStyleClass().add(active?"activeLine":"codeLine");box.getChildren().add(line);
+        }
+        if(tab==1)box.getChildren().add(label(l.calculation(false,value),"trace"));
+        else{
+            if(step>=0)box.getChildren().add(label(trace.get(step).detail(),"trace"));
+            boolean last=step==trace.size()-1;
+            var back=button("‹","step",()->{step--;render();});back.setDisable(step<0);
+            box.getChildren().add(row(label(step<0?t("Разбор","Trace"):(step+1)+" / "+trace.size(),"codeHead"),gap(),back,
+                button(last?t("Сначала","Reset"):step<0?t("По шагам","Step through"):t("Далее","Next"),"step",()->{step=last?-1:step+1;render();})));
+        }
+        return box;
+    }
+    private TableColumn<Note,String> column(String title,Function<Note,String> f){
+        var col=new TableColumn<Note,String>(title);col.setCellValueFactory(cell->new ReadOnlyStringWrapper(f.apply(cell.getValue())));return col;
+    }
+    private VBox notebook()throws Exception{
+        var notes=dao.notes();
+        var table=new TableView<Note>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        table.getColumns().add(column(t("Заголовок","Title"),Note::title));
+        table.getColumns().add(column(t("Курс","Course"),Note::language));
+        table.getColumns().add(column(t("Тема","Topic"),n->new Lesson(n.lesson(),app.english).title()));
+        table.getColumns().add(column(t("Дата","Date"),Note::updated));
+        table.setPlaceholder(label(t("Нет заметок. Создай запись или измени поиск.","No notes. Add one or change the search."),"muted"));
+        table.setPrefHeight(265);table.getItems().setAll(notes);
+        var search=new TextField();search.setPromptText(t("Поиск по заголовку, тексту или языку","Search titles, text or languages"));
+        search.textProperty().addListener((o,a,b)->table.getItems().setAll(notes.stream().filter(n->
+            (n.title()+" "+n.body()+" "+n.language()).toLowerCase(Locale.ROOT).contains(b.strip().toLowerCase(Locale.ROOT))).toList()));
+        var selected=table.getSelectionModel().selectedItemProperty();
+        var preview=label("","body");
+        selected.addListener((o,old,n)->preview.setText(n==null?"":n.body()));
+        var edit=button(t("Изменить","Edit"),"outline",()->edit(selected.get()));
+        var remove=button(t("Удалить","Delete"),"danger",()->{
+            if(confirm(app,t("Удалить заметку?","Delete this note?"))){dao.delete(selected.get().id());render();}
+        });
+        var jump=button(t("Открыть урок","Open lesson"),"plain",()->open(selected.get().lesson()));
+        for(var b:List.of(edit,remove,jump))b.disableProperty().bind(selected.isNull());
+        return frame(row(label(t("Заметки","Notebook"),"title"),gap(),button(t("+ Создать","+ New note"),"primary",()->edit(null))),
+            search,table,row(edit,jump,gap(),remove),preview);
+    }
+    private void edit(Note note){
+        var title=new TextField(note==null?"":note.title());
+        var body=new TextArea(note==null?"":note.body());body.setWrapText(true);body.setPrefRowCount(8);
+        var lesson=new ComboBox<String>();
+        for(int i=0;i<15;i++){
+            var item=new Lesson(i,app.english);lesson.getItems().add(item.language()+" · "+item.title());
+        }
+        lesson.getSelectionModel().select(note==null?id:note.lesson());
+        var error=label("","error");
+        var dialog=new Dialog<Void>();dialog.initOwner(app.window());dialog.setTitle(t("Заметка","Note"));
+        Action save=()->{
+            if(title.getText().isBlank()||title.getLength()>100||body.getText().isBlank()||body.getLength()>10000){
+                error.setText(t("Заполни заголовок (до 100 символов) и текст (до 10 000).","Enter a title (max 100) and text (max 10,000)."));return;
+            }
+            dao.save(note==null?0:note.id(),lesson.getSelectionModel().getSelectedIndex(),title.getText().strip(),body.getText());go(2);
+            dialog.close();
+        };
+        var cancel=new ButtonType(t("Отмена","Cancel"),ButtonBar.ButtonData.CANCEL_CLOSE);
+        var accept=new ButtonType(t("Сохранить","Save"),ButtonBar.ButtonData.OK_DONE);
+        var pane=dialog.getDialogPane();pane.getButtonTypes().addAll(cancel,accept);
+        pane.getStylesheets().add(getClass().getResource("/style.css").toExternalForm());
+        if(app.dark)pane.getStyleClass().add("dark");
+        pane.setContent(box("card",lesson,label(t("Заголовок","Title"),"sub"),title,label(t("Текст","Text"),"sub"),body,error));
+        pane.lookupButton(accept).addEventFilter(javafx.event.ActionEvent.ACTION,e->{
+            e.consume();error.setText("");attempt(save);
+        });
+        dialog.showAndWait();
+    }
+    private VBox stats(){
+        int tries=progress.values().stream().mapToInt(Progress::attempts).sum(),hits=progress.values().stream().mapToInt(Progress::hits).sum();
+        var metrics=row();
+        for(String[] pair:List.of(new String[]{t("Сегодня","Today"),today()+" / "+app.goal},
+                new String[]{t("Решено","Solved"),solved()+" / 15"},new String[]{t("Попытки","Attempts"),""+tries},
+                new String[]{t("Точность","Accuracy"),tries==0?"—":Math.round(100.0*hits/tries)+"%"})){
+            metrics.getChildren().add(expand(box("card",label(pair[0],"muted"),label(pair[1],"heading"))));
+        }
+        var v=frame(label(t("Статистика","Progress"),"title"),metrics,label(t("Курсы","Courses"),"heading"));
+        for(int i=0;i<5;i++){
+            int c=i;var b=button(Lesson.LANGUAGES.get(i),"plain",()->open(next(c)));b.setPrefWidth(138);
+            v.getChildren().add(row(b,expand(new ProgressBar(count(i)/3.0)),label(count(i)+" / 3","muted")));
+        }
+        var week=row();
+        for(int j=6;j>=0;j--){
+            LocalDate date=LocalDate.now().minusDays(j);
+            long n=progress.values().stream().filter(p->date.toString().equals(p.solved())).count();
+            week.getChildren().add(expand(box("card",label(date.getDayOfMonth()+"."+date.getMonthValue(),"muted"),label(""+n,"sub"))));
+        }
+        v.getChildren().addAll(label(t("Решено за неделю","Solved in the last seven days"),"heading"),week);
+        return v;
+    }
+    private VBox profile(){
+        var goal=new ComboBox<Integer>();goal.getItems().addAll(1,3,5,10);goal.setValue(app.goal);
+        var status=label("","good");
+        var settings=box("card",label(name,"heading"),row(label(t("Заданий в день","Exercises per day"),"body"),goal,
+            button(t("Сохранить","Save"),"outline",()->{app.goal=goal.getValue();app.preferences();status.setText(t("Сохранено","Saved"));})));
+        var backup=button(t("Создать копию","Back up"),"outline",()->{
+            var picker=chooser();picker.setInitialFileName("AstraCode-"+LocalDate.now()+".db");
+            var file=picker.showSaveDialog(app.window());
+            if(file!=null){db.backup(file.toPath());status.setText(t("Копия сохранена","Backup saved"));}
+        });
+        var restore=button(t("Восстановить","Restore"),"outline",()->{if(Ui.restore(app))logout();});
+        return frame(row(label(t("Профиль","Profile"),"title"),gap(),button(t("Выйти","Sign out"),"outline",this::logout)),
+            settings,box("card",label(t("Резервные копии","Backups"),"heading"),
+            label(t("Копия содержит все данные. Для доступа к заметкам нужен исходный пароль. Его нельзя восстановить.",
+            "The backup includes all data. You need the original password to read notes. It cannot be recovered."),"muted"),row(backup,restore)),status);
+    }
+    private void logout()throws Exception{
+        app.window().getScene().setOnKeyPressed(null);
+        content.getChildren().clear();header.getChildren().clear();progress.clear();name=null;dao=null;
+        app.logout();
+    }
+}

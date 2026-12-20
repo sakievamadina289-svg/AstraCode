@@ -60,6 +60,17 @@ class StorageTest {
             assertThrows(java.security.GeneralSecurityException.class,()->v.open(a,"body"));
         }
     }
+    @Test void feedbackCoversBothWrongChoices(){
+        for(boolean english:new boolean[]{true,false})for(int id=0;id<15;id++){
+            var lesson=new Lesson(id,english);
+            var messages=lesson.choices().stream().map(lesson::feedback).toList();
+            assertEquals(3,messages.stream().distinct().count());
+            assertTrue(messages.stream().noneMatch(String::isBlank));
+            assertEquals(lesson.calculation(true,lesson.parameter()),lesson.feedback(lesson.answer()));
+        }
+        assertTrue(new Lesson(4,true).feedback(2).contains("3 > 3"));
+        assertTrue(new Lesson(5,true).feedback(12).contains("range(3)"));
+    }
     @Test void curriculum(){
         for(int i=0;i<15;i++){
             var l=new Lesson(i,true);

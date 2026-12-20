@@ -74,7 +74,15 @@ class ScreenCheck {
             fx(()->{shot("home");click("☾");shot("dark-home");click("☀");click("Уроки");});
             fx(()->{shot("lesson");click("☾");click("Эксперимент");});
             fx(()->{shot("experiment");click("Практика");});
-            fx(()->{click("8");click("Проверить");shot("exercise");click("Заметки");});
+            fx(()->{
+                click("6");click("Проверить");
+                assertTrue(((Label)root().lookup("#feedback")).getText().contains("начальный"));
+                click("Разобрать с Navi");
+                assertNotNull(root().lookup(".activeLine"));
+                shot("feedback");
+                click("8");click("Проверить");assertNull(root().lookup("#feedback"));
+                shot("exercise");click("Заметки");
+            });
             fx(()->{Platform.runLater(()->fillDialog("Loops","A counter starts at zero."));click("+ Создать");});
             fx(()->{
                 var table=(TableView<?>)root().lookup(".table-view");
@@ -107,7 +115,9 @@ class ScreenCheck {
                 if(ready.get())break;
             }
             fx(()->{click("EN");click("☀");shot("english-home");click("Lessons");});
-            fx(()->{shot("english-lesson");click("Experiment");shot("english-lab");click("Practice");shot("english-practice");click("Notes");});
+            fx(()->{shot("english-lesson");click("Experiment");shot("english-lab");click("Practice");});
+            fx(()->{click("6");click("Check");click("Trace with Navi");});
+            fx(()->{shot("english-practice");click("Notes");});
             fx(()->{((TableView<?>)root().lookup(".table-view")).getSelectionModel().select(0);shot("english-notes");click("Progress");});
             fx(()->{shot("english-progress");click("M");shot("english-profile");click("Sign out");shot("english-login");});
         }finally{

@@ -77,6 +77,33 @@ public record Lesson(int id,boolean en) {
         default -> t("Сколько повторений нужно для заряда 11?","How many iterations bring the charge to 11?");
     };}
     public boolean reached(int v){return v==(topic()==0?7:5);}
+    /** Explain the selected distractor using the same starting value as the code. */
+    public String feedback(int selected){
+        if(selected==answer())return calculation(true,parameter());
+        int start=initial(true);
+        return switch(topic()){
+            case 0 -> selected==start
+                ?t("Это начальный счёт. Вторая строка прибавляет бонус, а вывод идёт после неё.",
+                   "That is the starting score. The second line adds the bonus before the score is printed.")
+                :t("Так получилось бы за два бонуса. Команда score += 2 выполняется только один раз.",
+                   "That would require two bonuses. The program runs score += 2 only once.");
+            case 1 -> {
+                if(selected>start)yield t("Команда price -= 1 уменьшает цену. Даже если условие выполнено, цена не вырастет.",
+                    "The statement price -= 1 reduces the price. Even when the condition is true, the price cannot increase.");
+                if(start==parameter())yield t("Здесь проверяется 3 > 3. Знак > исключает равенство, поэтому строка со скидкой пропускается.",
+                    "Here the test is 3 > 3. Strict comparison excludes equality, so the discount line is skipped.");
+                if(start<parameter())yield t("Цена ниже порога. Строка со скидкой выполняется только при цене выше 3.",
+                    "The price is below the threshold. The discount line runs only for a price above 3.");
+                yield t("Это цена до скидки. Условие "+start+" > 3 верно. Проследи, как меняется price внутри if.",
+                    "That is the original price. The test "+start+" > 3 is true. Trace how price changes inside the if block.");
+            }
+            default -> selected<answer()
+                ?t("Такой заряд будет после двух повторений. Счётчик начинается с 0, и при i = 2 команда ещё выполняется.",
+                   "That is the charge after two iterations. Counting starts at 0, and the command still runs at i = 2.")
+                :t("Для такого заряда нужно четыре повторения. "+(course()==1?"В range(3) число 3 не входит.":"При i = 3 проверка i < 3 уже ложна."),
+                   "That would take four iterations. "+(course()==1?"The range(3) sequence excludes 3.":"At i = 3 the test i < 3 is false."));
+        };
+    }
     public String hint(){return switch(topic()){
         case 0 -> t("Прибавь 2 к начальному значению один раз.","Add 2 to the starting value once.");
         case 1 -> t("Сравни цену с 3. При равенстве скидки нет.","Compare the price with 3. Equal values do not trigger a discount.");

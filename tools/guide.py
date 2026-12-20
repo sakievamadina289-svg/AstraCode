@@ -28,7 +28,7 @@ pages=[
 ('Test a boundary','In Conditions, try setting the threshold equal to the price. The strict comparison fails. In Loops, try zero steps and see why the starting value remains unchanged.')]),
 ('practice','Check your reasoning',[
 ('Make a prediction','Practice changes the starting numbers. Read the code again. Click one of three answers and choose Check, or use the number keys 1–3 and press Enter.'),
-('Work through a mistake','Select Navi to reveal a written hint. Trace the code one line at a time and choose a different answer. The Home page offers another chance to solve a missed exercise.'),
+('Work through a mistake','Select Navi for a hint before checking. After an incorrect answer, read the explanation and select Trace with Navi. Choose Next to follow each line, then select another answer and check it.'),
 ('Continue','After a correct answer read the calculation, then select Next. Solving the same exercise again adds an attempt. It does not count as a second completed lesson.')]),
 ('notes','Keep a private notebook',[
 ('Add a note','Open Notes and choose New note. Select a course and topic. Add a title of up to 100 characters and text of up to 10,000 characters. Save both fields.'),

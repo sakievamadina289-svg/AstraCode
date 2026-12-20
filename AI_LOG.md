@@ -43,3 +43,11 @@ Kept the five course cards and the existing account and storage model. Replaced 
 The assistant initially assumed a light theme after logout in ScreenCheck. The test failed because the previous screen had selected dark mode. Changed the test to assert the retained dark state. The first illustration export also clipped the paw at the SVG origin. Shifted the artwork into its canvas and compensated in JavaFX. Inspected the registration, covered eyes, home and profile screenshots. All four StorageTest cases and ScreenCheck passed. Built the Windows package, launched its bundled app and checked the eight guide pages.
 
 The repository was first pushed on December 20. Local commit dates were preserved. A clean Windows installation, instructor access, personal review and the student-recorded demo remain pending.
+
+## December 20, 2026 — Practice feedback
+
+OpenAI. (2026, December 20). *Codex* (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Continue the capstone, prioritizing the original goal of helping beginners understand program logic. The assistant chose to improve practice feedback. Kept the existing line tracer and replaced the repeated hint with an explanation for each wrong choice. The rules use the selected answer and lesson data, without a network call.
+
+Checked both language settings across 15 lessons, including strict equality at the discount threshold and the exclusive upper bound of Python range. Five model/storage tests and the JavaFX screen test passed. The first guide capture still showed Experiment on the practice page. Split the test into JavaFX events and verified the corrected page after selecting an incorrect answer, checking it and starting the trace. The Windows package was rebuilt locally.

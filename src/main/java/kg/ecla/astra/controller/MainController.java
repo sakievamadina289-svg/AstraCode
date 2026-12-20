@@ -221,9 +221,21 @@ public class MainController {
             var b=button(""+l.choices().get(i),choice==i?"selected":"outline",()->pick(n));
             b.setDisable(checked&&correct());options.getChildren().add(expand(b));
         }
-        var v=box("card",row(label(t("Что выведет код?","What will it print?"),"sub"),gap(),button("Navi","selected",()->{hint=!hint;render();})),options);
-        if(hint)v.getChildren().add(label(l.hint(),"inset"));
-        if(checked)v.getChildren().add(label(correct()?t("Верно! ","Correct! ")+l.calculation(true,l.parameter()):t("Попробуй ещё раз. ","Try again. ")+l.hint(),correct()?"good":"error"));
+        var prompt=row(label(t("Что выведет код?","What will it print?"),"sub"),gap());
+        if(!checked)prompt.getChildren().add(button("Navi","selected",()->{hint=!hint;render();}));
+        var v=box("card",prompt,options);
+        if(hint&&!checked)v.getChildren().add(label(l.hint(),"inset"));
+        if(checked){
+            String explanation=l.feedback(l.choices().get(choice));
+            if(correct())v.getChildren().add(label(t("Верно! ","Correct! ")+explanation,"good"));
+            else{
+                var feedback=label(explanation,"inset");
+                feedback.setId("feedback");
+                v.getChildren().addAll(feedback,button(t("Разобрать с Navi","Trace with Navi"),"selected",()->{
+                    step=0;render();
+                }));
+            }
+        }
         if(checked&&correct())v.getChildren().add(button(t("Далее  →","Next  →"),"primary",()->{
             if(count(l.course())==3)go(0);else open(next(l.course()));
         }));

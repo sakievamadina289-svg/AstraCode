@@ -1,0 +1,13 @@
+target/
+dist/
+*.db*
+*.sqlite*
+*.log
+*.bak
+.idea/
+.vscode/
+*.iml
+*.exe
+*.zip
+*.class
+.env

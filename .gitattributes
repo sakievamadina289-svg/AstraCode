@@ -1,0 +1,4 @@
+# ReportLab PDFs may contain mostly ASCII. Preserve exact byte offsets on checkout.
+*.pdf binary
+*.png binary
+*.ico binary

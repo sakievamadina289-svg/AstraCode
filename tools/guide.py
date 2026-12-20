@@ -1,0 +1,80 @@
+"""Run from the repository root with Python and ReportLab on Windows."""
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfbase import pdfmetrics as fm
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.utils import simpleSplit
+from pathlib import Path
+
+for face,suffix in [('UI',''),('Bold','b')]:
+    fm.registerFont(TTFont(face,'C:/Windows/Fonts/segoeui'+suffix+'.ttf'))
+navy,blue,grey='#101F3C','#2652BF','#435570'
+pages=[
+('login','Your first sign-in',[
+('Install on Windows','Run AstraCode-1.0.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
+('Create one local profile','Choose EN for English. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
+('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
+('home','Choose a course',[
+('Find your language','Select Java, Python, JavaScript, C++ or C#. Each course has three introductory topics. The number on each card shows how many exercises you have solved.'),
+('Decide what to do next','The large panel points to a lesson. It gives priority to an incorrect answer. Select its main button to continue, or use Lessons to reach a specific topic.'),
+('Adjust your workspace','Use EN or RU to switch languages and the moon or sun to change the theme. The app remembers these preferences after sign-in. All lessons work offline.')]),
+('lesson','Follow the code',[
+('Read the example','The left menu lists courses and topics. In Theory, read the code beside the explanation. These are prepared teaching examples. This version does not compile your own programs.'),
+('Trace each step','Choose Step through. The highlighted line is the current instruction. Read the value below the code. Use Next to advance, the left arrow to go back and Reset to start again.'),
+('Keep a useful lesson','Select the star to bookmark the current lesson. Open Home to find it under Bookmarks. Select the star again to remove it. Use Note to write a question about this lesson.')]),
+('lab','Change one value',[
+('Try the score example','Choose Experiment in Variables. A player starts with three points. Use the plus and minus buttons to adjust the bonus. Watch the number in the second line change.'),
+('Predict before checking','Try a bonus of seven. The calculation shows 3 + 7 = 10. Now try a smaller number and explain the change. Reset restores the original example.'),
+('Test a boundary','In Conditions, try setting the threshold equal to the price. The strict comparison fails. In Loops, try zero steps and see why the starting value remains unchanged.')]),
+('practice','Check your reasoning',[
+('Make a prediction','Practice changes the starting numbers. Read the code again. Click one of three answers and choose Check, or use the number keys 1–3 and press Enter.'),
+('Work through a mistake','Select Navi to reveal a written hint. Trace the code one line at a time and choose a different answer. The Home page offers another chance to solve a missed exercise.'),
+('Continue','After a correct answer read the calculation, then select Next. Solving the same exercise again adds an attempt. It does not count as a second completed lesson.')]),
+('notes','Keep a private notebook',[
+('Add a note','Open Notes and choose New note. Select a course and topic. Add a title of up to 100 characters and text of up to 10,000 characters. Save both fields.'),
+('Find and change an entry','Search for part of the title, text or language. Clear the search to see everything. Select a row to read its text below the table. Scroll down if needed. Choose Edit to make changes or Open lesson to revisit the topic.'),
+('Delete with care','Select a row, choose Delete and confirm. Cancel leaves it in place. Back up first if the entry matters. Restoring a backup replaces the entire database, including other changes.')]),
+('progress','Read your progress',[
+('Set a daily goal','Select your initial, choose the number of exercises per day and select Save. Today counts first-time solutions on the current date.'),
+('Understand the numbers','Solved counts distinct exercises across the five courses. Attempts counts checked answers. Accuracy is correct answers divided by attempts. A dash means no attempts yet.'),
+('Plan your next session','The bars show completed exercises in each course. Select a language to resume. Scroll down for seven daily counts. Pick one missed question from Home and explain it in your own words.')]),
+('profile','Protect your work',[
+('Make a backup','Select your initial, then Back up. Choose a writable folder and a new .db file. Keep a separate copy on another device. The note title and body stay encrypted. Other information such as progress is readable.'),
+('Restore a trusted copy','Save current work first. Choose Restore, select your own backup and confirm replacement. Sign in with the original credentials. If a file is rejected, check the folder permissions and try another intact copy.'),
+('Keep your password','A backup protects against device loss. It cannot recover a forgotten password. There is no password reset. To uninstall, close the app and use Windows Settings → Apps → AstraCode → Uninstall. Your database stays in the .astracode folder under your Windows home directory.')])]
+def line(x,y,text,size=11,face='UI',color=navy):
+    pdf.setFillColor(color);pdf.setFont(face,size);pdf.drawString(x,y,text)
+def heading(i,section,title):
+    line(44,790,'Λ   AstraCode',15,'Bold')
+    line(391,792,section,10,'Bold',blue)
+    pdf.setStrokeColor('#DBE2EF');pdf.line(44,771,551,771)
+    line(44,719,title,29,'Bold')
+    pdf.line(44,52,551,52);line(44,31,'Java programming     /     Fall 2026',9,'UI',grey);line(513,31,i,9,'Bold',blue)
+def block(y,title,txt):
+    line(44,y,title,13,'Bold')
+    for s in simpleSplit(txt,'UI',11.4,505):
+        y-=16
+        line(44,y,s,11.4,'UI',grey)
+    return y-30
+pdf=canvas.Canvas('docs/AstraCode-Guide.pdf',pagesize=A4)
+pdf.setTitle('AstraCode | Windows user guide')
+for i,(img,title,sections) in enumerate(pages,1):
+    heading(f'{i:02} / 08','WINDOWS USER GUIDE',title)
+    pdf.drawImage('docs/english-'+img+'.png',44,420,507,275,preserveAspectRatio=True)
+    pdf.rect(44,420,507,275,stroke=1,fill=0)
+    y=390
+    for h,txt in sections:y=block(y,h,txt)
+    assert y>30,(title,y)
+    pdf.showPage()
+pdf.save()
+pdf=canvas.Canvas('docs/AstraCode-M1.pdf',pagesize=A4)
+pdf.setTitle('AstraCode | Project proposal')
+heading('01 / 01','PROJECT PROPOSAL','AstraCode')
+y=680
+for s in Path('PROPOSAL.md').read_text(encoding='utf-8').splitlines():
+    if s.startswith('**'):
+        _,h,txt=s.split('**');y=block(y,h,txt.strip())
+    if s.startswith('- '):
+        h,txt=s[2:].split(' — ');y=block(y,h,txt)
+assert y>30,y
+pdf.showPage();pdf.save()

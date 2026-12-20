@@ -19,3 +19,7 @@ Same task and model. Kept the approved navigation and two themes. Three issues f
 1. The course buttons had different heights in the first screenshot. Bounded the tile heights and inspected the corrected home screenshot.
 2. The first UI test changed user.home, causing Windows to lock native libraries in the temporary folder. An initial timing fix failed. Injected a temporary database directory instead. The UI test now exits cleanly.
 3. The first note dialog could close on an unsuccessful save while in the notebook. Changed it to close only after saving and refreshing. The DAO tests verify persistence. Exercise this dialog manually as part of the demo.
+
+## December 20, 2026 — Local packaging and verification
+
+Continued the same request with Codex (GPT-6). Added a test of the note creation and edit dialogs, search and a second login. Captured the English screens from a temporary account. Built a Windows application image and an installer, opened the portable application and confirmed 15 lessons and no existing user on first launch. The installer still needs a clean-machine test. Generated the M1 proposal and an eight-page guide and checked the rendered pages. No student narration, publication or student verification is claimed.

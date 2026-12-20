@@ -35,6 +35,15 @@ class ScreenCheck {
             ImageIO.write(out,"png",Path.of("target",title+".png").toFile());
         }catch(Exception e){throw new AssertionError(e);}
     }
+    private void fillDialog(String title,String body){
+        var pane=(DialogPane)javafx.stage.Window.getWindows().stream()
+                .filter(w->w.isShowing()&&w.getScene().getRoot() instanceof DialogPane)
+                .findFirst().orElseThrow().getScene().getRoot();
+        ((TextField)pane.lookup(".text-field")).setText(title);
+        ((TextArea)pane.lookup(".text-area")).setText(body);
+        pane.getButtonTypes().stream().filter(t->t.getButtonData()==ButtonBar.ButtonData.OK_DONE)
+            .findFirst().ifPresent(t->((Button)pane.lookupButton(t)).fire());
+    }
     @Test void screens()throws Exception{
         Platform.startup(()->Platform.setImplicitExit(false));
         try{
@@ -55,9 +64,39 @@ class ScreenCheck {
             fx(()->{shot("lesson");click("☾");click("Эксперимент");});
             fx(()->{shot("experiment");click("Практика");});
             fx(()->{click("8");click("Проверить");shot("exercise");click("Заметки");});
-            fx(()->{shot("notes");click("Статистика");});
+            fx(()->{Platform.runLater(()->fillDialog("Loops","A counter starts at zero."));click("+ Создать");});
+            fx(()->{
+                var table=(TableView<?>)root().lookup(".table-view");
+                assertEquals(1,table.getItems().size());
+                table.getSelectionModel().select(0);
+                Platform.runLater(()->fillDialog("Score","The value changes from 3 to 5."));
+                click("Изменить");
+            });
+            fx(()->{
+                var table=(TableView<?>)root().lookup(".table-view");
+                TextField search=(TextField)root().lookup(".text-field");
+                search.setText("missing");assertTrue(table.getItems().isEmpty());
+                search.setText("score");assertEquals(1,table.getItems().size());
+                table.getSelectionModel().select(0);shot("notes");click("Статистика");
+            });
             fx(()->{shot("stats");click("M");});
             fx(()->{shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));shot("login");});
+            fx(()->{
+                click("EN");
+                ((TextField)root().lookup("#username")).setText("Madina");
+                ((TextField)root().lookup("#password")).setText("example-only");
+                ((Button)root().lookup("#submit")).fire();
+            });
+            for(int i=0;i<100;i++){
+                Thread.sleep(100);
+                var ready=new java.util.concurrent.atomic.AtomicBoolean();
+                fx(()->ready.set(root().lookup("#header")!=null));
+                if(ready.get())break;
+            }
+            fx(()->{click("EN");click("☀");shot("english-home");click("Lessons");});
+            fx(()->{shot("english-lesson");click("Experiment");shot("english-lab");click("Practice");shot("english-practice");click("Notes");});
+            fx(()->{((TableView<?>)root().lookup(".table-view")).getSelectionModel().select(0);shot("english-notes");click("Progress");});
+            fx(()->{shot("english-progress");click("M");shot("english-profile");click("Sign out");shot("english-login");});
         }finally{
             fx(()->{try{stage.close();app.stop();}catch(Exception e){throw new AssertionError(e);}});
             Platform.exit();

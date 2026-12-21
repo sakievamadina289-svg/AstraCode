@@ -39,7 +39,7 @@ final class MotionPreview extends AnimationTimer {
                 var format=metadata.getNativeMetadataFormatName();
                 var root=(IIOMetadataNode)metadata.getAsTree(format);
                 var control=(IIOMetadataNode)root.getElementsByTagName("GraphicControlExtension").item(0);
-                control.setAttribute("delayTime",i==frames.size()-1?"135":""+Math.max(2,(filename.equals("tabs.gif")?200:95)/frames.size()));
+                control.setAttribute("delayTime",i==frames.size()-1?"135":""+Math.max(2,(filename.equals("reward.gif")?275:filename.equals("tabs.gif")?200:95)/frames.size()));
                 if(i==0){
                     var apps=new IIOMetadataNode("ApplicationExtensions");
                     var loop=new IIOMetadataNode("ApplicationExtension");

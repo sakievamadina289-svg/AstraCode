@@ -154,6 +154,8 @@ class ScreenCheck {
                 var guess=(TextField)root().lookup("#predictOutput");
                 guess.setText("Hi");click("Проверить");
                 assertNotNull(root().lookup(".positive"));
+                assertNotNull(root().lookup(".naviYes"));
+                assertNull(root().lookup("#lessonReward"));
                 if(Boolean.getBoolean("demo.motion")){
                     preview=new MotionPreview(root().lookup("#lessonBody .card"));
                     preview.start();
@@ -194,12 +196,25 @@ class ScreenCheck {
                     ((TextField)root().lookup("#part"+i++)).setText(value);
                 ((Button)root().lookup("#checkLab")).fire();
                 assertFalse(((Label)root().lookup("#labFeedback")).getText().isBlank());
+                assertNotNull(root().lookup(".naviThink"));
+                assertNull(root().lookup("#lessonReward"));
                 ((TextField)root().lookup("#part3")).setText("18");
                 ((Button)root().lookup("#checkLab")).fire();
                 assertNotNull(root().lookup(".good"));
+                assertNotNull(root().lookup("#lessonReward"));
+                if(Boolean.getBoolean("demo.reward")){
+                    preview=new MotionPreview(root().lookup("#lessonReward"));
+                    preview.start();
+                }
             });
-            Thread.sleep(750);
-            fx(()->{shot("project");
+            Thread.sleep(1050);
+            fx(()->{shot("reward");assertEquals("+10 XP",((Label)root().lookup(".winPoints")).getText());});
+            Thread.sleep(1900);
+            fx(()->{
+                assertNull(root().lookup("#lessonReward"));
+                if(preview!=null){preview.save("reward.gif");preview=null;}
+                shot("project");
+                assertNotNull(root().lookup(".good"));
                 ((Button)root().lookup("#unit2")).fire();
             });
             Thread.sleep(410);
@@ -214,12 +229,21 @@ class ScreenCheck {
             });
             Thread.sleep(410);
             fx(()->{
+                assertNotNull(root().lookup(".naviThink"));
                 shot("feedback");
                 click("8");click("Проверить");assertNull(root().lookup("#feedback"));
             });
             Thread.sleep(410);
             fx(()->{
-                shot("exercise");click("Написать самостоятельно");
+                assertNotNull(root().lookup("#lessonReward"));
+                shot("exercise");
+                click("Теория");click("Практика");
+                assertNull(root().lookup("#lessonReward"));
+                click("8");click("Проверить");
+                assertNull(root().lookup("#lessonReward"));
+                var repeat=(Label)root().lookup(".positive");
+                assertNotNull(repeat.getGraphic().lookup(".naviYes"));
+                click("Написать самостоятельно");
             });
             Thread.sleep(410);
             fx(()->{

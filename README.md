@@ -6,6 +6,10 @@ Offline Windows learning app for five languages. Each course has eight stages wi
 
 ![AstraCode home](docs/english-home.png)
 
+Navi reacts to answers and line checks. The first successful completion of a lesson or project shows a short overlay with course progress and the existing 10 XP award. Replaying a solved lesson does not grant a second reward. Turn off animations in Profile for still feedback.
+
+![First project completion](docs/reward.gif)
+
 ![Practice workspace](docs/english-practice.png)
 
 [20 independent exercises in Russian](PRACTICE-RU.md)
@@ -50,7 +54,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Glide. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Reward. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

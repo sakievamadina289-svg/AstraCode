@@ -129,3 +129,9 @@ The student requested visible animation on the five destinations in the main hea
 The student reported a misaligned daily goal and uneven motion. StackPane previously centred the partial arc by its own bounds. Both strokes now share coordinates in a fixed pane. Navigation keeps the header and uses damped motion with continuous velocity. The old page stays behind the transition and lesson panes enter in sequence. The profile motion preference is respected.
 
 GoalRingTest covers empty, partial and complete goals and overachievement. ScreenCheck now waits for the header to settle instead of assuming a fixed frame rate, checks the two lesson panels separately and compares the goal centres in scene coordinates. The UI test and Maven package checks passed. Test-account captures are in docs/tabs.gif and docs/goal.gif. GIF timing depends on the recording and viewer.
+
+## 2026-12-21 — Navi and lesson completion (1.8.0)
+
+The student requested different Navi reactions to correct answers and mistakes, plus an animation on lesson completion. The JavaFX character now raises a paw or tilts its head toward feedback. The first saved success shows course progress, the existing 10 XP award and a burst of code symbols. The overlay is mouse-transparent and clears on navigation or timeout. The profile preference disables motion. No change to the database or scoring rules.
+
+Captured a completed project and inline feedback with ScreenCheck on a temporary account. Checked the placement in light and dark lesson screens. Removed a duplicate mascot from the project success panel during the celebration. The replay test initially searched the whole scene before the new label graphic was attached. It now inspects that graphic directly.

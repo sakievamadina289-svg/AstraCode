@@ -120,6 +120,21 @@ final class Motion {
             new KeyValue(node.translateXProperty(),shake[i],Interpolator.EASE_BOTH)));
         play(node,sequence);
     }
+    static void withNavi(Label message,boolean ok,boolean enabled,int mark){
+        answer(message,ok,enabled);
+        var badge=message.getGraphic();
+        message.setGraphic(null);
+        badge.setScaleX(.62);badge.setScaleY(.62);
+        badge.setTranslateX(10);badge.setTranslateY(5);
+        var mascot=new Navi(mark,enabled);
+        mascot.setPrefSize(91,74);
+        mascot.react(ok);
+        var portrait=new javafx.scene.layout.StackPane(mascot,badge);
+        portrait.setMinSize(91,74);portrait.setMaxSize(91,74);
+        portrait.setMouseTransparent(true);
+        javafx.scene.layout.StackPane.setAlignment(badge,javafx.geometry.Pos.BOTTOM_RIGHT);
+        message.setGraphic(portrait);
+    }
     static void answer(Label message,boolean ok,boolean enabled){
         message.getStyleClass().removeAll("positive","retry");
         message.getStyleClass().add(ok?"positive":"retry");

@@ -20,6 +20,8 @@ import static kg.ecla.astra.controller.Ui.*;
 public class MainController {
     @FXML private HBox header;
     @FXML private VBox content;
+    @FXML private StackPane celebration;
+    private LessonCelebration reward;
     @FXML private ScrollPane scroll;
     private App app;
     private Studio studio;
@@ -40,6 +42,8 @@ public class MainController {
     private long today(){return progress.values().stream().filter(p->LocalDate.now().toString().equals(p.solved())).count();}
 
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
+        reward=new LessonCelebration(celebration);
+        scroll.getScene().getRoot().addEventFilter(MouseEvent.MOUSE_PRESSED,e->reward.dismiss());
         this.app=app;this.db=db;this.dao=dao;this.name=name;
         studio=new Studio(app,()->attempt(this::render));
         app.window().setOnCloseRequest(e->{
@@ -69,6 +73,7 @@ public class MainController {
         b.setOnAction(e->attempt(action));return b;
     }
     private void go(int page)throws Exception{
+        reward.dismiss();
         int old=this.page;
         if(old==5&&page!=5)studio.cancel();
         int direction=Integer.compare(NavigationBar.position(page),NavigationBar.position(old));
@@ -125,6 +130,7 @@ public class MainController {
     }
     private void reset(){step=-1;choice=-1;checked=false;}
     private void mode(int m)throws Exception{
+        reward.dismiss();
         int direction=m-tab;tab=m;reset();render();scroll.setVvalue(0);
         if(app.motion && direction!=0 && content.lookup("#lessonBody") instanceof HBox body){
             Motion.lesson(body,direction);
@@ -166,7 +172,7 @@ public class MainController {
                 }
                 choices.getChildren().clear();
                 result.setText(message);result.setManaged(true);
-                Motion.answer(result,ok,app.motion);
+                Motion.withNavi(result,ok,app.motion,app.mark());
                 if(scheduled){
                     panel.getChildren().add(row(button(t("Открыть урок","Open lesson"),"outline",()->open(key)),gap(),
                         button(due().isEmpty()?t("К плану","Back to path"):t("Далее →","Next →"),"primary",()->go(7))));
@@ -339,7 +345,7 @@ public class MainController {
             if(studio.example(l.course(),program))go(5);
         });
         launch.setId("lessonEditor");
-        var right=l.workshop()?lab.panel(l,tab,app.motion,()->attempt(this::render),m->attempt(()->mode(m)),
+        var right=l.workshop()?lab.panel(l,tab,app.motion,app.mark(),reward.visible(),()->attempt(this::render),m->attempt(()->mode(m)),
             ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l)),()->coach(l),()->attempt(()->go(6))):switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
         if(tab==0){
             var quiz=recall(id,false);
@@ -397,6 +403,10 @@ public class MainController {
             dao.review(id,tomorrow);reviews.put(id,tomorrow);
         }
         update(new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok));
+        if(ok&&!old.complete()){
+            var unit=lesson();
+            reward.show(app,unit,count(unit.course()));
+        }else reward.dismiss();
     }
     private VBox practice(Lesson l){
         var options=row();
@@ -413,11 +423,13 @@ public class MainController {
             String explanation=l.feedback(l.choices().get(choice));
             if(correct()){
                 var result=label(t("Верно! ","Correct! ")+explanation,"good");
-                v.getChildren().add(result);Motion.answer(result,true,app.motion);
+                v.getChildren().add(result);
+                if(reward.visible())Motion.answer(result,true,app.motion);
+                else Motion.withNavi(result,true,app.motion,app.mark());
             }
             else{
                 var feedback=label(explanation,"inset");
-                feedback.setId("feedback");Motion.answer(feedback,false,app.motion);
+                feedback.setId("feedback");Motion.withNavi(feedback,false,app.motion,app.mark());
                 v.getChildren().addAll(feedback,button(t("Разобрать с Navi","Trace with Navi"),"selected",()->{
                     step=0;render();
                 }));

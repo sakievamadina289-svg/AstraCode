@@ -229,3 +229,13 @@
 }
 #destinations .button:focused { -fx-border-color: transparent; }
 #destinations .button:focus-visible { -fx-border-color: -accent; }
+
+.winCard {
+    -fx-background-color: linear-gradient(to right, #222e64, #121a3b 65%, #151e46);
+    -fx-border-color: #6274bf; -fx-border-radius: 24; -fx-background-radius: 24;
+    -fx-padding: 0 12; -fx-effect: dropshadow(gaussian, #090f3340, 30, .08, 0, 10);
+}
+.winCard .winTitle {-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;}
+.winCard .winStatus {-fx-text-fill: #c1cfff; -fx-font-size: 15px; -fx-padding: 0 0 5 0;}
+.winCard .winPoints {-fx-text-fill:#80f6d8; -fx-background-color:#21434f; -fx-background-radius:10;
+    -fx-font-weight:bold; -fx-font-size:13px; -fx-padding:3 9;}

@@ -117,8 +117,8 @@ final class WritingPanel {
         var result=label("","body");
         var check=btn(t("Проверить","Check"),"outline",()->{
             Motion.answer(result,task.accepts(predict.getText()),app.motion);
-            if(task.accepts(predict.getText())){result.setText(t("Верно! Теперь попробуй записать команды.","Correct! Now try writing the statements."));cat.celebrate();}
-            else result.setText(t("Пройди по значениям ещё раз. Что получает команда вывода?","Follow the values again. What reaches the print statement?"));
+            if(task.accepts(predict.getText())){result.setText(t("Верно! Теперь попробуй записать команды.","Correct! Now try writing the statements."));cat.react(true);}
+            else {cat.react(false);result.setText(t("Пройди по значениям ещё раз. Что получает команда вывода?","Follow the values again. What reaches the print statement?"));}
         });
         predict.setOnAction(e->check.fire());
         right.getChildren().addAll(row(expand(predict),check),result);
@@ -141,7 +141,7 @@ final class WritingPanel {
         if(linePassed){
             var success=label(t("Строка готова","Line complete"),"good");
             right.getChildren().add(success);Motion.answer(success,true,app.motion);
-            cat.celebrate();linePassed=false;
+            cat.react(true);linePassed=false;
         }
         right.getChildren().add(expand(new ProgressBar((double)n/exercises.size())));
         if(n==exercises.size()){
@@ -149,7 +149,7 @@ final class WritingPanel {
                 "All statements are in place. Now write the whole program with new data."),"good"),
                 btn(t("Начать с нуля →","Start from scratch →"),"primary",()->phase(2)),
                 btn(t("Повторить","Repeat"),"plain",()->{draft.completed=0;refresh.run();}));
-            cat.celebrate();return;
+            cat.react(true);return;
         }
         var line=exercises.get(n);
         var typed=new TextField(draft.typed);typed.setId("writeLine");
@@ -161,7 +161,7 @@ final class WritingPanel {
                 draft.completed++;draft.typed="";linePassed=true;refresh.run();
             }else{
                 feedback.setText(tip(line.code().strip(),typed.getText().strip()));
-                Motion.answer(feedback,false,app.motion);Motion.shake(typed,app.motion);
+                Motion.answer(feedback,false,app.motion);cat.react(false);Motion.shake(typed,app.motion);
             }
         });
         check.setId("lineCheck");
@@ -257,7 +257,7 @@ final class WritingPanel {
                     if(r.state()!=LocalRunner.State.OK){
                         var d=Diagnosis.explain(r,app.english);
                         status.setText(d.line()>0?t("Строка ","Line ")+d.line():"");
-                        feedback.setText(d.message());Motion.answer(feedback,false,app.motion);return;
+                        feedback.setText(d.message());Motion.answer(feedback,false,app.motion);cat.react(false);return;
                     }
                     if(challenge!=null){
                         int passed=challenge.passed(r.text());
@@ -266,7 +266,8 @@ final class WritingPanel {
                         feedback.setText(passed==3?t("Все проверки пройдены. Объясни, что происходит на границе 10.",
                             "All checks passed. Explain what happens at the boundary of 10."):challenge.hint());
                         Motion.answer(feedback,passed==3,app.motion);
-                        if(passed==3){cat.celebrate();draft.passed=true;advance.setVisible(true);}
+                        cat.react(passed==3);
+                        if(passed==3){draft.passed=true;advance.setVisible(true);}
                         return;
                     }
                     boolean ok=task.accepts(r.text());
@@ -276,7 +277,8 @@ final class WritingPanel {
                         r.text().isBlank()?t("Программа завершилась без вывода. Какую команду нужно добавить?","The program printed nothing. Which statement is missing?"):
                         t("Выведи только результат. Сверь начальные данные и пройди по вычислениям ещё раз.","Print only the result. Check your starting values and trace the calculation again."));
                     Motion.answer(feedback,ok,app.motion);
-                    if(ok){cat.celebrate();draft.passed=true;advance.setVisible(true);}
+                    cat.react(ok);
+                    if(ok){draft.passed=true;advance.setVisible(true);}
                     record.accept(ok);
                 });
             });

@@ -3,7 +3,9 @@
 <?import javafx.scene.control.*?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="kg.ecla.astra.controller.MainController">
  <top><HBox fx:id="header" styleClass="header" alignment="CENTER_LEFT" spacing="6"/></top>
- <center><ScrollPane fitToWidth="true" fx:id="scroll" hbarPolicy="NEVER"><content>
+ <center><StackPane><ScrollPane fitToWidth="true" fx:id="scroll" hbarPolicy="NEVER"><content>
   <VBox fx:id="content" fillWidth="true" alignment="TOP_CENTER"/>
- </content></ScrollPane></center>
+ </content></ScrollPane>
+  <StackPane fx:id="celebration" alignment="TOP_CENTER" mouseTransparent="true"/>
+ </StackPane></center>
 </BorderPane>

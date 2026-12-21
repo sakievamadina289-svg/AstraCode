@@ -18,6 +18,8 @@ final class Navi extends Region {
     private final Scale zoom=new Scale();
     private final Scale blink=new Scale(1,1,360,229);
     private final Rotate wag=new Rotate(0,227,427), twitch=new Rotate(0,260,189);
+    private final Rotate tilt=new Rotate(0,360,240);
+    private final Timeline reaction=new Timeline();
     private final Timeline idle=new Timeline();
     private final Timeline smile=new Timeline();
     private final Timeline cover=new Timeline();
@@ -34,6 +36,7 @@ final class Navi extends Region {
         setMinSize(0,0);
         setPrefSize(560,440);
         setMaxSize(740,590);
+        head.getTransforms().add(tilt);
         eyes.getTransforms().add(blink);
         tail.getTransforms().add(wag);
         ear.getTransforms().add(twitch);
@@ -59,7 +62,7 @@ final class Navi extends Region {
             new KeyFrame(Duration.seconds(1),e->expression(false)));
         setOnMouseClicked(e->celebrate());
         sceneProperty().addListener((o,old,scene)->{
-            if(scene==null){idle.stop();look.stop();cover.stop();smile.stop();}
+            if(scene==null){idle.stop();reaction.stop();look.stop();cover.stop();smile.stop();}
             else if(motion)idle.play();
         });
         setMotion(enabled);
@@ -89,7 +92,7 @@ final class Navi extends Region {
         motion=enabled;
         if(enabled){if(getScene()!=null)idle.play();}
         else{
-            idle.stop();look.stop();smile.stop();cover.stop();
+            idle.stop();reaction.stop();look.stop();smile.stop();cover.stop();
             head.setTranslateY(0);cat.setTranslateY(0);blink.setY(1);
             gaze.setTranslateX(0);gaze.setTranslateY(0);expression(false);
             pose(false);
@@ -130,6 +133,34 @@ final class Navi extends Region {
     private void expression(boolean smiling){
         happy.setVisible(smiling);
         eyes.setVisible(!smiling);
+    }
+    /** Lesson feedback has its own pose, independent of the password animation. */
+    void react(boolean correct){
+        if(hidden)return;
+        reaction.stop();smile.stop();look.stop();
+        cat.setTranslateY(0);right.setTranslateY(376);tilt.setAngle(0);
+        gaze.setTranslateX(0);gaze.setTranslateY(0);
+        expression(correct);
+        getStyleClass().removeAll("naviYes","naviThink");
+        getStyleClass().add(correct?"naviYes":"naviThink");
+        if(!motion){tilt.setAngle(correct?0:9);return;}
+        if(correct){
+            reaction.getKeyFrames().setAll(
+                beat(90,12,376,0,0,0),beat(300,-45,260,-7,0,0),
+                beat(430,-16,304,-4,0,0),beat(565,-24,245,-6,0,0),
+                beat(810,4,376,1,0,0),beat(960,0,376,0,0,0),
+                new KeyFrame(Duration.millis(1700),e->expression(false)));
+        }else{
+            reaction.getKeyFrames().setAll(
+                beat(215,6,376,-5,6,6),beat(510,-5,345,13,14,6),
+                beat(830,0,362,9,12,8),beat(1360,0,362,9,12,8),beat(1760,0,376,0,0,0));
+        }
+        reaction.playFromStart();
+    }
+    private KeyFrame beat(int ms,int lift,int paw,int angle,int x,int y){
+        return new KeyFrame(Duration.millis(ms),ease(cat.translateYProperty(),lift),
+            ease(right.translateYProperty(),paw),ease(tilt.angleProperty(),angle),
+            ease(gaze.translateXProperty(),x),ease(gaze.translateYProperty(),y));
     }
     void celebrate(){
         if(hidden||!motion)return;

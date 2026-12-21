@@ -11,7 +11,7 @@ import static kg.ecla.astra.controller.Ui.*;
 
 /** One editor for authored examples, input experiments and guided builds. */
 final class WorkshopPanel {
-    private int variant,round=1;
+    private int mark,variant,round=1;
     private boolean solved,english,motion;
     private final List<String> entries=new ArrayList<>();
     private final VBox lines=new VBox(6);
@@ -25,8 +25,8 @@ final class WorkshopPanel {
         b.setOnAction(e->run.run());
         return b;
     }
-    VBox panel(Lesson lesson,int tab,boolean animate,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next,Runnable coach,Runnable write){
-        english=lesson.en();motion=animate;
+    VBox panel(Lesson lesson,int tab,boolean animate,int mark,boolean celebrating,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next,Runnable coach,Runnable write){
+        english=lesson.en();motion=animate;this.mark=mark;
         unit=lesson.lab(tab==0?0:tab==1?variant:round);
         if(tab==0)return box("card",label(t("Как это работает","How it works"),"sub"),
             label(unit.theory(),"body"),
@@ -44,7 +44,8 @@ final class WorkshopPanel {
         }
         if(solved){
             var success=label(lesson.project()?t("Проект собран!","Project complete!"):t("Верно!","Correct!"),"good");
-            Motion.answer(success,true,motion);
+            if(celebrating)Motion.answer(success,true,motion);
+            else Motion.withNavi(success,true,motion,mark);
             var copy=action(t("Скопировать программу","Copy program"),"outline",()->{});
             copy.setOnAction(e->{
                 var data=new ClipboardContent();data.putString(unit.runnable());
@@ -69,6 +70,7 @@ final class WorkshopPanel {
                 String value=entries.get(i);
                 if(value.isBlank()){
                     feedback.setText(t("Сначала заполни это поле.","Fill in this field first."));
+                    Motion.withNavi(feedback,false,motion,mark);
                     Motion.shake(fields.get(i),motion);fields.get(i).requestFocus();return;
                 }
             }
@@ -77,7 +79,7 @@ final class WorkshopPanel {
                     record.accept(false);
                     feedback.setText(i==count?t("Код собран. Пересчитай вывод по строкам.","Code complete. Trace the output again."):
                         t("Проверь пропуск ","Review blank ")+(i+1)+". "+unit.clue(i)+". "+unit.hint());
-                    Motion.shake(fields.get(i),motion);Motion.answer(feedback,false,motion);
+                    Motion.shake(fields.get(i),motion);Motion.withNavi(feedback,false,motion,mark);
                     fields.get(i).requestFocus();fields.get(i).selectAll();return;
                 }
             }
@@ -111,7 +113,7 @@ final class WorkshopPanel {
         var check=action(t("Проверить","Check"),"selected",()->{
             result.setManaged(true);
             boolean ok=unit.accepts(unit.answers().size(),guess.getText());
-            Motion.answer(result,ok,motion);
+            Motion.withNavi(result,ok,motion,mark);
             if(!ok)Motion.shake(guess,motion);
             result.setText(ok
                 ?t("Верно!  ","Correct!  ")+unit.trace()

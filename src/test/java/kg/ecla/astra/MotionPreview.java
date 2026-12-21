@@ -22,6 +22,10 @@ final class MotionPreview extends AnimationTimer {
         this.view=view;
         interval=scale==1?20_000_000L:50_000_000L;
         capture.setTransform(javafx.scene.transform.Transform.scale(scale,scale));
+        if("planSetup".equals(view.getId())){
+            capture.setViewport(new javafx.geometry.Rectangle2D(view.getLayoutX()*scale,view.getLayoutY()*scale,820*scale,595*scale));
+            capture.setFill(javafx.scene.paint.Color.web("#f6f7fb"));
+        }
     }
     @Override public void handle(long now){
         if(now-last<interval)return;
@@ -46,7 +50,7 @@ final class MotionPreview extends AnimationTimer {
                 var format=metadata.getNativeMetadataFormatName();
                 var root=(IIOMetadataNode)metadata.getAsTree(format);
                 var control=(IIOMetadataNode)root.getElementsByTagName("GraphicControlExtension").item(0);
-                control.setAttribute("delayTime",i==frames.size()-1?"135":""+Math.max(2,(filename.equals("walkthrough.gif")?330:filename.equals("reward.gif")?275:filename.equals("tabs.gif")?200:95)/frames.size()));
+                control.setAttribute("delayTime",i==frames.size()-1?"135":""+Math.max(2,(filename.equals("routine.gif")?320:filename.equals("walkthrough.gif")?330:filename.equals("reward.gif")?275:filename.equals("tabs.gif")?200:95)/frames.size()));
                 if(i==0){
                     var apps=new IIOMetadataNode("ApplicationExtensions");
                     var loop=new IIOMetadataNode("ApplicationExtension");

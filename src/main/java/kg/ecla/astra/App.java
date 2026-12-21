@@ -108,6 +108,7 @@ public class App extends Application {
         window.getScene().setRoot(new javafx.scene.layout.StackPane());
         auth();
     }
+    public GmailReminder reminders(){return new GmailReminder(folder);}
     public Database database(){return db;}
     public Stage window(){return window;}
     public void error(String text){var a=new Alert(Alert.AlertType.ERROR,text);a.setHeaderText(null);a.showAndWait();}

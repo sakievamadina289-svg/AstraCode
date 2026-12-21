@@ -11,15 +11,20 @@ public final class StudyDao {
     public StudyDao(Database db,Vault vault){this.db=db;this.vault=vault;}
 
     public StudyPlan plan()throws Exception{
-        try(var c=db.open();var p=c.prepareStatement("SELECT course,level,days,started FROM study_plan WHERE user_id=1");var rows=p.executeQuery()){
+        try(var c=db.open();var p=c.prepareStatement("SELECT course,level,days,started,COALESCE(minutes,0) FROM study_plan LEFT JOIN daily_minutes USING(user_id) WHERE user_id=1");var rows=p.executeQuery()){
             if(!rows.next())return null;
-            return new StudyPlan(rows.getInt(1),rows.getInt(2),rows.getInt(3),LocalDate.parse(rows.getString(4)));
+            return new StudyPlan(rows.getInt(1),rows.getInt(2),rows.getInt(3),LocalDate.parse(rows.getString(4)),rows.getInt(5));
         }
     }
     public void savePlan(StudyPlan plan)throws Exception{
         try(var c=db.open();var p=c.prepareStatement("INSERT OR REPLACE INTO study_plan(user_id,course,level,days,started) VALUES(1,?,?,?,?)")){
+            c.setAutoCommit(false);
             p.setInt(1,plan.course());p.setInt(2,plan.level());p.setInt(3,plan.days());p.setString(4,plan.start().toString());
             p.executeUpdate();
+            try(var time=c.prepareStatement("INSERT OR REPLACE INTO daily_minutes(user_id,minutes) VALUES(1,?)")){
+                time.setInt(1,plan.minutes());time.executeUpdate();
+            }
+            c.commit();
         }
     }
     public List<Note> notes()throws Exception{

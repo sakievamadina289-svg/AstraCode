@@ -118,23 +118,65 @@ class ScreenCheck {
             fx(()->{
                 assertNotNull(root().lookup("#planSetup"));
                 assertTrue(root().lookup("#planOption0").getLayoutBounds().getHeight()<=90);
-                assertTrue(root().lookup("#planNext").isDisabled());
-                pressId("planOption0");shot("plan-language");pressId("planNext");
+                assertNull(root().lookup("#planNext"));
+                shot("plan-language");pressId("planOption0");
             });
-            Thread.sleep(470);
-            fx(()->{shot("plan-level");assertTrue(root().lookup("#planOption0").getLayoutBounds().getHeight()<=90);pressId("planQuiz");});
-            Thread.sleep(460);
+            Thread.sleep(830);
+            fx(()->{shot("plan-level");pressId("planBack");});
+            Thread.sleep(710);
             fx(()->{
-                shot("plan-quiz");
-                for(int answer:new int[]{1,2,0}){pressId("planAnswer"+answer);pressId("planNext");}
+                assertTrue(root().lookup("#planOption0").getStyleClass().contains("picked"));
+                pressId("planOption0");
+            });
+            Thread.sleep(800);
+            fx(()->pressId("planQuiz"));
+            Thread.sleep(710);
+            fx(()->shot("plan-quiz"));
+            for(int answer:new int[]{1,2,0}){
+                fx(()->pressId("planAnswer"+answer));
+                Thread.sleep(2700);
+            }
+            fx(()->{
                 assertTrue(root().lookup("#planOption2").getStyleClass().contains("picked"));
-                pressId("planOption0");pressId("planNext");
+                pressId("planOption0");
             });
-            Thread.sleep(480);
-            fx(()->{pressId("planOption1");shot("plan-time");pressId("planNext");});
-            Thread.sleep(500);
+            Thread.sleep(830);
+            fx(()->{shot("plan-time");pressId("planOption1");});
+            Thread.sleep(830);
             fx(()->{
-                shot("plan-summary");pressId("planNext");
+                shot("plan-minutes");
+                if(Boolean.getBoolean("demo.routine")){
+                    preview=new MotionPreview(root().lookup("#planSetup"),.76);
+                    preview.start();
+                }
+            });
+            Thread.sleep(390);
+            fx(()->pressId("planOption2"));
+            Thread.sleep(830);
+            Thread.sleep(320);
+            fx(()->pressId("planBack"));
+            Thread.sleep(800);
+            fx(()->{
+                assertTrue(root().lookup("#planOption2").getStyleClass().contains("picked"));
+                pressId("planOption1");
+            });
+            Thread.sleep(830);
+            fx(()->{
+                if(preview!=null){preview.save("routine.gif");preview=null;}
+                shot("plan-reminder");pressId("planOption0");
+            });
+            Thread.sleep(830);
+            fx(()->{
+                shot("plan-summary");
+                pressId("planFinish");
+                var owner=stage;
+                stage=(Stage)javafx.stage.Window.getWindows().stream()
+                    .filter(w->w instanceof Stage s&&s.getOwner()==owner&&s.isShowing()).findFirst().orElseThrow();
+                shot("mail-settings");
+                assertNotNull(root().lookup("#reminderEmail"));
+                assertInstanceOf(PasswordField.class,root().lookup("#reminderPassword"));
+                pressId("closeMail");stage=owner;
+                assertTrue(((Button)root().lookup("#changePlan")).getText().contains("10 мин"));
                 assertNull(root().lookup("#planSetup"));
                 pressId("changePlan");pressId("planOption1");pressId("cancelPlan");
                 assertTrue(((Button)root().lookup("#changePlan")).getText().startsWith("Java "));

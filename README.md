@@ -8,9 +8,19 @@ Choose **Trace code** in a lesson or experiment to follow the active example. In
 
 ### First sign-in
 
-Choose one language, a starting level and a 7, 14 or 30-day plan. The optional three-question check uses code from your selected course and recommends a starting point. The result is a suggestion. Beginner starts at chapter 1, Intermediate at chapter 3, Advanced at chapter 7. Skipped lessons stay available and earn no credit. Existing accounts see setup once if no plan is saved.
+Choose one language, a starting level, a 7, 14 or 30-day plan and 5, 10 or 15 minutes per day. Each answer advances automatically. Use the back arrow to revise an answer before saving. The optional three-question check uses code from your selected course and recommends a starting point. The result is a suggestion. Beginner starts at chapter 1, Intermediate at chapter 3, Advanced at chapter 7. Skipped lessons stay available and earn no credit. Existing accounts see setup once if no plan is saved.
 
 The daily target counts new solutions from the selected track. Course path shows chapter target dates. Longer plans can include review days. An expired plan remains usable. Change it from Profile → Edit plan or the plan button on Home. Changing the plan leaves notes, solutions and bookmarks intact.
+
+### Optional email reminders on Windows
+
+Use Profile → Set up Gmail in the packaged Windows app. Choose a local time, enter your own Gmail address and a separate [Google app password](https://support.google.com/accounts/answer/185833), then select Enable email. Do not use your regular Google password. If your Google account does not support app passwords, skip this option. Lessons work without email.
+
+After Gmail authentication, Windows Task Scheduler runs the packaged launcher with the reminder flag under the current signed-in user. The app can be closed. Delivery requires a running computer, an active Windows session and internet access. A successful delivery is recorded locally to avoid a second reminder that day. Review days, completed plans and days with a new lesson completion in the planned track are skipped. Offline delivery is not guaranteed.
+
+Mail is sent through Gmail SMTP from your address to itself. It includes the course, next lesson and chosen minutes. The device stores the connection using Windows DPAPI separately from the study backup. Profile → Set up Gmail → Disable removes the saved connection and task. Disable before uninstalling or moving the portable folder. After a move, configure it again. You can also revoke the app password in Google.
+
+![Choose daily minutes](docs/plan-minutes.png)
 
 ![Choose a language](docs/plan-language.png)
 
@@ -68,7 +78,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Plan. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Routine. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
@@ -83,6 +93,7 @@ A single local account per Windows user. The file is `%USERPROFILE%\.astracode\s
 | users | Account verifier, key salt, lockout and display settings | id = 1 |
 | lessons | 15 stable topic identifiers | primary key id |
 | notes | Encrypted title and body, date | users and lessons |
+| daily_minutes | Chosen daily study time | one preference per user |
 | study_plan | Language, level, duration and start date | one active plan per user |
 | progress | Answers, first solution date, bookmarks and last visit | unique user and lesson pair |
 

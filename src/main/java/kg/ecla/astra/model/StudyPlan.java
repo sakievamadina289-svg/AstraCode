@@ -5,11 +5,15 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /** A starting chapter is a recommendation, never a credit for skipped lessons. */
-public record StudyPlan(int course,int level,int days,LocalDate start){
+public record StudyPlan(int course,int level,int days,LocalDate start,int minutes){
+    public StudyPlan(int course,int level,int days,LocalDate start){
+        this(course,level,days,start,0);
+    }
+    public static final List<Integer> MINUTES=List.of(5,10,15);
     public static final List<Integer> DURATIONS=List.of(7,14,30);
     public StudyPlan{
         if(course<0||course>=Lesson.LANGUAGES.size()||level<0||level>2||
-            !DURATIONS.contains(days)||start==null)throw new IllegalArgumentException();
+            !DURATIONS.contains(days)||start==null||(minutes!=0&&!MINUTES.contains(minutes)))throw new IllegalArgumentException();
     }
     public int chapter(){return switch(level){case 1->2;case 2->6;default->0;};}
     public int first(){return Lesson.start(chapter());}

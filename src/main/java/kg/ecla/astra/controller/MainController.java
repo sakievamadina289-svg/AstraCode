@@ -44,12 +44,13 @@ public class MainController {
     private void setup(){
         reward.dismiss();
         header.setManaged(false);header.setVisible(false);
-        var flow=new PlanSetup(app,plan,progress,selected->attempt(()->{
+        var flow=new PlanSetup(app,plan,progress,(selected,connectMail)->attempt(()->{
             dao.savePlan(selected);
             plan=selected;id=plan.next(progress);parameter=lesson().parameter();
             lab.reset();tab=0;reset();page=0;
             leaveSetup();
-        }),plan==null?null:()->attempt(this::leaveSetup));
+            if(connectMail)new MailSettings(app).show();
+        }),plan==null||plan.minutes()==0?null:()->attempt(this::leaveSetup));
         content.getChildren().setAll(flow);
         scroll.setVvalue(0);
     }
@@ -65,7 +66,7 @@ public class MainController {
         String tempo=plan.remaining(progress)==0?t("План выполнен","Plan complete"):
             plan.daysLeft(LocalDate.now())==0?t("Срок прошёл. Выбери новый темп","Choose a new deadline"):
             t("До ","Through ")+dates;
-        return plan.language()+"   ·   "+plan.levelName(app.english)+"   ·   "+tempo;
+        return plan.language()+"   ·   "+(plan.minutes()==0?plan.levelName(app.english):plan.minutes()+t(" мин/день"," min/day"))+"   ·   "+tempo;
     }
 
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
@@ -90,7 +91,7 @@ public class MainController {
             if(n>=0){event.consume();attempt(()->pick(n));}
             if(event.getCode()==KeyCode.ENTER&&choice>=0&&!checked){event.consume();attempt(this::check);}
         });
-        if(plan==null)setup();else render();
+        if(plan==null||plan.minutes()==0)setup();else render();
     }
     @FunctionalInterface private interface Action {void run()throws Exception;}
     private void attempt(Action a){
@@ -625,12 +626,14 @@ public class MainController {
         revise.setId("editPlan");
         var settings=box("card",label(name,"heading"),
             row(languageIcon(plan.course(),30),label(planStatus(),"sub"),gap(),revise),
-            label(t("Уроков по плану: ","Plan progress: ")+(plan.length()-plan.remaining(progress))+" / "+plan.length()
+            label(plan.levelName(app.english)+"   ·   "+t("Уроков по плану: ","Plan progress: ")+(plan.length()-plan.remaining(progress))+" / "+plan.length()
                 +t("   ·   Дней по плану: ","   ·   Planned days: ")+plan.days(),"muted"));
         var motion=new CheckBox(t("Анимации и переходы","Animations and transitions"));
         motion.setSelected(app.motion);motion.setId("motionPreference");
         motion.setOnAction(e->attempt(()->app.setMotion(motion.isSelected())));
-        settings.getChildren().add(motion);
+        var reminders=button(t("Настроить Gmail","Set up Gmail"),"outline",()->new MailSettings(app).show());
+        reminders.setId("openMail");
+        settings.getChildren().addAll(row(label(t("Напоминания об уроках","Lesson reminders"),"body"),gap(),reminders),motion);
         var marks=new FlowPane(8,8);
         for(int i=0;i<App.MARKS.size();i++){
             int variant=i;

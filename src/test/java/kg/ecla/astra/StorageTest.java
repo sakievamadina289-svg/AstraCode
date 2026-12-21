@@ -22,7 +22,7 @@ class StorageTest {
         try(var vault=auth.register("M",sample(),false,false).vault()){
             var dao=new StudyDao(db,vault);
             assertNull(dao.plan());
-            var plan=new StudyPlan(1,1,14,LocalDate.of(2026,12,21));
+            var plan=new StudyPlan(1,1,14,LocalDate.of(2026,12,21),15);
             dao.savePlan(plan);
             assertEquals(plan,new StudyDao(new Database(path),vault).plan());
             assertTrue(dao.progress().isEmpty());
@@ -126,6 +126,7 @@ class StorageTest {
         try(var c=DriverManager.getConnection("jdbc:sqlite:"+path);var statement=c.createStatement()){
             statement.executeUpdate("DROP TABLE reviews");
             statement.executeUpdate("DROP TABLE study_plan");
+            statement.executeUpdate("DROP TABLE daily_minutes");
             statement.executeUpdate("DELETE FROM lessons WHERE id>=80");
         }
         var backup=dir.resolve("before.db");

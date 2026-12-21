@@ -11,12 +11,12 @@ for face,suffix in [('UI',''),('Bold','b')]:
 navy,blue,grey='#101F3C','#2652BF','#435570'
 pages=[
 ('login','Your first sign-in',[
-('Install on Windows','Run AstraCode-1.5.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
+('Install on Windows','Run AstraCode-1.6.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
 ('Create one local profile','Choose EN for English. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
 ('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
 ('home','Choose a course',[
-('Find your language','Select Java, Python, JavaScript, C++ or C#. Each course has 16 units across four stages. Choose First output to start from zero. The number on each card shows how many exercises you have solved.'),
-('Decide what to do next','The large panel points to a lesson. It gives priority to an incorrect answer. Select its main button to continue, or use Lessons to reach a specific topic.'),
+('Find your language','Select Java, Python, JavaScript, C++ or C#. Each course has 32 units across eight stages. Open Course path and select one language. Each fourth lesson is a project. Use Final challenge at the end to test a function on three inputs.'),
+('Decide what to do next','The large panel points to a lesson. It gives priority to an incorrect answer. Choose Continue for your current language. Open Course path for review questions. Correct reviews return after 3, 7 and then 14 days. A miss returns tomorrow.'),
 ('Adjust your workspace','Use EN or RU to switch languages and the moon or sun to change the theme. The app remembers these preferences after sign-in. All lessons work offline.')]),
 ('lesson','Follow the code',[
 ('Read the example','The left menu lists courses and topics. In Theory, read the code beside the explanation. These are prepared teaching examples. Choose Edit code to load an example in the Editor.'),

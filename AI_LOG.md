@@ -105,3 +105,11 @@ Prompt summary — Explain the reasoning behind every line and gradually transit
 Codex added WritingLesson and WritingPanel. The authored walkthrough includes entry points, branch decisions, loop history and braces. Guided input compares tokens to a specific example. The independent editor runs an entire student program after the local execution warning. It checks output for one task, so a matching output cannot certify the algorithm. Drafts are in memory until sign-out. No database schema change or additional model download.
 
 Verified line coverage across the 80 lessons, three phases and both UI languages. WritingCheck ran 80 independent reference programs through the Windows toolchains. ScreenCheck exercised a missing semicolon, guided line entry, a different working Java solution and draft recovery across phases. Student review pending.
+
+## 2026-12-21 — Single-language learning paths
+
+Prompt summary — Make each language useful on its own, with accessible, deeper lessons and short interactive exercises that help a beginner understand code.
+
+Codex extended each course from 16 to 32 lessons. IDs 0–79 keep their original meanings. Added text and collection exercises, native language features, data transformations, 48 concept questions in two languages, a focused course path and spaced reviews. Five additional final challenges exercise three cases each. User approved switching to the new build.
+
+AdvancedCheck ran 240 examples in five language batches and tested the reference functions and constant-zero outputs. StorageTest restored copies of the 15- and 80-lesson catalogs, checked notes, bookmarks, progress and the review table. ScreenCheck covered switching languages, solving a Python scoreboard task and checking the home recommendation. Course path tests cover replay dates and language isolation. A UI test initially looked for Practice on a project. It was corrected to choose Project. Independent lesson checks still compare one output and final challenges compare three cases. These finite checks cannot establish general correctness. Student review of pedagogy is pending.

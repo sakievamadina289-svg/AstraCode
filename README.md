@@ -1,6 +1,6 @@
 # AstraCode
 
-Offline Windows learning app for five languages. Each course has four stages with 16 units in total, including four guided mini-projects. Start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
+Offline Windows learning app for five languages. Each course has eight stages with 32 units in total, including eight guided mini-projects. Start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
 
 ![AstraCode home](docs/english-home.png)
 
@@ -48,7 +48,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Writing. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Path. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
@@ -96,7 +96,7 @@ Run .\mvnw.cmd "-Dtest=CoachCheck" test to exercise the local model.
 
 ## From scratch in 1.5
 
-Choose Lessons → From scratch in any of the 80 units.
+Choose Lessons → From scratch in any of the 160 units.
 
 1. Select a line of the complete program and explain why it exists. Predict the output before choosing Show values. Prepared examples include loop updates and skipped branches.
 2. With Navi changes the inputs. Type one statement at a time. The checker expects the example's tokens. The app supplies indentation, closing braces and entry points.
@@ -104,4 +104,22 @@ Choose Lessons → From scratch in any of the 80 units.
 
 [Walkthrough](docs/writing.png) · [Guided entry](docs/writing-guided.png) · [Independent run](docs/writing-blank.png)
 
-WritingLessonTest checks both languages of instruction. Run .\mvnw.cmd "-Dtest=WritingCheck" test on Windows with all five toolchains to execute the 80 independent examples.
+WritingLessonTest checks both languages of instruction. Run .\mvnw.cmd "-Dtest=WritingCheck" test on Windows with all five toolchains to execute the 160 independent examples.
+
+## Course paths in 1.6
+
+Home → Course path keeps eight stages of four units in view for one language. The current lesson sets the active language. Home prioritizes unresolved errors in that language before the next unsolved lesson. Access stays open. Each fourth lesson is a guided project, for eight per language. The optional final challenge sits after stage eight and can also be opened directly from the path.
+
+| Course | Language practice | Final challenge |
+| --- | --- | --- |
+| Java | Collections, HashMap, streams | Café loyalty |
+| Python | Tuples, dictionaries, f-strings, comprehensions | Study planner |
+| JavaScript | Objects, nullish coalescing, arrow functions, array methods | Post analytics |
+| C++ | Vectors, copies, references, STL algorithms | Battery monitor |
+| C# | Anonymous types, nullable values, dictionaries, LINQ | Team ranking |
+
+In Theory, predict the output, check your reasoning and answer a short concept question. In Experiment compare three inputs. The course path offers up to three due topics at once. A first solve schedules tomorrow’s review. Correct review answers advance to 3, 7 and 14 days. Mistakes reset the interval to one day. The SQLite reviews table stores the lesson ID, due date and level. Existing IDs, notes and first-solve history remain intact. Keep a backup if returning to a previous release.
+
+Final challenges supply a starter function. Replace its return statement and press Run. Three calls cover a normal list, a threshold and an empty list. This extra practice gives feedback without extra XP. The editor draft lasts until sign-out. Use only trusted code. Run .\mvnw.cmd "-Dtest=AdvancedCheck" test for the five toolchains.
+
+[Course path](docs/python-route.png) · [Python project](docs/python-board.png) · [Three-case check](docs/python-final.png)

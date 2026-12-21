@@ -12,7 +12,7 @@ navy,blue,grey='#101F3C','#2652BF','#435570'
 pages=[
 ('login','Your first sign-in',[
 ('Install on Windows','Run AstraCode-1.2.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
-('Create one local profile','Choose EN for English. The pause button stops Navi’s animations. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
+('Create one local profile','Choose EN for English. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
 ('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
 ('home','Choose a course',[
 ('Find your language','Select Java, Python, JavaScript, C++ or C#. Each course has 16 units across four stages. Choose First output to start from zero. The number on each card shows how many exercises you have solved.'),

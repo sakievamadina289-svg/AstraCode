@@ -13,7 +13,7 @@ public class AuthController {
     @FXML private Label brand,heading,message,caption,sample,userLabel,passLabel,repeatLabel,safety;
     @FXML private TextField username,revealed;
     @FXML private PasswordField password,confirm;
-    @FXML private Button submit,language,theme,restore,eye,run,motion;
+    @FXML private Button submit,language,theme,restore,eye,run;
     @FXML private StackPane stageArt;
     private Navi navi;
     private final javafx.animation.PauseTransition reset=new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2.4));
@@ -66,9 +66,6 @@ public class AuthController {
         heading.setText(create?t("Создать аккаунт","Create account"):t("С возвращением","Welcome back"));
         caption.setText(create?t("Один локальный профиль. Сохрани пароль — его нельзя восстановить.","One local profile. Keep your password safe. It cannot be recovered."):t("Войди, чтобы продолжить обучение.","Sign in to continue learning."));
         sampleLine();
-        motion.setText(app.motion?"Ⅱ":"▷");
-        motion.setAccessibleText(app.motion?t("Остановить анимацию","Pause motion"):t("Включить анимацию","Resume motion"));
-        motion.setTooltip(new Tooltip(motion.getAccessibleText()));
         run.setAccessibleText(t("Показать результат print","Preview print output"));
         safety.setText(t("Данные хранятся на этом компьютере","Your data stays on this computer"));
         userLabel.setText(t("Имя пользователя","Username"));
@@ -95,11 +92,6 @@ public class AuthController {
     @FXML private void run(){
         sample.setText(greeting());
         navi.celebrate();reset.playFromStart();
-    }
-    @FXML private void motion(){
-        app.motion=!app.motion;
-        navi.setMotion(app.motion);
-        labels();
     }
     @FXML private void language(){app.english=!app.english;labels();}
     @FXML private void theme(){app.dark=!app.dark;app.theme();labels();}

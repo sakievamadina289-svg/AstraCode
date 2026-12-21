@@ -73,3 +73,9 @@ Prompt summary — Add an editor for writing and running programs in all five co
 The assistant implemented explicit local execution with JDK source mode, Python, Node.js, g++ and the Windows .NET Framework compiler. The app supplies standard input, caps captured output, uses timeouts and supports manual cancellation. This is for trusted code only. No remote AI service is used. Navi maps recognized diagnostics to bilingual guidance and can select the reported source line.
 
 The initial implementation lost Cyrillic C# output to the Windows code page. A separate UTF-8 console host corrected this. The first editor screenshot also showed unreadable light text on a light viewport, fixed by styling the nested scroll pane. RunnerCheck tested five toolchains, input, Cyrillic text, errors, stop, timeout and output limit. ScreenCheck tested a lesson handoff, a Python error, line selection and a successful retry. StorageTest passed independently. Student review and a clean Windows installer test remain separate.
+
+## December 21, 2026 — Sign-in controls
+
+OpenAI. (2026, December 21). *Codex* (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Remove the pause button and restart the app. Removed the FXML button and its controller handler, kept Navi animations, updated the guide and verified the control is absent on both account screens with ScreenCheck. Restarted the portable build and verified that the new window responds.

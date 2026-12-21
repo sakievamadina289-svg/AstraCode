@@ -11,7 +11,7 @@
  </VBox>
  <BorderPane prefWidth="600" minWidth="465" HBox.hgrow="ALWAYS">
   <top><HBox alignment="CENTER_RIGHT" spacing="8" styleClass="loginTools">
-   <Button fx:id="motion" onAction="#motion"/><Button fx:id="language" onAction="#language"/><Button fx:id="theme" onAction="#theme"/>
+   <Button fx:id="language" onAction="#language"/><Button fx:id="theme" onAction="#theme"/>
   </HBox></top>
   <center><VBox fx:id="form" spacing="9" maxWidth="414" maxHeight="-Infinity" styleClass="accountForm">
    <Label fx:id="heading" styleClass="title"/><Label fx:id="caption" wrapText="true" styleClass="muted"/>

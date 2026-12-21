@@ -97,3 +97,11 @@ Prompt summary — Combine local chat and guided explanations, support independe
 Codex implemented a local llama.cpp adapter, temporary prompt cleanup, bilingual guidance, traces, drills and first-solve metrics. The first live test exposed suppressed output with --log-disable. Removed that switch and verified a Russian explanation for the score/scor mismatch in Python. AI can make mistakes or reveal answers despite the prompt. Deterministic hints work separately. Checked frames and outputs across 390 workshop variants, scoring, storage and all five runners. Student review pending.
 
 ScreenCheck initially missed automatic suggestions after the new dialog. Waiting for focus, caret layout and the suggestions themselves resolved the timing issue. A live UI run in Russian confirmed that Navi explained division by zero, asked a follow-up question and removed its temporary file. All 18 tests passed across the runs.
+
+## 2026-12-21 — From scratch across the five courses
+
+Prompt summary — Explain the reasoning behind every line and gradually transition from reading to writing independent programs in all five languages.
+
+Codex added WritingLesson and WritingPanel. The authored walkthrough includes entry points, branch decisions, loop history and braces. Guided input compares tokens to a specific example. The independent editor runs an entire student program after the local execution warning. It checks output for one task, so a matching output cannot certify the algorithm. Drafts are in memory until sign-out. No database schema change or additional model download.
+
+Verified line coverage across the 80 lessons, three phases and both UI languages. WritingCheck ran 80 independent reference programs through the Windows toolchains. ScreenCheck exercised a missing semicolon, guided line entry, a different working Java solution and draft recovery across phases. Student review pending.

@@ -1,12 +1,11 @@
 package kg.ecla.astra.controller;
 
-import javafx.animation.Interpolator;
-import javafx.animation.Transition;
+import javafx.animation.AnimationTimer;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
-import javafx.util.Duration;
+
 import java.util.List;
 import java.util.function.IntFunction;
 
@@ -16,7 +15,34 @@ final class NavigationBar extends HBox {
     private final Region marker=new Region();
     private final List<Button> buttons;
     private Button active;
-    private Transition flight;
+    private boolean moving;
+    private double velocity, widthVelocity;
+    private long last;
+    // Critically damped motion. Retargeting preserves position and velocity.
+    private final AnimationTimer flight=new AnimationTimer(){
+        @Override public void handle(long now){
+            if(getScene()==null || active==null){settle();return;}
+            if(last==0){last=now;return;}
+            double dt=Math.min(.045,(now-last)*1e-9);
+            last=now;
+            double goal=active.getLayoutX()+active.getWidth()/2;
+            double dx=marker.getLayoutX()+marker.getWidth()/2-goal;
+            double decay=Math.exp(-29*dt),v=velocity+29*dx;
+            double center=goal+(dx+v*dt)*decay;
+            velocity=(velocity-29*v*dt)*decay;
+            double widthGoal=active.getWidth()+Math.min(26,Math.abs(velocity)*.012);
+            double dw=marker.getWidth()-widthGoal;
+            double w=widthVelocity+36*dw,fall=Math.exp(-36*dt);
+            double width=widthGoal+(dw+w*dt)*fall;
+            widthVelocity=(widthVelocity-36*w*dt)*fall;
+            marker.resizeRelocate(center-width/2,active.getLayoutY(),width,active.getHeight());
+            if(Math.abs(dx)<.12 && Math.abs(velocity)<3 && Math.abs(width-active.getWidth())<.15)settle();
+        }
+    };
+    private void settle(){
+        flight.stop();moving=false;last=0;velocity=widthVelocity=0;
+        if(active!=null)marker.resizeRelocate(active.getLayoutX(),active.getLayoutY(),active.getWidth(),active.getHeight());
+    }
 
     static int position(int page){
         return page==4?ORDER.size():ORDER.indexOf(page>=6?1:page);
@@ -27,6 +53,7 @@ final class NavigationBar extends HBox {
         setAlignment(Pos.CENTER_LEFT);
         setId("destinations");
         marker.setManaged(false);
+        marker.setSnapToPixel(false);
         marker.setMouseTransparent(true);
         marker.getStyleClass().add("tabMarker");
         getChildren().add(marker);
@@ -37,41 +64,28 @@ final class NavigationBar extends HBox {
     void select(int page,boolean animate,String... labels){
         for(int i=0;i<buttons.size();i++)buttons.get(i).setText(labels[i]);
         Button target=page==4?null:buttons.get(position(page));
-        if(active==target)return;
-        // Capture the live bounds before stopping, including mid-flight reversals.
-        double x=marker.getLayoutX(),width=marker.getWidth();
-        boolean travel=animate && active!=null && target!=null && width>0;
-        if(flight!=null){flight.stop();flight=null;}
+        if(animate!=getStyleClass().contains("animated")){
+            if(animate)getStyleClass().add("animated");else getStyleClass().remove("animated");
+        }
+        if(active==target){if(!animate)settle();return;}
+        boolean travel=animate && active!=null && target!=null && marker.getWidth()>0;
         if(active!=null){
-            active.getGraphic().setTranslateY(0);
             active.getStyleClass().remove("selected");
             active.getStyleClass().add("plain");
         }
         active=target;
         marker.setVisible(target!=null);
-        if(target==null)return;
-        target.getStyleClass().remove("plain");
-        target.getStyleClass().add("selected");
-        if(!travel){requestLayout();return;}
-        flight=new Transition(){
-            {
-                setCycleDuration(Duration.millis(385));
-                setInterpolator(Interpolator.SPLINE(.28,.05,.18,1));
-            }
-            @Override protected void interpolate(double t){
-                double stretch=Math.min(26,Math.abs(target.getLayoutX()-x)*.16)*Math.sin(Math.PI*t);
-                marker.resizeRelocate(x+(target.getLayoutX()-x)*t-stretch/2,target.getLayoutY(),
-                    width+(target.getWidth()-width)*t+stretch,target.getHeight());
-                target.getGraphic().setTranslateY(-3.5*Math.sin(Math.PI*t));
-            }
-        };
-        flight.setOnFinished(e->{flight=null;target.getGraphic().setTranslateY(0);requestLayout();});
-        flight.play();
+        if(target!=null){
+            target.getStyleClass().remove("plain");
+            target.getStyleClass().add("selected");
+        }
+        if(!travel){settle();requestLayout();}
+        else if(!moving){moving=true;flight.start();}
     }
 
     @Override protected void layoutChildren(){
         super.layoutChildren();
-        if(active!=null && flight==null)
+        if(active!=null && !moving)
             marker.resizeRelocate(active.getLayoutX(),active.getLayoutY(),active.getWidth(),active.getHeight());
     }
 }

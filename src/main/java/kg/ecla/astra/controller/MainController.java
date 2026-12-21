@@ -71,35 +71,49 @@ public class MainController {
     private void go(int page)throws Exception{
         int old=this.page;
         if(old==5&&page!=5)studio.cancel();
-        this.page=page;render();scroll.setVvalue(0);
-        if(old!=page){
-            int direction=Integer.compare(NavigationBar.position(page),NavigationBar.position(old));
-            if(direction==0)Motion.page(content.getChildren().getFirst(),Integer.compare(page,old),app.motion);
-            else Motion.destination(content.getChildren().getFirst(),direction,app.motion);
-        }
+        int direction=Integer.compare(NavigationBar.position(page),NavigationBar.position(old));
+        this.page=page;
+        render(old==page?0:direction==0?Integer.compare(page,old):direction);
+        scroll.setVvalue(0);
     }
-    private void render()throws Exception{
-        writing.cancel();
-        var brand=button("AstraCode","brand",()->go(0));
-        brand.setGraphic(picture("concept-"+app.mark(),35));brand.setGraphicTextGap(10);
-        if(navigation==null)navigation=new NavigationBar(index->{
-            var nav=button("","plain",()->{if(page!=index)go(index);});
-            nav.setGraphic(navigationIcon(index));nav.setGraphicTextGap(6);
-            if(index==5)nav.setId("openEditor");
-            return nav;
-        });
+    private Button brand,languageButton,themeButton;
+    private int shownMark=-1;
+    private final Motion.Pages pages=new Motion.Pages();
+
+    private void updateHeader(){
+        if(navigation==null){
+            brand=button("AstraCode","brand",()->go(0));
+            brand.setGraphicTextGap(10);
+            navigation=new NavigationBar(index->{
+                var nav=button("","plain",()->{if(page!=index)go(index);});
+                nav.setGraphic(navigationIcon(index));nav.setGraphicTextGap(6);
+                if(index==5)nav.setId("openEditor");
+                return nav;
+            });
+            languageButton=button("","plain",()->{app.english=!app.english;app.preferences();render();});
+            themeButton=button("","plain",()->{app.dark=!app.dark;app.preferences();render();});
+            header.getChildren().setAll(brand,gap(),navigation,gap(),languageButton,themeButton,
+                button(name.substring(0,name.offsetByCodePoints(0,1)).toUpperCase(Locale.ROOT),"avatar",()->go(4)));
+        }
+        if(shownMark!=app.mark()){
+            shownMark=app.mark();
+            brand.setGraphic(picture("concept-"+shownMark,35));
+        }
+        languageButton.setText(app.english?"RU":"EN");
+        themeButton.setText(app.dark?"☀":"☾");
         navigation.select(page,app.motion,t("Главная","Home"),t("Уроки","Lessons"),
             t("Редактор","Editor"),t("Заметки","Notes"),t("Статистика","Progress"));
-        header.getChildren().setAll(brand,gap(),navigation);
-        header.getChildren().addAll(gap(),button(app.english?"RU":"EN","plain",()->{
-            app.english=!app.english;app.preferences();render();
-        }),button(app.dark?"☀":"☾","plain",()->{app.dark=!app.dark;app.preferences();render();}),
-            button(name.substring(0,name.offsetByCodePoints(0,1)).toUpperCase(Locale.ROOT),"avatar",()->go(4)));
+    }
+    private void render()throws Exception{render(0);}
+    private void render(int direction)throws Exception{
+        writing.cancel();
+        updateHeader();
         Node panel=switch(page){case 1->study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();case 7->path();case 8->writing.finalView(app,lesson(),()->attempt(()->go(7)));
             case 6->writing.view(app,lesson(),()->attempt(()->go(6)),()->attempt(()->go(1)),
                 ()->attempt(()->advance(lesson())),ok->attempt(()->recordResult(ok)));
             default->home();};
-        content.getChildren().setAll(panel);
+        double offset=scroll.getVvalue()*Math.max(0,content.getHeight()-scroll.getViewportBounds().getHeight());
+        pages.show(content,panel,app.motion?direction:0,offset);
     }
     private void update(Progress p)throws Exception{
         dao.record(id,p);progress.put(id,p);
@@ -112,7 +126,9 @@ public class MainController {
     private void reset(){step=-1;choice=-1;checked=false;}
     private void mode(int m)throws Exception{
         int direction=m-tab;tab=m;reset();render();scroll.setVvalue(0);
-        Motion.page(content.lookup("#lessonBody"),direction,app.motion);
+        if(app.motion && direction!=0 && content.lookup("#lessonBody") instanceof HBox body){
+            Motion.lesson(body,direction);
+        }
     }
     private int next(int course){
         for(int j=0;j<Lesson.SIZE;j++){
@@ -221,11 +237,8 @@ public class MainController {
             app.english?"EEEE, MMMM d":"EEEE, d MMMM",app.english?Locale.ENGLISH:Locale.forLanguageTag("ru")));
         var intro=box("intro",label(date.toUpperCase(Locale.ROOT),"date"),label(t("Привет, ","Hi, ")+name,"heading"));
         var daily=button(t("Цель на день    ","Daily goal    ")+today()+" / "+app.goal,"outline",()->go(3));
-        var goalRing=new javafx.scene.shape.Arc(10,10,8,8,90,-360.0*Math.min(1.0,today()/(double)app.goal));
-        goalRing.getStyleClass().add("goalRing");
-        var rim=new javafx.scene.shape.Circle(8);
-        rim.getStyleClass().add("rim");
-        daily.setGraphic(new StackPane(rim,goalRing));
+        daily.setId("dailyGoal");
+        daily.setGraphic(new GoalRing(today(),app.goal,app.motion));
         daily.setGraphicTextGap(10);
         var hello=row(intro,gap(),label(milestones.xp()+" XP","muted"),daily);
         var start=button(at(key).wrong()?t("Разобрать ошибку","Review mistake"):

@@ -66,6 +66,21 @@ class ScreenCheck {
     private void press(CodeArea area,KeyCode key,boolean control){
         area.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED,"","",key,false,control,false,false));
     }
+    private void awaitMarker()throws Exception{
+        for(int i=0;i<60;i++){
+            Thread.sleep(25);
+            var ready=new java.util.concurrent.atomic.AtomicBoolean();
+            fx(()->{
+                var mark=root().lookup(".tabMarker");
+                var selected=root().lookup("#destinations .selected");
+                ready.set(mark.getLayoutX()==selected.getLayoutX() &&
+                    mark.getLayoutBounds().getWidth()==selected.getLayoutBounds().getWidth() &&
+                    ((javafx.scene.layout.VBox)root().lookup("#content")).getChildren().size()==1);
+            });
+            if(ready.get())return;
+        }
+        fail("Page and selection did not settle");
+    }
     private void clickEye(){
         var field=root().lookup("#revealed");
         boolean before=field.isVisible();
@@ -98,7 +113,7 @@ class ScreenCheck {
                 if(Boolean.getBoolean("demo.tabs"))preview.start();
                 click("Заметки");
             });
-            Thread.sleep(520);
+            awaitMarker();
             fx(()->{
                 var marker=root().lookup(".tabMarker");
                 assertEquals(root().lookup("#destinations .selected").getLayoutX(),marker.getLayoutX(),.1);
@@ -112,7 +127,7 @@ class ScreenCheck {
             });
             Thread.sleep(590);
             fx(()->click("Главная"));
-            Thread.sleep(620);
+            awaitMarker();
             fx(()->{
                 var marker=root().lookup(".tabMarker");
                 var home=root().lookup("#destinations .selected");
@@ -126,11 +141,16 @@ class ScreenCheck {
             fx(()->{shot("intro");
                 assertEquals(6,app.mark());
                 click("Эксперимент");
-                assertTrue(root().lookup("#lessonBody").getTranslateX()>0);
+                var panels=((Parent)root().lookup("#lessonBody")).getChildrenUnmodifiable();
+                assertEquals(2,panels.size());
+                for(var panel:panels)assertTrue(panel.getTranslateX()>0);
             });
             Thread.sleep(550);
             fx(()->{
-                assertEquals(0.0,root().lookup("#lessonBody").getTranslateX(),0.01);
+                for(var panel:((Parent)root().lookup("#lessonBody")).getChildrenUnmodifiable()){
+                    assertEquals(0.0,panel.getTranslateX(),0.01);
+                    assertEquals(1.0,panel.getOpacity(),0.01);
+                }
                 var guess=(TextField)root().lookup("#predictOutput");
                 guess.setText("Hi");click("Проверить");
                 assertNotNull(root().lookup(".positive"));
@@ -445,8 +465,21 @@ class ScreenCheck {
                 ((Button)root().lookup("#checkLab")).fire();
                 assertNotNull(root().lookup(".good"));
                 click("Home");
+                if(Boolean.getBoolean("demo.tabs")){
+                    preview=new MotionPreview(root().lookup("#dailyGoal"));
+                    preview.start();
+                }
             });
+            awaitMarker();
+            Thread.sleep(450);
             fx(()->{
+                if(preview!=null){preview.save("goal.gif");preview=null;}
+                var progress=(javafx.scene.shape.Arc)root().lookup(".goalRing");
+                var track=(javafx.scene.shape.Circle)root().lookup(".rim");
+                assertNotNull(progress);
+                assertEquals(track.localToScene(track.getCenterX(),track.getCenterY()),
+                    progress.localToScene(progress.getCenterX(),progress.getCenterY()));
+                assertTrue(progress.getLength()<0);
                 assertTrue(root().lookupAll(".label").stream().anyMatch(node->((Label)node).getText().startsWith("PYTHON")));
                 click("M");
             });

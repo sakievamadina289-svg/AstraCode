@@ -123,3 +123,9 @@ Reorganized chapters without changing stored IDs. Added chapter goals, numbered 
 ## 2026-12-21 — Top navigation motion (1.7.1)
 
 The student requested visible animation on the five destinations in the main header. A persistent JavaFX navigation bar now moves a shared marker from its current bounds, including when interrupted. Transitions follow the visible tab order. ScreenCheck exercised rapid retargeting and verified position and width after settling. The optional -Ddemo.tabs=true capture recorded docs/tabs.gif from the temporary account. Maven checks and Windows packaging passed.
+
+## 2026-12-21 — Daily goal and transitions (1.7.2)
+
+The student reported a misaligned daily goal and uneven motion. StackPane previously centred the partial arc by its own bounds. Both strokes now share coordinates in a fixed pane. Navigation keeps the header and uses damped motion with continuous velocity. The old page stays behind the transition and lesson panes enter in sequence. The profile motion preference is respected.
+
+GoalRingTest covers empty, partial and complete goals and overachievement. ScreenCheck now waits for the header to settle instead of assuming a fixed frame rate, checks the two lesson panels separately and compares the goal centres in scene coordinates. The UI test and Maven package checks passed. Test-account captures are in docs/tabs.gif and docs/goal.gif. GIF timing depends on the recording and viewer.

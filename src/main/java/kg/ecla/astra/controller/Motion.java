@@ -12,6 +12,7 @@ import static javafx.util.Duration.millis;
 /** Effects never gate navigation or delay checking an answer. */
 final class Motion {
     private static final Object EFFECT=new Object();
+    private static final Interpolator GLIDE=Interpolator.SPLINE(.22,.55,.18,1);
     private static final Interpolator OUT=Interpolator.SPLINE(.17,.86,.25,1);
     private Motion(){}
     private static void play(Node node,Timeline next){
@@ -19,22 +20,89 @@ final class Motion {
         next.setOnFinished(e->node.getProperties().remove(EFFECT,next));
         next.playFromStart();
     }
-    static void destination(Node node,int direction,boolean enabled){
-        if(!enabled)return;
-        node.setTranslateX(direction*88);
-        node.setOpacity(.08);
-        var glide=Interpolator.SPLINE(.21,.62,.22,1);
-        play(node,new Timeline(
-            new KeyFrame(millis(265),new KeyValue(node.opacityProperty(),1,Interpolator.EASE_OUT)),
-            new KeyFrame(millis(395),new KeyValue(node.translateXProperty(),0,glide))));
+    /** Keep the outgoing view at its laid-out size until the new one takes over.
+     * No snapshots or CSS/layout work on every frame. Only the new view accepts input. */
+    static final class Pages extends AnimationTimer {
+        private Pane host;
+        private Node outgoing,incoming;
+        private long last;
+        private double elapsed,startX,startOpacity,distance;
+        void show(Pane host,Node next,int direction,double scrollOffset){
+            stop();
+            if(outgoing!=null){
+                // If another click arrives before the new page is visible, keep the
+                // dominant layer instead of fading from a nearly empty viewport.
+                if(direction!=0 && incoming.getOpacity()<outgoing.getOpacity()){
+                    host.getChildren().remove(incoming);
+                    scrollOffset=0;
+                }else host.getChildren().remove(outgoing);
+            }
+            outgoing=null;incoming=null;
+            if(direction==0 || host.getChildren().isEmpty() || host.getScene()==null){
+                host.getChildren().setAll(next);
+                return;
+            }
+            this.host=host;
+            outgoing=host.getChildren().getFirst();
+            incoming=next;
+            startX=outgoing.getTranslateX();
+            startOpacity=outgoing.getOpacity();
+            outgoing.setManaged(false);
+            outgoing.setMouseTransparent(true);
+            outgoing.setDisable(true);
+            outgoing.setCache(true);
+            outgoing.setCacheHint(javafx.scene.CacheHint.SPEED);
+            if(scrollOffset>0)outgoing.setTranslateY(-scrollOffset);
+            distance=direction*Math.clamp(host.getWidth()*.065,40,96);
+            incoming.setTranslateX(distance);
+            incoming.setOpacity(0);
+            host.getChildren().add(0,incoming);
+            elapsed=0;last=0;
+            start();
+        }
+        @Override public void handle(long now){
+            if(host.getScene()==null || incoming.getParent()!=host){finish();return;}
+            if(last==0){last=now;return;}
+            elapsed+=Math.min(32,(now-last)*1e-6);
+            last=now;
+            double travel=GLIDE.interpolate(0d,1d,Math.min(1,elapsed/390));
+            double fade=Interpolator.EASE_BOTH.interpolate(0d,1d,Math.min(1,elapsed/205));
+            outgoing.setOpacity(startOpacity*(1-fade));
+            outgoing.setTranslateX(startX-distance*.55*travel);
+            incoming.setTranslateX(distance*(1-travel));
+            incoming.setOpacity(Interpolator.EASE_BOTH.interpolate(0d,1d,Math.min(1,elapsed/245)));
+            if(elapsed>=390)finish();
+        }
+        private void finish(){
+            stop();
+            host.getChildren().remove(outgoing);
+            incoming.setTranslateX(0);incoming.setOpacity(1);
+            incoming=null;outgoing=null;
+        }
     }
     static void page(Node node,int direction,boolean enabled){
         if(node==null||!enabled||direction==0)return;
-        node.setTranslateX(Math.signum(direction)*36);
-        node.setOpacity(.28);
+        node.setTranslateX(Math.signum(direction)*58);
+        node.setOpacity(.08);
         play(node,new Timeline(
-            new KeyFrame(millis(175),new KeyValue(node.opacityProperty(),1,OUT)),
-            new KeyFrame(millis(315),new KeyValue(node.translateXProperty(),0,OUT))));
+            new KeyFrame(millis(255),new KeyValue(node.opacityProperty(),1,Interpolator.EASE_BOTH)),
+            new KeyFrame(millis(380),new KeyValue(node.translateXProperty(),0,GLIDE))));
+    }
+    static void lesson(Pane body,int direction){
+        var panels=body.getChildren();
+        for(int i=0;i<panels.size();i++){
+            Node panel=panels.get(i);
+            int order=direction>0?i:panels.size()-1-i;
+            panel.setTranslateX(Math.signum(direction)*42);
+            panel.setTranslateY(6);
+            panel.setOpacity(.08);
+            var slide=new Timeline(
+                new KeyFrame(millis(235),new KeyValue(panel.opacityProperty(),1,Interpolator.EASE_BOTH)),
+                new KeyFrame(millis(365),new KeyValue(panel.translateXProperty(),0,GLIDE),
+                    new KeyValue(panel.translateYProperty(),0,GLIDE)));
+            slide.setDelay(millis(55*order));
+            play(panel,slide);
+        }
     }
     static void reveal(Node node,boolean enabled){
         if(node==null||!enabled)return;

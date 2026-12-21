@@ -219,11 +219,11 @@
 
 #destinations .tabMarker {
     -fx-background-color: -soft;
-    -fx-background-radius: 11;
-    -fx-border-color: transparent transparent -accent transparent;
-    -fx-border-insets: 0 16 2 16;
-    -fx-border-width: 0 0 2 0;
+    -fx-background-radius: 13;
 }
+#destinations.animated .button {transition: -fx-text-fill 180ms ease-out;}
+#destinations.animated .glyph {transition: -fx-scale-x 240ms ease-out, -fx-scale-y 240ms ease-out;}
+#destinations .button.selected .glyph { -fx-scale-x:1.09; -fx-scale-y:1.09; }
 #destinations .button, #destinations .button.selected, #destinations .button:hover {
     -fx-background-color: transparent;
 }

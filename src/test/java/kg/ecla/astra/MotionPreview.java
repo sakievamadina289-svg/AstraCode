@@ -17,9 +17,9 @@ final class MotionPreview extends AnimationTimer {
     private long last;
     MotionPreview(Node view){this.view=view;}
     @Override public void handle(long now){
-        if(now-last<32_000_000L)return;
+        if(now-last<20_000_000L)return;
         last=now;
-        if(frames.size()<60)frames.add(view.snapshot(null,null));
+        if(frames.size()<110)frames.add(view.snapshot(null,null));
     }
     void save(){save("answer.gif");}
     void save(String filename){
@@ -39,7 +39,7 @@ final class MotionPreview extends AnimationTimer {
                 var format=metadata.getNativeMetadataFormatName();
                 var root=(IIOMetadataNode)metadata.getAsTree(format);
                 var control=(IIOMetadataNode)root.getElementsByTagName("GraphicControlExtension").item(0);
-                control.setAttribute("delayTime",i==frames.size()-1?"135":""+Math.max(4,(filename.equals("tabs.gif")?200:95)/frames.size()));
+                control.setAttribute("delayTime",i==frames.size()-1?"135":""+Math.max(2,(filename.equals("tabs.gif")?200:95)/frames.size()));
                 if(i==0){
                     var apps=new IIOMetadataNode("ApplicationExtensions");
                     var loop=new IIOMetadataNode("ApplicationExtension");

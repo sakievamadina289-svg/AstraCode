@@ -209,6 +209,8 @@ final class Coach {
         }
     }
     private String question(int topic){
+        if(topic>=16)return t("Какие данные получает первая команда? Какое значение понадобится в последней строке?",
+            "What does the first statement receive? Which value does the last line need?");
         return (app.english?List.of(
             "Which value is stored before the addition?","What if the price equals the threshold?","Which value of i starts the loop?",
             "Do the quotes appear on screen?","Which operation comes first?","What do you pay for all items together?",

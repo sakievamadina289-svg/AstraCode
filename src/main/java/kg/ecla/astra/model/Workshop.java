@@ -6,6 +6,8 @@ import java.util.*;
  * Only the authored examples are evaluated. No input is executed as code. */
 public final class Workshop {
     private final Lesson lesson;
+    private Specialization courseUnit;
+    public Specialization courseUnit(){return courseUnit;}
     private final int lang,variant;
     private final boolean py;
     private final List<String> answers=new ArrayList<>();
@@ -83,6 +85,7 @@ public final class Workshop {
     }
     public String clue(int index){
         if(index==answers.size())return t("Результат без кавычек","Output without quotes");
+        if(courseUnit!=null)return t("Часть команды ","Part of statement ")+(index+1);
         if(lesson.topic()==10)return t("Индекс элемента","Item index");
         if(lesson.topic()==15&&index==4)return t("Вклад одного совпадения","Amount per match");
         return switch(answers.get(index)){
@@ -114,6 +117,11 @@ public final class Workshop {
     public static String wrap(Lesson lesson,String body){
         int lang=lesson.course();
         if(lang==1||lang==2)return body;
+        if(lesson.advanced())return switch(lang){
+            case 0 -> "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n"+body.indent(8)+"    }\n}";
+            case 3 -> "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\n#include <numeric>\n#include <set>\n#include <map>\nint main() {\n"+body.indent(4)+"}";
+            default -> "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nclass Program {\n    static void Main() {\n"+body.indent(8)+"    }\n}";
+        };
         String method="";
         if(lesson.topic()==12){
             int end=body.indexOf("}\n")+2;
@@ -130,6 +138,12 @@ public final class Workshop {
         this.lesson=lesson;this.variant=variant;lang=lesson.course();py=lang==1;
         switch(lesson.topic()){
             case 3 -> hello();
+            case 16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31 -> {
+                courseUnit=new Specialization(lesson,variant);
+                intro(courseUnit.title,courseUnit.goal,courseUnit.theory,courseUnit.hint);
+                for(int i=0;i<courseUnit.lines.size()-1;i++)frame(i,courseUnit.lines.get(i).why());
+                program(courseUnit.output,courseUnit.trace,courseUnit.lines.stream().map(Specialization.Line::code).toArray(String[]::new));
+            }
             case 4 -> arithmetic();
             case 5 -> checkout();
             case 6 -> pairs();

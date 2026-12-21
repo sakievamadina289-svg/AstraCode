@@ -7,16 +7,19 @@ import java.util.ArrayList;
 public record Lesson(int id,boolean en) {
     public static final List<String> LANGUAGES=List.of("Java","Python","JavaScript","C++","C#");
     private static final List<Integer> ORDER=List.of(3,0,4,5, 6,1,7,8, 2,9,10,11, 12,13,14,15);
-    public static final int SIZE=ORDER.size(), TOTAL=SIZE*LANGUAGES.size(), LEGACY=15;
+    public static final int SIZE=32, TOTAL=SIZE*LANGUAGES.size(), LEGACY=15, ORIGINAL=80;
+    public boolean advanced(){return id>=ORIGINAL;}
     public Lesson {if(id<0||id>=TOTAL)throw new IllegalArgumentException("Unknown lesson");}
-    public int course(){return id<LEGACY?id/3:(id-LEGACY)/(SIZE-3);}
-    public int topic(){return id<LEGACY?id%3:3+(id-LEGACY)%(SIZE-3);}
-    public int position(){return ORDER.indexOf(topic());}
+    public int course(){return advanced()?(id-ORIGINAL)/16:id<LEGACY?id/3:(id-LEGACY)/13;}
+    public int topic(){return advanced()?16+(id-ORIGINAL)%16:id<LEGACY?id%3:3+(id-LEGACY)%13;}
+    public int position(){return advanced()?topic():ORDER.indexOf(topic());}
     public boolean workshop(){return id>=LEGACY;}
     public boolean project(){return position()%4==3;}
     public static int key(int course,int position){
+        if(course<0||course>=LANGUAGES.size()||position<0||position>=SIZE)throw new IllegalArgumentException();
+        if(position>=16)return ORIGINAL+course*16+position-16;
         int topic=ORDER.get(position);
-        return topic<3?course*3+topic:LEGACY+course*(SIZE-3)+topic-3;
+        return topic<3?course*3+topic:LEGACY+course*13+topic-3;
     }
     public static int ordered(int index){return key(index/SIZE,index%SIZE);}
     public Workshop lab(int variant){return new Workshop(this,variant);}

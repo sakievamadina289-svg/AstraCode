@@ -30,10 +30,11 @@ public final class WritingLesson {
         lesson=l;
         if(variant<0||variant>2)throw new IllegalArgumentException();
         String body;
+        Specialization deep=null;
         var frames=new ArrayList<Workshop.Step>();
         if(l.workshop()){
             Workshop w=l.lab(variant);
-            body=w.example();output=w.output();frames.addAll(w.frames());
+            deep=w.courseUnit();body=w.example();output=w.output();frames.addAll(w.frames());
             task=w.goal()+switch(l.topic()){
                 case 7 -> "  age = "+new int[]{15,16,18}[variant]+", card = "+new int[]{1,1,0}[variant]+t(" (1 — есть пропуск)."," (1 means a valid pass).");
                 case 8 -> "  age = "+new int[]{11,12,17}[variant]+", tickets = "+new int[]{2,3,1}[variant]+".";
@@ -81,7 +82,7 @@ public final class WritingLesson {
             String why;
             if(s.equals("}"))why=blocks.pop();
             else{
-                why=inBody?explain(s):wrapper(s);
+                why=inBody?(deep==null?explain(s):deep.lines.get(bodyIndex).why()):wrapper(s);
                 if(s.endsWith("{"))blocks.push(end(s));
             }
             boolean exercise=inBody&&!s.equals("}");
@@ -98,6 +99,19 @@ public final class WritingLesson {
         if(!core.isEmpty()||!blocks.isEmpty())throw new IllegalStateException("Unmatched lesson structure "+l.id());
     }
     private String wrapper(String s){
+        if(s.startsWith("import java.util"))return t("Подключи коллекции и другие инструменты java.util. Можно убрать импорт, если они не нужны.","Import collections and other java.util utilities. Omit this if unused.");
+        if(s.contains("Collections.Generic"))return t("Здесь объявлены List и Dictionary для хранения данных.","This namespace supplies List and Dictionary for storing data.");
+        if(s.contains("System.Linq"))return t("Здесь находятся методы для отбора, сортировки и подсчёта элементов.","This namespace supplies methods for filtering, ordering and counting items.");
+        if(s.startsWith("#include")&&!s.contains("iostream")&&!s.contains("<string>")){
+            String lib=s.substring(10,s.length()-1);
+            return switch(lib){
+                case "vector"->t("vector хранит последовательность, размер которой может меняться.","vector stores a sequence whose size can change.");
+                case "algorithm"->t("Здесь определены сортировка и поиск по диапазону.","This header defines algorithms for sorting and searching a range.");
+                case "numeric"->t("Подключи accumulate для накопления суммы.","Include accumulate for summing values.");
+                case "set"->t("set хранит уникальные элементы.","set stores unique items.");
+                default->t("map связывает ключи со значениями.","map associates keys with values.");
+            };
+        }
         if(s.contains("iostream"))return t("Подключаем поток вывода. Благодаря этому C++ знает, что такое std::cout.","Include the output stream so C++ knows what std::cout means.");
         if(s.contains("<string>"))return t("Подключаем тип std::string для текста. Если в примере только числа, эту строку можно убрать.","Include std::string for text. You can omit this line in number-only examples.");
         if(s.startsWith("using "))return t("Подключаем имена из System. Теперь можно писать Console вместо System.Console.","Bring names from System into scope so we can write Console instead of System.Console.");

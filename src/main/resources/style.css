@@ -193,3 +193,10 @@
 .coach .codeHead {-fx-padding:1 4;}
 .coach .editor {-fx-padding:12;}
 .coach .intro {-fx-spacing:2;}
+
+.button.writingLine {-fx-text-fill:#dce7fa;-fx-font:15px "Consolas";-fx-padding:5 8;-fx-background-radius:6;}
+.button.writingLine:hover {-fx-background-color:#203049;}
+.button.writingLine.activeLine {-fx-background-color:#2a4064;-fx-text-fill:white;}
+.dark .button.writingLine.activeLine {-fx-background-color:#333949;}
+#writeLine {-fx-font:16px "Consolas";}
+#writeConsole {-fx-font:14px "Consolas";}

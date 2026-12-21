@@ -29,6 +29,7 @@ public class MainController {
     private Map<Integer,Progress> progress;
     private int page,id,tab,parameter,step=-1,choice=-1;
     private boolean checked;
+    private final WritingPanel writing=new WritingPanel();
     private final WorkshopPanel lab=new WorkshopPanel();
     private String t(String ru,String en){return app.text(ru,en);}
     private Lesson lesson(){return new Lesson(id,app.english);}
@@ -41,8 +42,8 @@ public class MainController {
         this.app=app;this.db=db;this.dao=dao;this.name=name;
         studio=new Studio(app,()->attempt(this::render));
         app.window().setOnCloseRequest(e->{
-            if(studio.unsaved()&&!confirm(app,t("Закрыть приложение и потерять несохранённый код?","Close and discard unsaved code?"))){e.consume();return;}
-            studio.clear();
+            if((studio.unsaved()||writing.unsaved())&&!confirm(app,t("Закрыть приложение и потерять несохранённый код?","Close and discard unsaved code?"))){e.consume();return;}
+            writing.clear();studio.clear();
         });
         progress=dao.progress();
         id=progress.keySet().stream().findFirst().orElse(Lesson.key(0,0));
@@ -68,12 +69,13 @@ public class MainController {
     }
     private void go(int page)throws Exception{if(this.page==5&&page!=5)studio.cancel();this.page=page;render();scroll.setVvalue(0);}
     private void render()throws Exception{
+        writing.cancel();
         var brand=button("AstraCode","brand",()->go(0));
         brand.setGraphic(picture("concept-"+app.mark(),35));brand.setGraphicTextGap(10);
         header.getChildren().setAll(brand,gap());
         String[] tabs={t("Главная","Home"),t("Уроки","Lessons"),t("Заметки","Notes"),t("Статистика","Progress")};
         for(int index:new int[]{0,1,5,2,3}){
-            var nav=button(index==5?t("Редактор","Editor"):tabs[index],page==index?"selected":"plain",()->go(index));
+            var nav=button(index==5?t("Редактор","Editor"):tabs[index],(page==index||page==6&&index==1)?"selected":"plain",()->go(index));
             nav.setGraphic(navigationIcon(index));nav.setGraphicTextGap(6);
             if(index==5)nav.setId("openEditor");
             header.getChildren().add(nav);
@@ -82,7 +84,10 @@ public class MainController {
             app.english=!app.english;app.preferences();render();
         }),button(app.dark?"☀":"☾","plain",()->{app.dark=!app.dark;app.preferences();render();}),
             button(name.substring(0,name.offsetByCodePoints(0,1)).toUpperCase(Locale.ROOT),"avatar",()->go(4)));
-        Node panel=switch(page){case 1->study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();default->home();};
+        Node panel=switch(page){case 1->study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();
+            case 6->writing.view(app,lesson(),()->attempt(()->go(6)),()->attempt(()->go(1)),
+                ()->attempt(()->advance(lesson())),ok->attempt(()->recordResult(ok)));
+            default->home();};
         content.getChildren().setAll(panel);
     }
     private void update(Progress p)throws Exception{
@@ -209,7 +214,9 @@ public class MainController {
         for(int i=0;i<3;i++){int m=i;tabs.getChildren().add(button(titles[i],tab==i?"selected":"plain",()->mode(m)));}
         var mentor=button(t("Спросить Navi","Ask Navi"),"outline",()->coach(l));
         mentor.setId("lessonCoach");
-        tabs.getChildren().addAll(gap(),mentor);
+        var write=button(t("С нуля","From scratch"),"selected",()->go(6));
+        write.setId("writeLesson");
+        tabs.getChildren().addAll(gap(),write,mentor);
         var launch=button(t("В редактор","Edit code"),"outline",()->{
             String program=l.workshop()?(tab==2?l.lab(0).runnable():lab.runnable()):
                 Workshop.wrap(l,l.code(tab==2,tab==1?parameter:l.parameter()));
@@ -217,7 +224,7 @@ public class MainController {
         });
         launch.setId("lessonEditor");
         var right=l.workshop()?lab.panel(l,tab,()->attempt(this::render),m->attempt(()->mode(m)),
-            ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l)),()->coach(l)):switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
+            ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l)),()->coach(l),()->attempt(()->go(6))):switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
         var editor=l.workshop()?lab.editor(l,tab):code(l);editor.setPrefWidth(480);editor.setMinWidth(300);right.setPrefWidth(440);right.setMinWidth(300);
         var split=row(expand(editor),expand(right));split.setAlignment(Pos.TOP_LEFT);split.setSpacing(18);
         var v=box("workspace",top,label(l.title(),"title"),label(l.workshop()?lab.goal():l.question(),"muted"),tabs,split,
@@ -281,6 +288,7 @@ public class MainController {
                 }));
             }
         }
+        if(checked&&correct())v.getChildren().add(expand(button(t("Написать самостоятельно","Write it myself"),"outline",()->go(6))));
         if(checked&&correct())v.getChildren().add(button(t("Далее  →","Next  →"),"primary",()->{
             if(count(l.course())==Lesson.SIZE)go(0);else open(next(l.course()));
         }));
@@ -466,14 +474,14 @@ public class MainController {
         });
         var restore=button(t("Восстановить","Restore"),"outline",()->{if(Ui.restore(app))logout();});
         return frame(row(label(t("Профиль","Profile"),"title"),gap(),button(t("Выйти","Sign out"), "outline",()->{
-                if(!studio.unsaved()||confirm(app,t("Выйти и потерять несохранённый код?","Sign out and discard unsaved code?")))logout();
+                if(!(studio.unsaved()||writing.unsaved())||confirm(app,t("Выйти и потерять несохранённый код?","Sign out and discard unsaved code?")))logout();
             })),
             settings,box("card",label(t("Резервные копии","Backups"),"heading"),
             label(t("Копия содержит все данные. Для доступа к заметкам нужен исходный пароль. Его нельзя восстановить.",
             "The backup includes all data. You need the original password to read notes. It cannot be recovered."),"muted"),row(backup,restore)),status);
     }
     private void logout()throws Exception{
-        studio.clear();
+        writing.clear();studio.clear();
         app.window().setOnCloseRequest(null);
         app.window().getScene().setOnKeyPressed(null);
         content.getChildren().clear();header.getChildren().clear();progress.clear();name=null;dao=null;

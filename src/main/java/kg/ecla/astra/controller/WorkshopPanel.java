@@ -25,7 +25,7 @@ final class WorkshopPanel {
         b.setOnAction(e->run.run());
         return b;
     }
-    VBox panel(Lesson lesson,int tab,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next,Runnable coach){
+    VBox panel(Lesson lesson,int tab,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next,Runnable coach,Runnable write){
         english=lesson.en();
         unit=lesson.lab(tab==0?0:tab==1?variant:round);
         if(tab==0)return box("card",label(t("Как это работает","How it works"),"sub"),
@@ -50,6 +50,7 @@ final class WorkshopPanel {
             });
             return box("card",label(lesson.project()?t("Проект собран!","Project complete!"):t("Верно!","Correct!"),"good"),
                 label(unit.trace(),"inset"),label(t("Вывод","Output")+"   →   "+unit.output(),"body"),expand(copy),
+                expand(action(t("Написать самостоятельно","Write it myself"),"selected",write)),
                 expand(action(t("Другие данные","Try another input"),"outline",()->{round=(round+1)%3;clear();refresh.run();})),
                 expand(action(t("Далее  →","Continue  →"),"primary",next)));
         }

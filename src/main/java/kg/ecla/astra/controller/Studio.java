@@ -5,7 +5,7 @@ import javafx.geometry.*;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
 import javafx.scene.layout.*;
-import javafx.scene.shape.Rectangle;
+import org.fxmisc.richtext.CodeArea;
 import javafx.stage.FileChooser;
 import kg.ecla.astra.App;
 import kg.ecla.astra.model.Lesson;
@@ -34,7 +34,8 @@ final class Studio {
     private int language;
     private boolean trusted;
     private LocalRunner current;
-    private TextArea source,input,console;
+    private CodeArea source;
+    private TextArea input,console;
     private Button run,stop,location;
     private Label note,status;
     private Navi navi;
@@ -81,42 +82,16 @@ final class Studio {
         var top=row(label(t("Редактор","Editor"),"heading"),select,gap(),open,save,stop,run);
         var caret=label("1 : 1","codeHead");
         var title=row(label(FILES.get(language),"codeHead"),gap(),caret);
-        source=area("source",drafts[language],15);
+        var edit=new SourceEditor(drafts[language],language,app.english);
+        source=edit.area;
         source.setAccessibleText(t("Код программы","Source code"));
-        source.setWrapText(false);
-        var numbers=new javafx.scene.text.Text();numbers.setTextOrigin(VPos.TOP);numbers.setWrappingWidth(32);
-        numbers.getStyleClass().add("numbers");
-        numbers.setManaged(false);numbers.setMouseTransparent(true);
-        var gutter=new Pane(numbers);gutter.setMinWidth(42);gutter.setPrefWidth(42);
-        var clip=new Rectangle(42,0);clip.heightProperty().bind(gutter.heightProperty());gutter.setClip(clip);
-        numbers.translateYProperty().bind(source.scrollTopProperty().negate());
-        Runnable renumber=()->{
-            int count=1+(int)source.getText().chars().filter(c->c=='\n').count();
-            var text=new StringBuilder();
-            for(int i=1;i<=count;i++)text.append(i).append('\n');
-            numbers.setText(text.toString());
-        };
         source.textProperty().addListener((o,b,v)->{
-            drafts[language]=v;dirty[language]=true;invalidate();renumber.run();
+            drafts[language]=v;dirty[language]=true;invalidate();
         });
-        source.caretPositionProperty().addListener((o,b,v)->{
-            int end=Math.min(source.getLength(),v.intValue());
-            String prefix=source.getText(0,end);
-            caret.setText((1+prefix.chars().filter(c->c=='\n').count())+" : "+(end-prefix.lastIndexOf('\n')));
-        });
-        source.addEventFilter(KeyEvent.KEY_PRESSED,e->{
-            if(e.getCode()==KeyCode.TAB&&!e.isControlDown()&&!e.isShiftDown()){
-                e.consume();source.replaceSelection("    ");
-            }else if(e.getCode()==KeyCode.ENTER&&!e.isControlDown()&&!e.isShiftDown()){
-                String before=source.getText(0,source.getSelection().getStart());
-                String last=before.substring(before.lastIndexOf('\n')+1);
-                String indent=last.substring(0,last.length()-last.stripLeading().length());
-                if(last.stripTrailing().endsWith(language==1?":":"{"))indent+="    ";
-                source.replaceSelection("\n"+indent);e.consume();
-            }
-        });
-        var edit=new HBox(gutter,expand(source));VBox.setVgrow(edit,Priority.ALWAYS);
-        var editor=box("editor",title,edit,row(label(TOOLS.get(language),"codeHead"),gap(),label("Ctrl + Enter","codeHead")));
+        source.caretPositionProperty().addListener((o,b,v)->
+            caret.setText((source.getCurrentParagraph()+1)+" : "+(source.getCaretColumn()+1)));
+        VBox.setVgrow(edit,Priority.ALWAYS);
+        var editor=box("editor",title,edit,row(label(TOOLS.get(language),"codeHead"),gap(),label(t("Ctrl + Пробел","Ctrl + Space"),"codeHead"),label("Ctrl + Enter","codeHead")));
         editor.getStyleClass().add("studioEditor");editor.setSpacing(5);editor.setMinWidth(325);
         input=area("stdin",inputs[language],2);input.setWrapText(true);
         input.setPromptText(t("До запуска, каждое значение с новой строки","Before running, one value per line"));
@@ -156,7 +131,6 @@ final class Studio {
         select.disableProperty().bind(stop.disableProperty().not());
         open.disableProperty().bind(select.disableProperty());
         showResult();
-        renumber.run();
         return view;
     }
     private TextArea area(String id,String text,int rows){
@@ -191,10 +165,11 @@ final class Studio {
         int line=Diagnosis.explain(results[language],app.english).line();
         int start=0;
         for(int i=1;i<line;i++)start+=source.getParagraphs().get(i-1).length()+1;
-        source.requestFocus();source.selectRange(start,start+source.getParagraphs().get(line-1).length());
+        source.requestFocus();source.selectRange(start,start+source.getParagraphs().get(line-1).length());source.requestFollowCaret();
     }
     private void start(){
         if(current!=null)return;
+        if(source.getLength()>131072){note.setText(t("Сократи программу до 131072 символов.","Limit the program to 131072 characters."));return;}
         if(source.getText().isBlank()){note.setText(t("Сначала напиши код.","Write some code first."));return;}
         if(!trusted){
             trusted=confirm(app,t("Запускай только свой или проверенный код. Программа работает с твоими правами Windows и может читать или менять файлы и обращаться к сети. Продолжить?",

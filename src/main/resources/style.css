@@ -161,14 +161,28 @@
 .header {-fx-padding:9 14;}
 .header .button {-fx-padding:8 7;}
 .studioEditor {-fx-background-color:#10172b;-fx-padding:12 10;}
-.studioEditor #source,.studioEditor #source .scroll-pane,.studioEditor #source .content,.studioEditor #source .viewport {
-    -fx-background-color:transparent;-fx-border-color:transparent;
-    -fx-padding:0;-fx-border-width:0;-fx-background-insets:0;
-}
-.studioEditor #source,.studioEditor .numbers {
-    -fx-font:16px "Consolas";-fx-text-fill:#eef1ff;-fx-highlight-fill:#445797;-fx-highlight-text-fill:white;-fx-line-spacing:0;
-}
-.studioEditor .numbers {-fx-fill:#8898bf;-fx-text-fill:#8898bf;-fx-padding:0 10 0 0;-fx-alignment:top-right;-fx-text-alignment:right;}
 #inputExample {-fx-padding:3 7;-fx-text-fill:-accent;}
 #console,#stdin {-fx-font:14px "Consolas";-fx-padding:3;}
 #naviMessage {-fx-font-size:14px;}
+
+.studioEditor #source {-fx-background-color:transparent;-fx-font:16px "Consolas";-fx-highlight-fill:#374e85;-fx-padding:5 0;}
+#source .text {-fx-fill:#e0e7f5;}
+#source .caret {-fx-stroke:#e7eeff;-fx-stroke-width:1.6;}
+#source .paragraph-box:has-caret {-fx-background-color:rgba(120,144,209,.10);}
+#source .lineno {-fx-background-color:transparent;-fx-padding:0 16 0 9;-fx-font:15px "Consolas";-fx-text-fill:#7886a6;}
+#source .lineno .text {-fx-fill:#8190b0;}
+#source .tok-variable {-fx-fill:#a6dafa;}
+#source .tok-type {-fx-fill:#63e0be;}
+#source .tok-keyword,#source .tok-directive {-fx-fill:#cd9fff;}
+#source .tok-function {-fx-fill:#ffdc96;}
+#source .tok-constant,#source .tok-number {-fx-fill:#b5e79a;}
+#source .tok-bracket {-fx-fill:#ffce70;}
+#source .tok-string,#source .tok-open-string {-fx-fill:#ffb292;}
+#source .tok-comment,#source .tok-open-comment {-fx-fill:#88a48e;}
+.suggestions {-fx-background-color:#1d2334;-fx-background-radius:9;-fx-border-color:#485372;-fx-border-radius:9;-fx-padding:4;-fx-effect:dropshadow(gaussian,#00000055,16,0,0,5);}
+.suggestions .choiceItem,.suggestions .choiceActive {-fx-padding:4 9;-fx-cursor:hand;-fx-background-radius:5;}
+.suggestions .choiceItem:hover {-fx-background-color:#323b52;}
+.suggestions .choiceActive {-fx-background-color:#354f91;}
+.suggestions .completionText {-fx-font:15px "Consolas";-fx-text-fill:#f5f7ff;}
+.suggestions .completionType {-fx-font-size:12px;-fx-text-fill:#c6d3ed;}
+.suggestions .badge {-fx-font: bold 14px "Consolas";-fx-text-fill:#9de4d6;-fx-min-width:20;}

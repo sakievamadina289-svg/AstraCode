@@ -79,3 +79,13 @@ The initial implementation lost Cyrillic C# output to the Windows code page. A s
 OpenAI. (2026, December 21). *Codex* (GPT-6) [AI coding assistant]. https://openai.com/codex/
 
 Prompt summary — Remove the pause button and restart the app. Removed the FXML button and its controller handler, kept Navi animations, updated the guide and verified the control is absent on both account screens with ScreenCheck. Restarted the portable build and verified that the new window responds.
+
+## December 21, 2026 — Syntax colors and code completion
+
+OpenAI. (2026, December 21). *Codex* (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Improve the editor with VS Code-style highlighting and completion for Java, Python, JavaScript, C++ and C#.
+
+Replaced the plain code field with RichTextFX, using a local scanner, keyword and method sets, snippets and current-file identifiers. Kept Navi line selection, drafts, file operations and the existing runners. Completion does not perform whole-project semantic analysis. The first RichTextFX dependency (0.11.5) failed at runtime because a JavaFX 25 text method was final. Switched to 0.11.8 and repeated the screen test. Maven dependency licenses are bundled in editor-licenses.txt.
+
+Verified token categories, comments, quoted strings, local names and typical completions for all five languages. ScreenCheck exercised automatic opening, Escape, Ctrl + Space, arrow keys, Tab, paired quotes, error selection and Ctrl + Enter. The four runner tests and seven storage and lesson tests also passed. Updated the ten-page guide and Russian walkthrough. Student review is still pending.

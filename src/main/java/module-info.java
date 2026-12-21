@@ -1,5 +1,10 @@
 module kg.ecla.astra {
     requires javafx.controls;
+    requires org.fxmisc.richtext;
+    requires org.fxmisc.flowless;
+    requires org.fxmisc.undo;
+    requires reactfx;
+    requires wellbehavedfx;
     requires javafx.fxml;
     requires java.sql;
     requires org.xerial.sqlitejdbc;

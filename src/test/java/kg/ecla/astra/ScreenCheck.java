@@ -1,9 +1,11 @@
 package kg.ecla.astra;
 
 import javafx.application.Platform;
+import org.fxmisc.richtext.CodeArea;
 import javafx.stage.Stage;
 import javafx.scene.*;
 import javafx.scene.control.*;
+import javafx.scene.input.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.*;
@@ -58,6 +60,9 @@ class ScreenCheck {
             Thread.sleep(100);
         }
         fail("Runner did not finish");
+    }
+    private void press(CodeArea area,KeyCode key,boolean control){
+        area.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED,"","",key,false,control,false,false));
     }
     private void clickEye(){
         var field=root().lookup("#revealed");
@@ -169,12 +174,35 @@ class ScreenCheck {
             fx(()->{((TableView<?>)root().lookup(".table-view")).getSelectionModel().select(0);shot("english-notes");click("Progress");});
             fx(()->{shot("english-progress");click("Lessons");click("Edit code");});
             fx(()->{
-                assertTrue(((TextArea)root().lookup("#source")).getText().contains("class Main"));
+                var a=(CodeArea)root().lookup("#source");
+                assertTrue(a.getText().contains("class Main"));
+                a.replaceText("public class Main {\n    public static void main(String[] args) {\n        // Player score\n        int score = 3;\n        String name = \"Navi\";\n        System.out.pr\n    }\n}");
+                int end=a.getText().indexOf(".pr")+3;
+                a.deleteText(end-1,end);
+                a.requestFocus();
+                a.fireEvent(new KeyEvent(KeyEvent.KEY_TYPED,"r","r",KeyCode.UNDEFINED,false,false,false,false));
+            });
+            Thread.sleep(450);
+            fx(()->{
+                var a=(CodeArea)root().lookup("#source");
+                assertTrue(a.getStyleOfChar(0).contains("tok-keyword"));
+                assertTrue(root().lookup("#suggestions").isVisible(),"automatic suggestions");
+                press(a,KeyCode.ESCAPE,false);
+                assertFalse(root().lookup("#suggestions").isVisible());
+                press(a,KeyCode.SPACE,true);
+                assertTrue(root().lookup("#suggestions").isVisible());
+                shot("completion");
+                press(a,KeyCode.DOWN,false);press(a,KeyCode.UP,false);
+                press(a,KeyCode.TAB,false);
+                assertTrue(a.getText().contains("System.out.println()"));
+                assertEquals(')',a.getText().charAt(a.getCaretPosition()));
+                a.fireEvent(new KeyEvent(KeyEvent.KEY_TYPED,"\"","",KeyCode.UNDEFINED,false,false,false,false));
+                assertTrue(a.getText().contains("println(\"\")"));
                 ((ComboBox<?>)root().lookup("#studioLanguage")).getSelectionModel().select(1);
                 click("Example");
                 assertEquals("40",((TextArea)root().lookup("#stdin")).getText());
                 ((TextArea)root().lookup("#stdin")).clear();
-                ((TextArea)root().lookup("#source")).setText("score = 3\nscore += 2\nprint(score / 0)");
+                ((CodeArea)root().lookup("#source")).replaceText("score = 3\nscore += 2\nprint(score / 0)");
                 Platform.runLater(this::approveTestDialog);
                 click("Run");
             });
@@ -182,16 +210,16 @@ class ScreenCheck {
             fx(()->{
                 assertTrue(((Label)root().lookup("#naviMessage")).getText().contains("divisor"));
                 ((Button)root().lookup("#errorLine")).fire();
-                var source=(TextArea)root().lookup("#source");
+                var source=(CodeArea)root().lookup("#source");
                 assertEquals("print(score / 0)",source.getSelectedText());
                 shot("english-editor");
                 click("RU");click("☾");
                 shot("editor");
                 click("EN");click("☀");
-                source=(TextArea)root().lookup("#source");
-                source.setText("print(int(input()) + 2)");
+                source=(CodeArea)root().lookup("#source");
+                source.replaceText("print(int(input()) + 2)");
                 ((TextArea)root().lookup("#stdin")).setText("40");
-                click("Run");
+                press(source,KeyCode.ENTER,true);
             });
             awaitCode();
             fx(()->{

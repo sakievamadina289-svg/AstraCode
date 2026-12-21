@@ -11,11 +11,11 @@ for face,suffix in [('UI',''),('Bold','b')]:
 navy,blue,grey='#101F3C','#2652BF','#435570'
 pages=[
 ('login','Your first sign-in',[
-('Install on Windows','Run AstraCode-1.6.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
+('Install on Windows','Run AstraCode-1.7.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
 ('Create one local profile','Choose EN for English. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
 ('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
 ('home','Choose a course',[
-('Find your language','Select Java, Python, JavaScript, C++ or C#. Each course has 32 units across eight stages. Open Course path and select one language. Each fourth lesson is a project. Use Final challenge at the end to test a function on three inputs.'),
+('Find your language','Select Java, Python, JavaScript, C++ or C#. Each course has 32 units across eight stages. Open Course path and select one language. Each chapter ends with a project. Use Final challenge at the end to test a function on three inputs.'),
 ('Decide what to do next','The large panel points to a lesson. It gives priority to an incorrect answer. Choose Continue for your current language. Open Course path for review questions. Correct reviews return after 3, 7 and then 14 days. A miss returns tomorrow.'),
 ('Adjust your workspace','Use EN or RU to switch languages and the moon or sun to change the theme. The app remembers these preferences after sign-in. All lessons work offline.')]),
 ('lesson','Follow the code',[
@@ -31,7 +31,7 @@ pages=[
 ('Work through a mistake','Choose Ask Navi. Try the question first, then request a hint. Use Step through to inspect the solved example or Drill to fix a typo and rebuild multiline examples.'),
 ('Continue','Choose Write it myself and go to step 3. Write a full program with the given data. Run only trusted code. The check compares output for that case. Try another input yourself. Drafts last until sign-out.')]),
 ('project','Build a mini-project',[
-('Pick a stage','Select the stage menu in Lessons. Each fourth unit is a guided project. Open Checkout in Basics. Use Experiment to compare the three sets of prices and quantities.'),
+('Pick a stage','Select the stage menu in Lessons. Each chapter ends with a guided project. Open Checkout in Numbers and output. Use Experiment to compare the three sets of prices and quantities.'),
 ('Complete the program','Select Project. Enter the missing operators or names in number order. The code updates as you type. Predict the output without quotes. Select Check. Navi offers a hint. The checker expects the specific fragments used in this example.'),
 ('Try again','After success, select Copy program to get the full source or Try another input to practice. Progress counts this unit once. Your unfinished fields are cleared when you leave the lesson.')]),
 ('editor','Write and run code',[
@@ -43,7 +43,7 @@ pages=[
 ('Find and change an entry','Search for part of the title, text or language. Clear the search to see everything. Select a row to read its text below the table. Scroll down if needed. Choose Edit to make changes or Open lesson to revisit the topic.'),
 ('Delete with care','Select a row, choose Delete and confirm. Cancel leaves it in place. Back up first if the entry matters. Restoring a backup replaces the entire database, including other changes.')]),
 ('progress','Read your progress',[
-('Set a daily goal','Select your initial, set the daily goal and choose Save. Today counts first-time solutions. Choose one of six logos. Your selection applies to the window and Navi’s laptop. The Windows shortcut keeps the original cat logo.'),
+('Set a daily goal','Select your initial, set the daily goal and choose Save. Today counts first-time solutions. Choose one of nine logos and adjust animations. The window and Navi’s laptop follow your selection. The shortcut uses Navi Terminal.'),
 ('Understand the numbers','Solved counts distinct exercises across the five courses. Attempts counts checked answers. Accuracy is correct answers divided by attempts. A dash means no attempts yet.'),
 ('Plan your next session','Each first solve earns 10 XP. Consecutive days with new solutions build a streak. Review with Navi lists recent unresolved mistakes, prioritizing repeated errors. All stages remain accessible.')]),
 ('profile','Protect your work',[

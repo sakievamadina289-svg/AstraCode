@@ -48,11 +48,11 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Path. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Flow. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
-Navi and the six A symbols are rendered into transparent layers using tools/navi.cjs. The app animates these layers directly with JavaFX. On the login screen, click the play button to preview the output of a greeting. No user code is executed. Select a logo in Profile. The executable and Windows shortcut keep the Navi mark. Language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs followed by tools/navi.cjs with Node, playwright-core and Edge. The second step replaces legacy branding.
+Navi and the original six symbols use tools/navi.cjs. Run node tools/identity.cjs afterwards to generate the three new symbols and Windows icon layers. The app animates these layers directly with JavaFX. On the login screen, click the play button to preview the output of a greeting. No user code is executed. Select a logo in Profile. The executable and Windows shortcut keep the Navi mark. Language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs followed by tools/navi.cjs with Node, playwright-core and Edge. The second step replaces legacy branding.
 
 ## Data and features
 
@@ -108,7 +108,7 @@ WritingLessonTest checks both languages of instruction. Run .\mvnw.cmd "-Dtest=W
 
 ## Course paths in 1.6
 
-Home → Course path keeps eight stages of four units in view for one language. The current lesson sets the active language. Home prioritizes unresolved errors in that language before the next unsolved lesson. Access stays open. Each fourth lesson is a guided project, for eight per language. The optional final challenge sits after stage eight and can also be opened directly from the path.
+Home → Course path keeps eight chapters of three to five units in view for one language. The current lesson sets the active language. Home prioritizes unresolved errors in that language before the next unsolved lesson. Access stays open. The last lesson in each chapter is a guided project, for eight per language. The optional final challenge sits after stage eight and can also be opened directly from the path.
 
 | Course | Language practice | Final challenge |
 | --- | --- | --- |
@@ -123,3 +123,11 @@ In Theory, predict the output, check your reasoning and answer a short concept q
 Final challenges supply a starter function. Replace its return statement and press Run. Three calls cover a normal list, a threshold and an empty list. This extra practice gives feedback without extra XP. The editor draft lasts until sign-out. Use only trusted code. Run .\mvnw.cmd "-Dtest=AdvancedCheck" test for the five toolchains.
 
 [Course path](docs/python-route.png) · [Python project](docs/python-board.png) · [Three-case check](docs/python-final.png)
+
+## Chapter navigation and motion in 1.7
+
+The first chapters group arithmetic with remainder, then conditions, loops and lists, functions and filtering, and text processing. Titles and positions can change while stored lesson IDs stay stable. In Lessons choose a chapter in the sidebar or return to Course path to switch languages. Follow Theory → Experiment → Practice or Project → From scratch. Open Quick check from Theory for a concept question. In Experiment, predict an output before revealing the reasoning.
+
+Profile → Animations and transitions controls instructional motion. A drawn check and short burst mark a correct answer. Incorrect entries receive local feedback. Turning off motion retains the text and status icons. The Windows executable uses Navi Terminal. Profile also offers A / Run, Pointer and six previous symbols for the app header and window. The setting is local to this Windows account.
+
+Run .\mvnw.cmd "-Dtest=ScreenCheck" "-Ddemo.motion=true" test on a graphical Windows desktop to capture a feedback animation in target/answer.gif using the temporary test account.

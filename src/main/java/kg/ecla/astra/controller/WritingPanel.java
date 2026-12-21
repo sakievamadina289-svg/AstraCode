@@ -16,10 +16,11 @@ final class WritingPanel {
     private static final class Draft {
         int phase,line,completed;
         String typed="",program="";
-        boolean passed;
+        boolean passed,edited;
     }
     private final Map<Integer,Draft> drafts=new HashMap<>();
     private boolean trusted;
+    private FinalLab challenge;
     private LocalRunner running;
     private App app;
     private Lesson lesson;
@@ -34,10 +35,11 @@ final class WritingPanel {
     }
     void cancel(){var job=running;running=null;if(job!=null)job.cancel();}
     void clear(){cancel();drafts.clear();trusted=false;}
-    boolean unsaved(){return drafts.values().stream().anyMatch(d->!d.program.isBlank()||!d.typed.isBlank());}
+    boolean unsaved(){return drafts.values().stream().anyMatch(d->d.edited&&!d.program.isBlank()||!d.typed.isBlank());}
     private void phase(int index){draft.phase=index;refresh.run();}
 
     VBox view(App app,Lesson lesson,Runnable refresh,Runnable back,Runnable next,Consumer<Boolean> record){
+        challenge=null;
         this.app=app;this.lesson=lesson;this.refresh=refresh;
         draft=drafts.computeIfAbsent(lesson.id(),key->new Draft());
         task=new WritingLesson(lesson,draft.phase);
@@ -86,6 +88,7 @@ final class WritingPanel {
             count.setText(t("СТРОКА  ","LINE  ")+(n+1)+" / "+lines.size());
             why.setText(lines.get(n).why());
             values.setText(task.values(n));values.setVisible(false);
+            if(lesson.advanced()&&values.getText().equals(why.getText()))values.setText("");
             reveal.setVisible(!values.getText().isBlank());
             for(int i=0;i<buttons.size();i++){
                 var b=buttons.get(i);
@@ -176,6 +179,23 @@ final class WritingPanel {
         return t("Сравни запись с примером, начиная с позиции ","Compare with the example starting at position ")+(i+1)+".";
     }
 
+    VBox finalView(App app,Lesson lesson,Runnable back){
+        this.app=app;this.lesson=lesson;
+        challenge=new FinalLab(lesson.course(),app.english);
+        draft=drafts.computeIfAbsent(-lesson.course()-1,key->{
+            var d=new Draft();d.program=challenge.starter();return d;
+        });
+        var left=box("editor",new Label());left.setMinWidth(370);left.setPrefWidth(540);
+        cat=new Navi(app.mark(),app.motion);cat.setPrefSize(82,66);cat.setMaxSize(82,66);
+        var right=box("card",row(cat,label("Navi","sub"),gap(),btn(t("Спросить","Ask"),"selected",()->
+            Coach.editor(app,lesson.course(),draft.program,challenge.goal()))));
+        right.setMinWidth(310);right.setPrefWidth(400);
+        run(left,right,back,ok->{});
+        var split=row(expand(left),expand(right));split.setAlignment(Pos.TOP_LEFT);
+        var frame=box("frame",row(btn(t("‹  План курса","‹  Course path"),"plain",back),gap(),
+            languageIcon(lesson.course(),26),label(challenge.title(),"heading")),label(challenge.goal(),"sub"),split);
+        frame.setMaxWidth(1190);return frame;
+    }
     private void run(VBox left,VBox right,Runnable next,Consumer<Boolean> record){
         left.getStyleClass().add("studioEditor");
         var editor=new SourceEditor(draft.program,lesson.course(),app.english);
@@ -190,10 +210,10 @@ final class WritingPanel {
         check.setId("writeRun");
         var stop=btn(t("Стоп","Stop"),"outline",()->{if(running!=null)running.cancel();});
         stop.setDisable(true);
-        var advance=btn(t("К следующему уроку →","Next lesson →"),"primary",next);
+        var advance=btn(challenge!=null?t("К плану курса","Course path"):t("К следующему уроку →","Next lesson →"),"primary",next);
         advance.setVisible(draft.passed);advance.managedProperty().bind(advance.visibleProperty());
         area.textProperty().addListener((o,a,b)->{
-            draft.program=b;draft.passed=false;
+            draft.program=b;draft.passed=false;draft.edited=challenge==null||!b.equals(challenge.starter());
             advance.setVisible(false);feedback.setText("");status.setText("");console.clear();
         });
         check.setOnAction(e->{
@@ -206,7 +226,7 @@ final class WritingPanel {
                     "Run only trusted code. It will have your Windows permissions, including file and network access. Continue?"));
                 if(!trusted)return;
             }
-            String code=area.getText();
+            String code=challenge==null?area.getText():challenge.tested(area.getText());
             int language=lesson.course();
             var job=new LocalRunner();running=job;
             check.setDisable(true);stop.setDisable(false);area.setEditable(false);
@@ -226,6 +246,15 @@ final class WritingPanel {
                         status.setText(d.line()>0?t("Строка ","Line ")+d.line():"");
                         feedback.setText(d.message());return;
                     }
+                    if(challenge!=null){
+                        int passed=challenge.passed(r.text());
+                        console.setText(challenge.report(r.text()));console.positionCaret(0);
+                        status.setText(passed+" / 3");
+                        feedback.setText(passed==3?t("Все проверки пройдены. Объясни, что происходит на границе 10.",
+                            "All checks passed. Explain what happens at the boundary of 10."):challenge.hint());
+                        if(passed==3){cat.celebrate();draft.passed=true;advance.setVisible(true);}
+                        return;
+                    }
                     boolean ok=task.accepts(r.text());
                     status.setText(ok?t("Вывод совпал","Output matched"):t("Проверь вывод","Check output"));
                     feedback.setText(ok?t("Проверь себя. Что изменится, если заменить исходные данные? Сравни свой алгоритм с разбором.",
@@ -240,16 +269,18 @@ final class WritingPanel {
         left.getChildren().set(0,row(label(LocalRunner.FILES.get(lesson.course()),"codeHead"),gap(),stop,check));
         left.getChildren().add(editor);
         var hint=label("","inset");hint.setVisible(false);hint.managedProperty().bind(hint.visibleProperty());
+        String solutionCode=challenge==null?task.source():challenge.solution();
         var plan=btn(t("Как начать?","How do I start?"),"outline",()->{
-            boolean hide=hint.isVisible()&&!hint.getText().equals(task.source());
-            hint.setText(String.join("\n",task.exercises().stream().map(x->"• "+x.why()).toList()));
+            boolean hide=hint.isVisible()&&!hint.getText().equals(solutionCode);
+            hint.setText(challenge!=null?challenge.hint():String.join("\n",task.exercises().stream().map(x->"• "+x.why()).toList()));
             hint.setVisible(!hide);
         });
         var solution=btn(t("Показать решение","Show solution"),"plain",()->{
-            if(hint.isVisible()&&hint.getText().equals(task.source()))hint.setVisible(false);
-            else{hint.setText(task.source());hint.setVisible(true);}
+            if(hint.isVisible()&&hint.getText().equals(solutionCode))hint.setVisible(false);
+            else{hint.setText(solutionCode);hint.setVisible(true);}
         });
-        right.getChildren().addAll(label(t("Напиши полную программу. Задай данные прямо в коде и выведи только ответ. Проверяется вывод для этих данных.",
+        right.getChildren().addAll(label(challenge!=null?t("Замени return 0 в solve. Список a передаётся автоматически. Верни одно число. Проверим три набора, включая пустой.",
+            "Replace return 0 in solve. The list a is supplied automatically. Return one number. Three cases include an empty list."):t("Напиши полную программу. Задай данные прямо в коде и выведи только ответ. Проверяется вывод для этих данных.",
             "Write the full program with the given values in your code. Print only the result. This checks the output for these values."),"body"),
             console,status,feedback,advance,row(plan,solution),hint,
             label(t("Черновик хранится до выхода из аккаунта.","Your draft lasts until sign-out."),"muted"));

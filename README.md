@@ -2,6 +2,10 @@
 
 Offline Windows learning app for five languages. Each course has eight stages with 32 units in total, including eight guided mini-projects. Start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
 
+Choose **Trace code** in a lesson or experiment to follow the active example. In practice, **Trace solution** reveals the worked example. Use Next and Back (arrow keys), Play and Pause (Space), Restart or 0.5× / 1× / 2× speed. The highlighted line shows which instruction produced the current variables. The console fills at the print step. The walkthrough uses authored snapshots for the five courses. It does not execute student input or debug arbitrary Editor programs.
+
+![Tracing a variable with Navi](docs/walkthrough.gif)
+
 ![Animated section navigation](docs/tabs.gif)
 
 ![AstraCode home](docs/english-home.png)
@@ -54,7 +58,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Reward. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Walkthrough. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

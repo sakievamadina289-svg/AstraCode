@@ -81,6 +81,12 @@ class ScreenCheck {
         }
         fail("Page and selection did not settle");
     }
+    private void closeTrace(){
+        var player=javafx.stage.Window.getWindows().stream()
+            .filter(w->w instanceof Stage s&&s.getOwner()==stage&&s.isShowing()).findFirst().orElseThrow();
+        assertNotNull(player.getScene().lookup("#traceMemory"));
+        ((Stage)player).close();
+    }
     private void clickEye(){
         var field=root().lookup("#revealed");
         boolean before=field.isVisible();
@@ -218,14 +224,61 @@ class ScreenCheck {
                 ((Button)root().lookup("#unit2")).fire();
             });
             Thread.sleep(410);
-            fx(()->{shot("lesson");click("☾");click("Эксперимент");});
+            fx(()->{
+                shot("lesson");
+                ((Button)root().lookup("#openTrace")).fire();
+                var owner=stage;
+                stage=(Stage)javafx.stage.Window.getWindows().stream()
+                    .filter(w->w instanceof Stage s&&s.getOwner()==owner&&s.isShowing()).findFirst().orElseThrow();
+                assertEquals("3",((Label)root().lookup(".walkValue")).getText());
+                if(Boolean.getBoolean("demo.trace")){
+                    preview=new MotionPreview(root(),.70);
+                    preview.start();
+                }
+            });
+            Thread.sleep(800);
+            fx(()->((Button)root().lookup("#traceNext")).fire());
+            Thread.sleep(650);
+            fx(()->{
+                shot("walkthrough");
+                assertEquals("3  →  5",((Label)root().lookup(".walkValue")).getText());
+            });
+            if(Boolean.getBoolean("demo.trace")){
+                Thread.sleep(1050);
+                fx(()->((Button)root().lookup("#traceNext")).fire());
+                Thread.sleep(800);
+                fx(()->{
+                    preview.save("walkthrough.gif");preview=null;
+                    ((Button)root().lookup("#traceBack")).fire();
+                });
+            }
+            fx(()->{
+                ((Button)root().lookup("#traceBack")).fire();
+                assertEquals("3",((Label)root().lookup(".walkValue")).getText());
+                ((ComboBox<?>)root().lookup("#traceSpeed")).getSelectionModel().select(2);
+                ((Button)root().lookup("#tracePlay")).fire();
+                assertEquals("Пауза",((Button)root().lookup("#tracePlay")).getText());
+            });
+            for(int i=0;i<80;i++){
+                Thread.sleep(100);
+                var ready=new java.util.concurrent.atomic.AtomicBoolean();
+                fx(()->ready.set(root().lookup("#traceNext").isDisabled()));
+                if(ready.get())break;
+            }
+            fx(()->{
+                assertEquals("5",((Label)root().lookup("#traceOutput")).getText());
+                ((Button)root().lookup("#traceReset")).fire();
+                assertEquals("Пока пусто",((Label)root().lookup("#traceOutput")).getText());
+                var owner=stage.getOwner();stage.close();stage=(Stage)owner;stage.requestFocus();
+                click("☾");click("Эксперимент");
+            });
             Thread.sleep(410);
             fx(()->{shot("experiment");click("Практика");});
             fx(()->{
                 click("6");click("Проверить");
                 assertTrue(((Label)root().lookup("#feedback")).getText().contains("начальный"));
                 click("Разобрать с Navi");
-                assertNotNull(root().lookup(".activeLine"));
+                closeTrace();
             });
             Thread.sleep(410);
             fx(()->{
@@ -354,7 +407,7 @@ class ScreenCheck {
             fx(()->{shot("english-lesson");click("Experiment");});
             Thread.sleep(450);
             fx(()->{shot("english-lab");click("Practice");});
-            fx(()->{click("6");click("Check");click("Trace with Navi");});
+            fx(()->{click("6");click("Check");click("Trace with Navi");closeTrace();});
             Thread.sleep(410);
             fx(()->{shot("english-practice");click("Notes");});
             Thread.sleep(480);

@@ -239,3 +239,15 @@
 .winCard .winStatus {-fx-text-fill: #c1cfff; -fx-font-size: 15px; -fx-padding: 0 0 5 0;}
 .winCard .winPoints {-fx-text-fill:#80f6d8; -fx-background-color:#21434f; -fx-background-radius:10;
     -fx-font-weight:bold; -fx-font-size:13px; -fx-padding:3 9;}
+
+.walkLine {-fx-padding: 2 8;}
+.walkMarker {-fx-background-color:#253d66; -fx-background-radius:7;
+    -fx-border-color:transparent transparent transparent #82aaff;-fx-border-width:0 0 0 3;}
+.walkthrough .card {-fx-padding:14 18;}
+.walkthrough .machineValue, .walkName, .walkValue {-fx-font-family:Consolas;-fx-font-size:16px;}
+.walkthrough .machineValue {-fx-text-fill:-accent;}
+.walkthrough .editor .machineValue {-fx-text-fill:#90eed9; -fx-padding:4;}
+.walkChange,.walkStable {-fx-padding:6 9; -fx-background-radius:8;}
+.walkChange {-fx-background-color:-soft;}
+.walkChange .walkValue {-fx-text-fill:-accent;-fx-font-weight:bold;}
+.walkthrough .walkName {-fx-text-fill:-dim;}

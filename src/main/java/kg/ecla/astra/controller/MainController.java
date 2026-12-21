@@ -14,7 +14,6 @@ import java.util.function.Function;
 import kg.ecla.astra.App;
 import kg.ecla.astra.db.*;
 import kg.ecla.astra.model.*;
-import kg.ecla.astra.model.Workshop.Step;
 import static kg.ecla.astra.controller.Ui.*;
 
 public class MainController {
@@ -30,7 +29,7 @@ public class MainController {
     private StudyDao dao;
     private String name;
     private Map<Integer,Progress> progress;
-    private int page,id,tab,parameter,step=-1,choice=-1;
+    private int page,id,tab,parameter,choice=-1;
     private boolean checked;
     private final WritingPanel writing=new WritingPanel();
     private final WorkshopPanel lab=new WorkshopPanel();
@@ -128,7 +127,7 @@ public class MainController {
         lab.reset();id=key;tab=0;parameter=lesson().parameter();reset();update(at(id));go(1);
         Motion.page(content.lookup(".workspace"),direction,app.motion);
     }
-    private void reset(){step=-1;choice=-1;checked=false;}
+    private void reset(){choice=-1;checked=false;}
     private void mode(int m)throws Exception{
         reward.dismiss();
         int direction=m-tab;tab=m;reset();render();scroll.setVvalue(0);
@@ -358,6 +357,10 @@ public class MainController {
             right.getChildren().add(expand(expandQuiz));
         }
         var editor=l.workshop()?lab.editor(l,tab):code(l);editor.setPrefWidth(480);editor.setMinWidth(300);right.setPrefWidth(440);right.setMinWidth(300);
+        var traceButton=button(tab==2?t("▶  Разобрать решение","▶  Trace solution"):t("▶  По строкам","▶  Trace code"),
+            "step",()->new TracePlayer(app,walkthrough(l)).show());
+        traceButton.setId("openTrace");
+        ((HBox)editor.getChildren().getFirst()).getChildren().add(traceButton);
         var split=row(expand(editor),expand(right));split.setId("lessonBody");split.setFillHeight(false);split.setAlignment(Pos.TOP_LEFT);split.setSpacing(18);
         var v=box("workspace",top,label(l.title(),"title"),label(l.workshop()?lab.goal():l.question(),"muted"),tabs,split,
             row(button(l.position()==0?t("‹  План курса","‹  Course path"):t("‹  Предыдущий урок","‹  Previous lesson"),"plain",()->{
@@ -431,7 +434,7 @@ public class MainController {
                 var feedback=label(explanation,"inset");
                 feedback.setId("feedback");Motion.withNavi(feedback,false,app.motion,app.mark());
                 v.getChildren().addAll(feedback,button(t("Разобрать с Navi","Trace with Navi"),"selected",()->{
-                    step=0;render();
+                    new TracePlayer(app,walkthrough(l)).show();
                 }));
             }
         }
@@ -452,37 +455,20 @@ public class MainController {
         }else{
             int value=tab==1?parameter:l.parameter();
             var program=l.code(tab==2,value);
-            Coach.lesson(app,l,l.question(),program,program,tab==1?l.theory():l.hint(),steps(l,tab==2,(int)program.lines().count()-1));
+            Coach.lesson(app,l,l.question(),program,program,tab==1?l.theory():l.hint(),walkthrough(l).steps());
         }
     }
-    private List<Step> steps(Lesson l,boolean practice,int last){
-        var s=new ArrayList<Step>();
-        int x=l.initial(practice),value=tab==1?parameter:l.parameter();String n=l.name();
-        s.add(new Step(0,t("Начальное значение: ","Initial value: ")+n+" = "+x));
-        switch(l.topic()){
-            case 0 -> s.add(new Step(1,n+" = "+l.calculation(practice,value)));
-            case 1 -> {
-                s.add(new Step(1,x+" > "+value+" → "+(x>value)));
-                if(x>value)s.add(new Step(2,"price = "+x+" − 1 = "+(x-1)));
-            }
-            default -> {
-                for(int i=0;i<value;i++){
-                    s.add(new Step(1,"i = "+i+"   ·   "+i+" < "+value+" → true"));
-                    s.add(new Step(2,"charge = "+x+" + 2 = "+(x+2)));x+=2;
-                }
-                if(l.course()!=1)s.add(new Step(1,value+" < "+value+" → false"));
-            }
-        }
-        s.add(new Step(last,t("Вывод: ","Output: ")+l.result(practice,value)));return s;
+    private Walkthrough walkthrough(Lesson l){
+        return l.workshop()?Walkthrough.workshop(l,lab.current()):
+            Walkthrough.basic(l,tab==2,tab==1?parameter:l.parameter());
     }
     private VBox code(Lesson l){
         boolean practice=tab==2;
         int value=tab==1?parameter:l.parameter();
         String[] lines=l.code(practice,value).split("\n");
-        var trace=steps(l,practice,lines.length-1);
         var box=box("editor",row(label("Main."+List.of("java","py","js","cpp","cs").get(l.course()),"codeHead"),gap(),label(l.language(),"codeHead")));
         for(int i=0;i<lines.length;i++){
-            boolean active=tab==1?i==1:step>=0&&trace.get(step).line()==i;
+            boolean active=tab==1&&i==1;
             var flow=new TextFlow();
             for(String part:lines[i].split("(?=\\b)|(?<=\\b)")){
                 Text text=new Text(part);
@@ -494,13 +480,6 @@ public class MainController {
             line.getStyleClass().add(active?"activeLine":"codeLine");box.getChildren().add(line);
         }
         if(tab==1)box.getChildren().add(label(l.calculation(false,value),"trace"));
-        else{
-            if(step>=0)box.getChildren().add(label(trace.get(step).detail(),"trace"));
-            boolean last=step==trace.size()-1;
-            var back=button("‹","step",()->{step--;render();Motion.reveal(content.lookup(".trace"),app.motion);});back.setDisable(step<0);
-            box.getChildren().add(row(label(step<0?t("Разбор","Trace"):(step+1)+" / "+trace.size(),"codeHead"),gap(),back,
-                button(last?t("Сначала","Reset"):step<0?t("По шагам","Step through"):t("Далее","Next"),"step",()->{step=last?-1:step+1;render();Motion.reveal(content.lookup(".trace"),app.motion);})));
-        }
         return box;
     }
     private TableColumn<Note,String> column(String title,Function<Note,String> f){

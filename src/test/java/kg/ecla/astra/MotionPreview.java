@@ -15,11 +15,18 @@ final class MotionPreview extends AnimationTimer {
     private final ArrayList<WritableImage> frames=new ArrayList<>();
     private final Node view;
     private long last;
-    MotionPreview(Node view){this.view=view;}
+    private final javafx.scene.SnapshotParameters capture=new javafx.scene.SnapshotParameters();
+    private final long interval;
+    MotionPreview(Node view){this(view,1);}
+    MotionPreview(Node view,double scale){
+        this.view=view;
+        interval=scale==1?20_000_000L:50_000_000L;
+        capture.setTransform(javafx.scene.transform.Transform.scale(scale,scale));
+    }
     @Override public void handle(long now){
-        if(now-last<20_000_000L)return;
+        if(now-last<interval)return;
         last=now;
-        if(frames.size()<110)frames.add(view.snapshot(null,null));
+        if(frames.size()<110)frames.add(view.snapshot(capture,null));
     }
     void save(){save("answer.gif");}
     void save(String filename){
@@ -39,7 +46,7 @@ final class MotionPreview extends AnimationTimer {
                 var format=metadata.getNativeMetadataFormatName();
                 var root=(IIOMetadataNode)metadata.getAsTree(format);
                 var control=(IIOMetadataNode)root.getElementsByTagName("GraphicControlExtension").item(0);
-                control.setAttribute("delayTime",i==frames.size()-1?"135":""+Math.max(2,(filename.equals("reward.gif")?275:filename.equals("tabs.gif")?200:95)/frames.size()));
+                control.setAttribute("delayTime",i==frames.size()-1?"135":""+Math.max(2,(filename.equals("walkthrough.gif")?330:filename.equals("reward.gif")?275:filename.equals("tabs.gif")?200:95)/frames.size()));
                 if(i==0){
                     var apps=new IIOMetadataNode("ApplicationExtensions");
                     var loop=new IIOMetadataNode("ApplicationExtension");

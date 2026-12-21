@@ -135,3 +135,9 @@ GoalRingTest covers empty, partial and complete goals and overachievement. Scree
 The student requested different Navi reactions to correct answers and mistakes, plus an animation on lesson completion. The JavaFX character now raises a paw or tilts its head toward feedback. The first saved success shows course progress, the existing 10 XP award and a burst of code symbols. The overlay is mouse-transparent and clears on navigation or timeout. The profile preference disables motion. No change to the database or scoring rules.
 
 Captured a completed project and inline feedback with ScreenCheck on a temporary account. Checked the placement in light and dark lesson screens. Removed a duplicate mascot from the project success panel during the celebration. The replay test initially searched the whole scene before the new label graphic was attached. It now inspects that graphic directly.
+
+## 2026-12-21 — Trace player (1.9.0)
+
+The student requested line-by-line animation, changing variable values and plain-language explanations. Added a JavaFX playback window with a moving line marker, step snapshots, Navi explanations, output, pause, restart, reverse stepping and three speeds. Lesson and experiment examples use the selected inputs. Practice shows the authored solution. No arbitrary editor code is executed during playback. Compound expressions and library operations are represented at the example line level.
+
+TraceTest checked both interface languages across the course catalog, including the three workshop variants and basic parameters 0–8. Specific assertions cover loop state, branch skipping and C++ copy versus reference. ScreenCheck verified score 3 → 5, stepping back, playback at 2×, console output, reset and opening the solution after a mistake. The GIF is a capture of the temporary test account.

@@ -10,7 +10,13 @@ Offline Windows learning app for five languages. Each course has four stages wit
 
 ## Local editor
 
-Choose Editor, select a language, write a full single-file program and press Ctrl + Enter. Edit code in a lesson loads a complete example. Enter stdin before running. Run starts a fresh process. Stop or leaving the Editor cancels execution. Save as writes a UTF-8 source file outside the database. Drafts are in memory until sign-out. Do not put passwords or keys in sample code or input.
+Choose Editor, select a language, write a full single-file program and press Ctrl + Enter.
+
+RichTextFX provides the text editor and line numbers. Type a prefix or press Ctrl + Space to open completion. Select with the arrow keys and accept with Enter, Tab or a click. Escape dismisses the list. Try System.out.pr in Java, pri in Python, console.l in JavaScript, std::co in C++ and Console.Wr in C#. The editor recognizes common library calls, names in the open file and basic receiver types. Snippets include if, for and while. Suggestions are local heuristics without a language server or project-wide type analysis.
+
+![Completion in the editor](docs/completion.png)
+
+Choose Edit code in a lesson to load a complete example. Enter stdin before running. Run starts a fresh process. Stop or leaving the Editor cancels execution. Save as writes a UTF-8 source file outside the database. Drafts are in memory until sign-out. Do not put passwords or keys in sample code or input.
 
 The installer includes a runtime for AstraCode itself. Running user programs additionally needs the selected tool on the Windows computer. The current implementation uses the JDK 25 source launcher, Python 3 in isolated UTF-8 mode, Node.js with CommonJS, g++ with C++20 or the .NET Framework C# compiler with a conventional static Main. Modern C# top-level statements and .NET SDK projects are outside this runner. JavaFX lessons remain available without the external tools.
 
@@ -18,7 +24,7 @@ Programs are **not sandboxed**. They run with the current Windows user permissio
 
 ![Navi in the editor](docs/english-editor.png)
 
-Run the optional Windows integration suite with all five tools installed using `mvnw.cmd "-Dtest=RunnerCheck,ScreenCheck,StorageTest" test`.
+Run the optional Windows integration suite with all five tools installed using `mvnw.cmd "-Dtest=RunnerCheck,ScreenCheck,StorageTest,LanguageSupportTest" test`.
 
 ## Course data
 
@@ -42,7 +48,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Editor. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Code. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

@@ -11,7 +11,7 @@ for face,suffix in [('UI',''),('Bold','b')]:
 navy,blue,grey='#101F3C','#2652BF','#435570'
 pages=[
 ('login','Your first sign-in',[
-('Install on Windows','Run AstraCode-1.2.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
+('Install on Windows','Run AstraCode-1.3.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
 ('Create one local profile','Choose EN for English. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
 ('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
 ('home','Choose a course',[
@@ -35,7 +35,7 @@ pages=[
 ('Complete the program','Select Project. Enter the missing operators or names in number order. The code updates as you type. Predict the output without quotes. Select Check. Navi offers a hint. The checker expects the specific fragments used in this example.'),
 ('Try again','After success, select Copy program to get the full source or Try another input to practice. Progress counts this unit once. Your unfinished fields are cleared when you leave the lesson.')]),
 ('editor','Write and run code',[
-('Start with a trusted program','Open Editor or select Edit code in a lesson. Use only code you trust. It runs with your Windows permissions and can access files and the network. Save as keeps your work in a file. Drafts disappear at sign-out.'),
+('Start with a trusted program','Open Editor or select Edit code in a lesson. Use only code you trust. It runs with your Windows permissions and can access files and the network. Press Ctrl + Space for suggestions. Use arrows, Tab to insert and Esc to dismiss. Save as keeps your work after sign-out.'),
 ('Run and inspect','Select Example to try input 40, or enter your own data before running. Select Run or press Ctrl + Enter. Stop ends a long run. Read the console and select the line button near Navi to inspect a reported error. In this example, replace the zero divisor with 2.'),
 ('Check the tools','Each language needs a local tool. Use JDK 25, Python 3, Node.js, g++ or the .NET Framework C# compiler. Restart the app after installing a missing tool. C# needs a class with a static Main method.')]),
 ('notes','Keep a private notebook',[

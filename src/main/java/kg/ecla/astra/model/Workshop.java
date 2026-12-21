@@ -52,9 +52,15 @@ public final class Workshop {
     private void intro(String name,String task,String explanation,String tip){
         title=name;goal=task;theory=explanation;hint=tip;
     }
+    public record Step(int line,String detail){}
+    private final List<Step> frames=new ArrayList<>();
+    public List<Step> frames(){return List.copyOf(frames);}
+    private void frame(int line,String detail){frames.add(new Step(line,detail));}
+    private String branch(boolean ok){return ok?t("да, выполняем","yes, enter"):t("нет, пропускаем","no, skip");}
     private void program(Object answer,String steps,String... lines){
         source=String.join("\n",lines);
         output=String.valueOf(answer);trace=steps;
+        frame((int)source.lines().count()-1,t("Вывод → ","Output → ")+output);
         var parts=source.split("~",-1);
         for(int i=1;i<parts.length;i+=2)answers.add(parts[i]);
     }
@@ -147,6 +153,7 @@ public final class Workshop {
               "A program is a list of instructions. Start with one. Find the text inside the quotes. The output command shows just the text. Change the word in the experiment and compare the result."),
             t("В коде напиши \""+word+"\" вместе с кавычками. В ответе оставь только слово.",
               "Type \""+word+"\" with quotes in the code. Enter only the word as output."));
+        frame(0,t("Кавычки отмечают границы текста.","Quotes mark the ends of the text."));
         program(word,"\""+word+"\" → "+word,print("~\""+word+"\"~"));
     }
     private void arithmetic(){
@@ -156,6 +163,8 @@ public final class Workshop {
             t("Компьютер сначала умножает, затем складывает. Звёздочка * означает умножение. Справа от = получается число, слева находится имя, под которым оно хранится.",
               "Multiplication comes before addition. The * sign multiplies. The expression on the right of = gives a value. The name on the left stores it."),
             t("Сначала умножь на 2, затем прибавь 1. В пропусках нужны знаки действий.","Multiply by 2, then add 1. Fill in the two operators."));
+        frame(0,"pack = "+x);
+        frame(1,"total = "+x+" × 2 + 1 = "+(x*2)+" + 1 = "+(x*2+1));
         program(x*2+1,x+" × 2 → "+x*2+" → "+(x*2+1),number("pack",""+x),number("total","pack ~*~ 2 ~+~ 1"),print("total"));
     }
     private void checkout(){
@@ -165,6 +174,10 @@ public final class Workshop {
             t("Разбей задачу на входные данные, вычисление и вывод. Сначала получи стоимость всей покупки. Вычти её из 50. Проверь себя в обратном порядке. Сдача и стоимость вместе должны дать 50.",
             "Separate input, calculation and output. Find the full cost, then subtract it from 50. Check your result by adding the change and the cost. You should get 50."),
             t("Пропуски по порядку — знак умножения, знак вычитания и имя переменной со сдачей.","Use multiplication, subtraction and the variable holding the change, in that order."));
+        frame(0,"price = "+price);
+        frame(1,"qty = "+qty);
+        frame(2,"cost = "+price+" × "+qty+" = "+price*qty);
+        frame(3,"change = 50 − "+price*qty+" = "+(50-price*qty));
         program(50-price*qty,"cost = "+price+" × "+qty+" = "+price*qty+"\nchange = 50 − "+price*qty+" = "+(50-price*qty),
             number("price",""+price),number("qty",""+qty),number("cost","price ~*~ qty"),number("change","50 ~-~ cost"),print("~change~"));
     }
@@ -175,6 +188,8 @@ public final class Workshop {
             t("Знак % находит остаток. Например, из 8 конфет каждому достанется по 2, а 2 останутся. При точном делении остаток равен нулю.",
               "The % operator gives the remainder. With 8 sweets, each friend gets 2 and 2 remain. Exact division leaves zero."),
             t("Нужен знак остатка. Вычти из числа ближайшее меньшее или равное кратное 3.","Use the remainder operator. Subtract the largest multiple of 3 that fits."));
+        frame(0,"candy = "+x);
+        frame(1,"rest = "+x+" − 3 × "+(x/3)+" = "+x%3);
         program(x%3,x+" = 3 × "+x/3+" + "+x%3,number("candy",""+x),number("rest","candy ~%~ 3"),print("rest"));
     }
     private void both(){
@@ -187,6 +202,11 @@ public final class Workshop {
               "Check the rules separately. >= includes equality, == compares values. Both sides of "+and+" must hold. If either fails, ok stays 0."),
             t("Впиши сравнение «не меньше» и логическое И. Обрати внимание на возраст ровно 16 лет.",
               "Fill in the inclusive lower bound and logical AND. Pay attention to age 16."));
+        frame(0,"age = "+age);
+        frame(1,"card = "+pass);
+        frame(2,"ok = 0");
+        frame(3,age+" >= 16"+(age>=16?"  ·  "+pass+" == 1":"")+" → "+branch(age>=16&&pass==1));
+        if(age>=16&&pass==1)frame(4,"ok    0 → 1");
         program(age>=16&&pass==1?1:0,age+" >= 16 → "+(age>=16)+"\n"+pass+" == 1 → "+(pass==1),
             number("age",""+age),number("card",""+pass),number("ok","0"),
             block("age ~>=~ 16 ~"+and+"~ card == 1",statement("ok = 1")),print("ok"));
@@ -201,6 +221,12 @@ public final class Workshop {
             t("В 12 лет скидки уже нет. Заполни знак сравнения, детскую цену и знак умножения.",
               "At 12 the discount ends. Supply the comparison, child price and multiplication operator."));
         int price=age<12?6:10;
+        frame(0,"age = "+age);
+        frame(1,"tickets = "+tickets);
+        frame(2,"price = 10");
+        frame(3,age+" < 12 → "+branch(age<12));
+        if(age<12)frame(4,"price    10 → 6");
+        frame(py?5:6,"total = "+price+" × "+tickets+" = "+price*tickets);
         program(price*tickets,age+" < 12 → "+(age<12)+"\n"+price+" × "+tickets+" = "+price*tickets,
             number("age",""+age),number("tickets",""+tickets),number("price","10"),
             block("age ~<~ 12",statement("price = ~6~")),number("total","price ~*~ tickets"),print("total"));
@@ -215,7 +241,12 @@ public final class Workshop {
             t("Начни с нуля. Внутри цикла нужен оператор, который прибавляет к прежней сумме.",
               "Start at zero. Use the operator that adds to the previous total."));
         int sum=0;StringJoiner steps=new StringJoiner(" → ");steps.add("0");
-        for(int i=1;i<=n;i++){sum+=i;steps.add(""+sum);}
+        frame(0,"pages = 0");
+        for(int i=1;i<=n;i++){
+            frame(1,"i = "+(i-1)+"   ·   i + 1 = "+i);
+            frame(2,"pages    "+sum+" + "+i+" → "+(sum+i));
+            sum+=i;steps.add(""+sum);
+        }
         program(sum,steps.toString(),number("pages","~0~"),repeat(""+n,statement("pages ~+=~ i + 1")),print("pages"));
     }
     private void index(){
@@ -228,6 +259,8 @@ public final class Workshop {
             t("Запиши номер позиции минус один. В квадратных скобках нужен индекс, а не само значение.",
               "Subtract one from the position. The brackets hold the index, not the value."));
         int result=new int[]{8,5,9}[i];
+        frame(0,t("Индексы","Indexes")+"    0 → 8     1 → 5     2 → 9");
+        frame(1,"item = data["+i+"] = "+result);
         program(result,"0 → 8     1 → 5     2 → 9",array("8, 5, 9"),number("item","data[~"+i+"~]"),print("item"));
     }
     private void tracker(){
@@ -238,6 +271,14 @@ public final class Workshop {
             "Combine a loop, indexing and a running total. Each data[i] is one day of study. Adding i would sum positions instead. Compare a day off with seven minutes of study."),
             t("Стартуй с 0. Нужно три прохода. Подставь имя счётчика внутрь скобок.",
               "Start at 0, use three iterations and fill the brackets with the loop counter."));
+        frame(0,"data = [5, 7, "+last+"]");
+        frame(1,"minutes = 0");
+        int sum=0,index=0;
+        for(int n:new int[]{5,7,last}){
+            frame(2,"i = "+index+"   ·   data["+index+"] = "+n);
+            frame(3,"minutes    "+sum+" + "+n+" → "+(sum+n));
+            sum+=n;index++;
+        }
         program(12+last,"0 + 5 → 5\n5 + 7 → 12\n12 + "+last+" → "+(12+last),
             array("5, 7, "+last),number("minutes","~0~"),repeat("~3~",statement("minutes += data[~i~]")),print("minutes"));
     }
@@ -251,6 +292,10 @@ public final class Workshop {
               "The definition describes a rule. A call runs it. The argument becomes n. The return statement sends the result back to the caller. Printing is a separate operation."),
             t("Первый пропуск возвращает результат, второй вызывает функцию по имени.",
               "First return the result, then call the function by name."));
+        frame(py?2:3,t("Вызов ","Call ")+"twice("+x+")");
+        frame(0,"n = "+x);
+        frame(1,"return "+x+" × 2 → "+x*2);
+        frame(py?2:3,"result = "+x*2);
         program(x*2,"twice("+x+") → n = "+x+" → "+x+" × 2 → "+x*2,
             declaration,"    "+statement("~return~ n * 2")+(py?"":"\n}"),number("result","~twice~("+x+")"),print("result"));
     }
@@ -264,6 +309,8 @@ public final class Workshop {
               "A string stores text. Quotes mark its edges and do not count. Spaces inside do count. In "+lesson.language()+" use "+expr.replace("~","")+" for these examples."),
             t("Впиши "+property+" с точным регистром букв. Считай только символы между кавычками.",
               "Enter "+property+" with the exact capitalization. Count only what is inside the quotes."));
+        frame(0,"word = "+word.replace(" ","␣"));
+        frame(1,t("Считаем символы, включая пробелы","Count characters including spaces")+" → size = "+word.length());
         program(word.length(),"\""+word+"\" → "+word.replace(" ","␣")+" → "+word.length(),
             statement(by("String ","","let ","std::string ","string ")+"word = \""+word+"\""),
             number("size",expr),print("size"));
@@ -277,7 +324,15 @@ public final class Workshop {
             t("Используй сравнение с равенством и увеличивай count на один.",
               "Include the boundary and increment count by one."));
         int sum=0;StringJoiner steps=new StringJoiner(" → ");
-        for(int score:new int[]{4,5,7}){if(score>=cut)sum++;steps.add(""+sum);}
+        frame(0,"data = [4, 5, 7]");
+        frame(1,"count = 0");
+        int index=0;
+        for(int score:new int[]{4,5,7}){
+            frame(2,"i = "+index+"   ·   data["+index+"] = "+score);
+            frame(3,score+" >= "+cut+" → "+branch(score>=cut));
+            if(score>=cut){frame(4,"count    "+sum+" → "+(sum+1));sum++;}
+            steps.add(""+sum);index++;
+        }
         program(sum,"count: "+steps,array("4, 5, 7"),number("count","0"),
             repeat("3",block("data[i] ~>=~ "+cut,statement("count += ~1~")).replace("\n","\n    ")),print("count"));
     }
@@ -306,8 +361,15 @@ public final class Workshop {
             t("Нужны число элементов, индекс текущего элемента, знак сравнения, оператор накопления, добавляемое значение и имя итоговой переменной.",
               "Use the collection size, current index, comparison, addition assignment, amount to add and the name of the total."));
         int total=0;StringJoiner steps=new StringJoiner("\n");
+        frame(0,name+" = [5, 2, 9, 6]");
+        frame(1,result+" = 0");
+        int index=0;
         for(int x:new int[]{5,2,9,6}){
+            frame(2,"i = "+index+"   ·   "+name+"["+index+"] = "+x);
+            frame(3,x+" "+comparison+" "+target+" → "+branch(lang==3?x<target:x>=target));
+            int before=total;index++;
             if(lang==3?x<target:x>=target)total+=switch(lang){case 0->2;case 1->x;case 4->3;default->1;};
+            if(before!=total)frame(4,result+"    "+before+" + "+(total-before)+" → "+total);
             steps.add(x+" "+comparison+" "+target+" → "+result+" = "+total);
         }
         program(total,steps.toString(),array("5, 2, 9, 6").replace("data",name),number(result,"0"),

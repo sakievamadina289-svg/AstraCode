@@ -200,3 +200,6 @@
 .dark .button.writingLine.activeLine {-fx-background-color:#333949;}
 #writeLine {-fx-font:16px "Consolas";}
 #writeConsole {-fx-font:14px "Consolas";}
+
+.card.currentStage {-fx-border-color:-accent;}
+#coursePath {-fx-padding:10 13;}

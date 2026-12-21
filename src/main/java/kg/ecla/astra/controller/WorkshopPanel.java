@@ -29,7 +29,7 @@ final class WorkshopPanel {
         english=lesson.en();
         unit=lesson.lab(tab==0?0:tab==1?variant:round);
         if(tab==0)return box("card",label(t("Как это работает","How it works"),"sub"),
-            label(unit.theory(),"body"),label(t("Результат","Output")+"   ·   "+unit.output(),"inset"),
+            label(unit.theory(),"body"),predict(),
             expand(action(t("Изменить данные  →","Change inputs  →"),"primary",()->mode.accept(1))));
         if(tab==1){
             var cases=row();
@@ -39,7 +39,7 @@ final class WorkshopPanel {
             }
             return box("card",label(t("Три примера","Three examples"),"sub"),cases,
                 label(t("Сравни исходные данные слева. Как изменится результат?","Compare the inputs on the left. How does the result change?"),"body"),
-                label(unit.trace(),"inset"),label(t("Вывод","Output")+"   →   "+unit.output(),"good"),
+                predict(),
                 expand(action(lesson.project()?t("Собрать проект","Build project"):t("К практике","Practice"),"primary",()->mode.accept(2))));
         }
         if(solved){
@@ -101,6 +101,23 @@ final class WorkshopPanel {
     }
     Workshop current(){return unit;}
     String draft(){return unit.code(entries);}
+    private VBox predict(){
+        var guess=new TextField();
+        guess.setId("predictOutput");guess.setPromptText(t("Какой будет вывод?","Predict the output"));
+        var result=label("","body");result.setManaged(false);
+        var check=action(t("Проверить","Check"),"selected",()->{
+            result.setManaged(true);
+            result.setText(unit.accepts(unit.answers().size(),guess.getText())
+                ?t("Верно!  ","Correct!  ")+unit.trace()
+                :unit.hint());
+        });
+        guess.setOnAction(e->check.fire());
+        var show=action(t("Показать разбор","Show reasoning"),"plain",()->{
+            result.setManaged(true);result.setText(unit.trace()+"  ·  "+t("Вывод ","Output ")+unit.output());
+        });
+        var panel=box("inset",row(expand(guess),check),show,result);panel.setSpacing(4);
+        return panel;
+    }
     String runnable(){return unit.runnable();}
     String goal(){return unit.goal();}
     VBox editor(Lesson lesson,int tab){

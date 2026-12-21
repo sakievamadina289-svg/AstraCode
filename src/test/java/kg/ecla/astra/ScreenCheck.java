@@ -329,6 +329,49 @@ class ScreenCheck {
             awaitCode();
             fx(()->{
                 assertEquals("42",((TextArea)root().lookup("#console")).getText().strip());
+                click("Home");click("Course path");
+            });
+            fx(()->{
+                ((Button)root().lookup("#pathLang1")).fire();
+            });
+            fx(()->{
+                shot("python-route");
+                ((Button)root().lookup("#finalChallenge")).fire();
+            });
+            fx(()->{
+                var code=(CodeArea)root().lookup("#source");
+                code.replaceText("def solve(a):\n    return sum(n for n in a if n >= 10)\n");
+                ((Button)root().lookup("#writeRun")).fire();
+            });
+            for(int i=0;i<160;i++){
+                Thread.sleep(100);
+                var done=new java.util.concurrent.atomic.AtomicBoolean();
+                fx(()->done.set(!root().lookup("#writeRun").isDisabled()));
+                if(done.get())break;
+            }
+            fx(()->{
+                String report=((TextArea)root().lookup("#writeConsole")).getText();
+                assertEquals(3,report.lines().filter(s->s.startsWith("✓")).count(),report);
+                shot("python-final");
+                ((CodeArea)root().lookup("#source")).replaceText(new kg.ecla.astra.model.FinalLab(1,true).starter());
+                click("‹  Course path");
+            });
+            fx(()->{
+                ((Button)root().lookup("#pathUnit27")).fire();
+            });
+            fx(()->{
+                assertEquals(6,((ComboBox<?>)root().lookup("#module")).getSelectionModel().getSelectedIndex());
+                shot("python-board");
+                click("Project");
+                int index=0;
+                for(String part:new String[]{"name","+=","scores","sun-3"})
+                    ((TextField)root().lookup("#part"+index++)).setText(part);
+                ((Button)root().lookup("#checkLab")).fire();
+                assertNotNull(root().lookup(".good"));
+                click("Home");
+            });
+            fx(()->{
+                assertTrue(root().lookupAll(".label").stream().anyMatch(node->((Label)node).getText().startsWith("PYTHON")));
                 click("M");shot("english-profile");Platform.runLater(this::approveTestDialog);click("Sign out");shot("english-login");
             });
         }finally{

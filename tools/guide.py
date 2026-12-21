@@ -11,7 +11,7 @@ for face,suffix in [('UI',''),('Bold','b')]:
 navy,blue,grey='#101F3C','#2652BF','#435570'
 pages=[
 ('login','Your first sign-in',[
-('Install on Windows','Run AstraCode-1.3.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
+('Install on Windows','Run AstraCode-1.4.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
 ('Create one local profile','Choose EN for English. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
 ('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
 ('home','Choose a course',[
@@ -28,7 +28,7 @@ pages=[
 ('Test a boundary','In Conditions, try setting the threshold equal to the price. The strict comparison fails. In Loops, try zero steps and see why the starting value remains unchanged.')]),
 ('practice','Check your reasoning',[
 ('Make a prediction','In Variables, practice changes the starting numbers. Read the code again. Click one of three answers and choose Check, or use the number keys 1–3 and press Enter.'),
-('Work through a mistake','Select Navi for a hint before checking. After an incorrect answer, read the explanation and select Trace with Navi. Choose Next to follow each line, then select another answer and check it.'),
+('Work through a mistake','Choose Ask Navi. Try the question first, then request a hint. Use Step through to inspect the solved example or Drill to fix a typo and rebuild multiline examples.'),
 ('Continue','After a correct answer read the calculation, then select Next. Solving the same exercise again adds an attempt. It does not count as a second completed lesson.')]),
 ('project','Build a mini-project',[
 ('Pick a stage','Select the stage menu in Lessons. Each fourth unit is a guided project. Open Checkout in Basics. Use Experiment to compare the three sets of prices and quantities.'),
@@ -36,7 +36,7 @@ pages=[
 ('Try again','After success, select Copy program to get the full source or Try another input to practice. Progress counts this unit once. Your unfinished fields are cleared when you leave the lesson.')]),
 ('editor','Write and run code',[
 ('Start with a trusted program','Open Editor or select Edit code in a lesson. Use only code you trust. It runs with your Windows permissions and can access files and the network. Press Ctrl + Space for suggestions. Use arrows, Tab to insert and Esc to dismiss. Save as keeps your work after sign-out.'),
-('Run and inspect','Select Example to try input 40, or enter your own data before running. Select Run or press Ctrl + Enter. Stop ends a long run. Read the console and select the line button near Navi to inspect a reported error. In this example, replace the zero divisor with 2.'),
+('Run and inspect','Select Example to try input 40, or enter your own data before running. Select Run or press Ctrl + Enter. Stop ends a long run. Read the console and select the line button near Navi to inspect a reported error. Choose Ask to discuss the code with an optional local model. Verify its advice by running your code.'),
 ('Check the tools','Each language needs a local tool. Use JDK 25, Python 3, Node.js, g++ or the .NET Framework C# compiler. Restart the app after installing a missing tool. C# needs a class with a static Main method.')]),
 ('notes','Keep a private notebook',[
 ('Add a note','Open Notes and choose New note. Select a course and topic. Add a title of up to 100 characters and text of up to 10,000 characters. Save both fields.'),
@@ -45,7 +45,7 @@ pages=[
 ('progress','Read your progress',[
 ('Set a daily goal','Select your initial, set the daily goal and choose Save. Today counts first-time solutions. Choose one of six logos. Your selection applies to the window and Navi’s laptop. The Windows shortcut keeps the original cat logo.'),
 ('Understand the numbers','Solved counts distinct exercises across the five courses. Attempts counts checked answers. Accuracy is correct answers divided by attempts. A dash means no attempts yet.'),
-('Plan your next session','The bars show completed exercises in each course. Select a language to resume. Scroll down for seven daily counts. Pick one missed question from Home and explain it in your own words.')]),
+('Plan your next session','Each first solve earns 10 XP. Consecutive days with new solutions build a streak. Review with Navi lists recent unresolved mistakes, prioritizing repeated errors. All stages remain accessible.')]),
 ('profile','Protect your work',[
 ('Make a backup','Select your initial, then Back up. Choose a writable folder and a new .db file. Keep a separate copy on another device. The note title and body stay encrypted. Other information such as progress is readable.'),
 ('Restore a trusted copy','Save current work first. Choose Restore, select your own backup and confirm replacement. Sign in with the original credentials. If a file is rejected, check the folder permissions and try another intact copy.'),

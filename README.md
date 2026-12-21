@@ -48,7 +48,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Code. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Coach. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
@@ -79,3 +79,17 @@ Opening Notes joins notes to lessons. The table supports add, edit, confirmed de
 - [Demo and presentation outline](DEMO.md)
 
 The student-narrated screencast, final slides, clean Windows installation check, instructor access and the GitHub Release and Moodle submission are outstanding. No screencast URL is available yet.
+
+## Navi in 1.4
+
+Choose Ask Navi for a question, hint or worked example. Step through follows the selected lesson inputs, including skipped branches and loop updates. Drill fixes an output typo and reconstructs multiline examples in their original order. Use Editor for custom programs. Progress awards 10 XP per distinct first solution, counts projects and shows consecutive days with new solutions through today or yesterday. Review suggestions prioritize unresolved mistakes by total misses. All stages remain open.
+
+### Optional local chat on Windows x64
+
+Run .\tools\setup-navi.ps1 once with internet access. This installs [llama.cpp b13559](https://github.com/ggml-org/llama.cpp/releases/tag/b13559) and [Qwen3 4B Instruct 2507 Q4_K_M](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) under %LOCALAPPDATA%\AstraCode\Navi and checks downloads against SHA-256 hashes. Allow about 3 GB. These files are separate from Git and the installer. Lessons, walkthroughs, rule-based diagnostics and practice work without them.
+
+Use Ask in Editor or the lesson chat. The local process sees the first 1,450 characters of context (language, goal or diagnostic, code), up to 650 characters from the previous exchange and a 500-character question. The app deletes the temporary prompt file after completion, cancellation or handled failure. Keep secrets out of prompts and code. Chat stays in the window. Stop or close to cancel. Answers can take tens of seconds, contain mistakes or get cut off. Check suggestions with small examples.
+
+Run .\mvnw.cmd "-Dtest=CoachCheck" test to exercise the local model.
+
+[Lesson coach](docs/coach.png) and [sample live response](docs/live-chat.png). Use the Maven properties -Dtest=ScreenCheck and -Dnavi.live=true to include the local editor chat in the UI test.

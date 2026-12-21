@@ -103,7 +103,9 @@ final class Studio {
         location.setId("errorLine");
         note=label("","body");note.setId("naviMessage");
         navi=new Navi(app.mark(),app.motion);navi.setPrefSize(90,75);navi.setMaxSize(90,75);
-        var mentor=box("inset",row(navi,label("Navi","sub"),gap(),location),note);
+        var ask=btn(t("Спросить","Ask"),"selected",()->Coach.editor(app,language,source.getText(),note.getText()));
+        ask.setId("studioCoach");
+        var mentor=box("inset",row(navi,label("Navi","sub"),gap(),ask),location,note);
         mentor.setSpacing(3);
         var sample=btn(t("Пример","Example"),"plain",()->{
             String demo=switch(language){

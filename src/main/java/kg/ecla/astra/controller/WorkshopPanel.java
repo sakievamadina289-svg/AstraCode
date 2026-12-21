@@ -12,20 +12,20 @@ import static kg.ecla.astra.controller.Ui.*;
 /** One editor for authored examples, input experiments and guided builds. */
 final class WorkshopPanel {
     private int variant,round=1;
-    private boolean solved,showHint,english;
+    private boolean solved,english;
     private final List<String> entries=new ArrayList<>();
     private final VBox lines=new VBox(6);
     private Workshop unit;
     private String t(String ru,String en){return english?en:ru;}
     void reset(){variant=0;round=1;clear();}
-    private void clear(){solved=false;showHint=false;entries.clear();}
+    private void clear(){solved=false;entries.clear();}
     private Button action(String text,String style,Runnable run){
         var b=new Button(text);
         b.getStyleClass().add(style);
         b.setOnAction(e->run.run());
         return b;
     }
-    VBox panel(Lesson lesson,int tab,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next){
+    VBox panel(Lesson lesson,int tab,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next,Runnable coach){
         english=lesson.en();
         unit=lesson.lab(tab==0?0:tab==1?variant:round);
         if(tab==0)return box("card",label(t("Как это работает","How it works"),"sub"),
@@ -54,9 +54,9 @@ final class WorkshopPanel {
                 expand(action(t("Далее  →","Continue  →"),"primary",next)));
         }
         var content=box("card",row(label(t("Заполни пропуски","Complete the code"),"sub"),gap(),
-            action("Navi","selected",()->{showHint=!showHint;refresh.run();})));
+            action("Navi","selected",coach)));
         content.setSpacing(10);
-        if(showHint)content.getChildren().add(label(unit.hint(),"inset"));
+
         var feedback=label("","error");feedback.setId("labFeedback");
         var fields=new ArrayList<TextField>();
         int count=unit.answers().size();
@@ -98,6 +98,8 @@ final class WorkshopPanel {
         content.getChildren().addAll(expand(check),feedback);
         return content;
     }
+    Workshop current(){return unit;}
+    String draft(){return unit.code(entries);}
     String runnable(){return unit.runnable();}
     String goal(){return unit.goal();}
     VBox editor(Lesson lesson,int tab){

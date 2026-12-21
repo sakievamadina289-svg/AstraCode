@@ -30,6 +30,7 @@ class ScreenCheck {
     }
     private void shot(String title){
         try{
+            root().applyCss();root().layout();
             var image=root().snapshot(null,null);
             int w=(int)image.getWidth(),h=(int)image.getHeight();
             var out=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
@@ -91,7 +92,24 @@ class ScreenCheck {
                 if(ready.get())break;
             }
             fx(()->{shot("home");click("☾");shot("dark-home");click("☀");click("Уроки");});
-            fx(()->{shot("intro");click("Практика");});
+            fx(()->{shot("intro");
+                ((Button)root().lookup("#lessonCoach")).fire();
+                var owner=stage;
+                stage=(Stage)javafx.stage.Window.getWindows().stream().filter(w->w instanceof Stage s&&s.getOwner()==owner).findFirst().orElseThrow();
+                shot("coach");
+                click("Дай подсказку");click("Показать решение");
+                ((Button)root().lookup("#coachTab1")).fire();
+                click("Открыть разбор");
+                ((Button)root().lookup("#coachNext")).fire();
+            });
+            Thread.sleep(350);
+            fx(()->{
+                var owner=stage.getOwner();
+                shot("steps");
+                ((Button)root().lookup("#coachTab2")).fire();
+                assertNotNull(root().lookup("#naviQuestion"));
+                stage.close();stage=(Stage)owner;stage.requestFocus();
+                click("Практика");});
             fx(()->{
                 ((TextField)root().lookup("#part0")).setText("\"Navi\"");
                 ((TextField)root().lookup("#part1")).setText("Navi");
@@ -178,15 +196,23 @@ class ScreenCheck {
                 assertTrue(a.getText().contains("class Main"));
                 a.replaceText("public class Main {\n    public static void main(String[] args) {\n        // Player score\n        int score = 3;\n        String name = \"Navi\";\n        System.out.pr\n    }\n}");
                 int end=a.getText().indexOf(".pr")+3;
-                a.deleteText(end-1,end);
-                a.requestFocus();
+                a.deleteText(end-1,end);a.moveTo(end-1);a.requestFollowCaret();
+                stage.toFront();stage.requestFocus();a.requestFocus();
+            });
+            fx(()->{
+                var a=(CodeArea)root().lookup("#source");
                 a.fireEvent(new KeyEvent(KeyEvent.KEY_TYPED,"r","r",KeyCode.UNDEFINED,false,false,false,false));
             });
-            Thread.sleep(450);
+            for(int attempt=0;attempt<30;attempt++){
+                Thread.sleep(100);
+                var visible=new java.util.concurrent.atomic.AtomicBoolean();
+                fx(()->visible.set(root().lookup("#suggestions").isVisible()));
+                if(visible.get())break;
+            }
             fx(()->{
                 var a=(CodeArea)root().lookup("#source");
                 assertTrue(a.getStyleOfChar(0).contains("tok-keyword"));
-                assertTrue(root().lookup("#suggestions").isVisible(),"automatic suggestions");
+                assertTrue(root().lookup("#suggestions").isVisible(),"automatic suggestions focus="+a.isFocused()+" owner="+stage.getScene().getFocusOwner()+" caret="+a.getCaretPosition()+" bounds="+a.getCaretBounds()+" text="+a.getText());
                 press(a,KeyCode.ESCAPE,false);
                 assertFalse(root().lookup("#suggestions").isVisible());
                 press(a,KeyCode.SPACE,true);
@@ -215,6 +241,32 @@ class ScreenCheck {
                 shot("english-editor");
                 click("RU");click("☾");
                 shot("editor");
+            });
+            if(Boolean.getBoolean("navi.live")){
+                var editor=stage;
+                fx(()->{
+                    ((Button)root().lookup("#studioCoach")).fire();
+                    stage=(Stage)javafx.stage.Window.getWindows().stream().filter(w->w instanceof Stage s&&s.getOwner()==editor).findFirst().orElseThrow();
+                    ((TextField)root().lookup("#naviQuestion")).setText("Почему у меня ошибка в третьей строке?");
+                    ((Button)root().lookup("#askNavi")).fire();
+                });
+                for(int i=0;i<320;i++){
+                    Thread.sleep(500);
+                    var done=new java.util.concurrent.atomic.AtomicBoolean();
+                    fx(()->done.set(!root().lookup("#naviQuestion").isDisabled()));
+                    if(done.get())break;
+                }
+                fx(()->{
+                    assertFalse(root().lookup("#naviQuestion").isDisabled());
+                    String reply=((Label)root().lookup("#coachReply")).getText();
+                    assertTrue(reply.matches("(?s).*[а-яА-Я].*"));
+                    assertFalse(reply.contains("Не удалось"));
+                    shot("live-chat");
+                    stage.close();stage=editor;
+                });
+            }
+            fx(()->{
+                CodeArea source;
                 click("EN");click("☀");
                 source=(CodeArea)root().lookup("#source");
                 source.replaceText("print(int(input()) + 2)");

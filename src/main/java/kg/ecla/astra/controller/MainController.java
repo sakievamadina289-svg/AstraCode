@@ -14,6 +14,7 @@ import java.util.function.Function;
 import kg.ecla.astra.App;
 import kg.ecla.astra.db.*;
 import kg.ecla.astra.model.*;
+import kg.ecla.astra.model.Workshop.Step;
 import static kg.ecla.astra.controller.Ui.*;
 
 public class MainController {
@@ -27,7 +28,7 @@ public class MainController {
     private String name;
     private Map<Integer,Progress> progress;
     private int page,id,tab,parameter,step=-1,choice=-1;
-    private boolean hint,checked;
+    private boolean checked;
     private final WorkshopPanel lab=new WorkshopPanel();
     private String t(String ru,String en){return app.text(ru,en);}
     private Lesson lesson(){return new Lesson(id,app.english);}
@@ -90,7 +91,7 @@ public class MainController {
     private void open(int key)throws Exception{
         lab.reset();id=key;tab=0;parameter=lesson().parameter();reset();update(at(id));go(1);
     }
-    private void reset(){step=-1;hint=false;choice=-1;checked=false;}
+    private void reset(){step=-1;choice=-1;checked=false;}
     private void mode(int m)throws Exception{tab=m;reset();render();}
     private int next(int course){
         for(int j=0;j<Lesson.SIZE;j++){
@@ -111,7 +112,8 @@ public class MainController {
                 if(!at(candidate).complete()){target=candidate;break;}
             }
         }
-        for(var entry:progress.entrySet())if(entry.getValue().wrong()){target=entry.getKey();break;}
+        var milestones=Milestones.from(progress,LocalDate.now());
+        if(!milestones.review().isEmpty())target=milestones.review().getFirst();
         int key=target;
         var current=new Lesson(key,app.english);
         var date=LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern(
@@ -124,7 +126,7 @@ public class MainController {
         rim.getStyleClass().add("rim");
         daily.setGraphic(new StackPane(rim,goalRing));
         daily.setGraphicTextGap(10);
-        var hello=row(intro,gap(),daily);
+        var hello=row(intro,gap(),label(milestones.xp()+" XP","muted"),daily);
         var start=button(at(key).wrong()?t("Разобрать ошибку","Review mistake"):
             progress.isEmpty()?t("Начать урок","Start lesson"):t("Продолжить","Continue"),"primary",()->{
                 if(at(key).wrong()){open(key);mode(2);}else if(key==id&&progress.containsKey(key))go(1);else open(key);
@@ -205,6 +207,9 @@ public class MainController {
         var tabs=row();
         String[] titles={t("Теория","Theory"),t("Эксперимент","Experiment"),l.project()?t("Проект","Project"):t("Практика","Practice")};
         for(int i=0;i<3;i++){int m=i;tabs.getChildren().add(button(titles[i],tab==i?"selected":"plain",()->mode(m)));}
+        var mentor=button(t("Спросить Navi","Ask Navi"),"outline",()->coach(l));
+        mentor.setId("lessonCoach");
+        tabs.getChildren().addAll(gap(),mentor);
         var launch=button(t("В редактор","Edit code"),"outline",()->{
             String program=l.workshop()?(tab==2?l.lab(0).runnable():lab.runnable()):
                 Workshop.wrap(l,l.code(tab==2,tab==1?parameter:l.parameter()));
@@ -212,7 +217,7 @@ public class MainController {
         });
         launch.setId("lessonEditor");
         var right=l.workshop()?lab.panel(l,tab,()->attempt(this::render),m->attempt(()->mode(m)),
-            ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l))):switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
+            ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l)),()->coach(l)):switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
         var editor=l.workshop()?lab.editor(l,tab):code(l);editor.setPrefWidth(480);editor.setMinWidth(300);right.setPrefWidth(440);right.setMinWidth(300);
         var split=row(expand(editor),expand(right));split.setAlignment(Pos.TOP_LEFT);split.setSpacing(18);
         var v=box("workspace",top,label(l.title(),"title"),label(l.workshop()?lab.goal():l.question(),"muted"),tabs,split,
@@ -262,9 +267,9 @@ public class MainController {
             b.setDisable(checked&&correct());options.getChildren().add(expand(b));
         }
         var prompt=row(label(t("Что выведет код?","What will it print?"),"sub"),gap());
-        if(!checked)prompt.getChildren().add(button("Navi","selected",()->{hint=!hint;render();}));
+        if(!checked)prompt.getChildren().add(button("Navi","selected",()->coach(l)));
         var v=box("card",prompt,options);
-        if(hint&&!checked)v.getChildren().add(label(l.hint(),"inset"));
+
         if(checked){
             String explanation=l.feedback(l.choices().get(choice));
             if(correct())v.getChildren().add(label(t("Верно! ","Correct! ")+explanation,"good"));
@@ -285,26 +290,35 @@ public class MainController {
         }
         return v;
     }
-    private record Step(int line,String detail){}
+    private void coach(Lesson l){
+        if(l.workshop()){
+            var unit=lab.current();
+            Coach.lesson(app,l,unit.goal(),tab==2?lab.draft():unit.example(),unit.example(),unit.hint(),unit.frames());
+        }else{
+            int value=tab==1?parameter:l.parameter();
+            var program=l.code(tab==2,value);
+            Coach.lesson(app,l,l.question(),program,program,tab==1?l.theory():l.hint(),steps(l,tab==2,(int)program.lines().count()-1));
+        }
+    }
     private List<Step> steps(Lesson l,boolean practice,int last){
         var s=new ArrayList<Step>();
-        int x=l.initial(practice);String n=l.name();
+        int x=l.initial(practice),value=tab==1?parameter:l.parameter();String n=l.name();
         s.add(new Step(0,t("Начальное значение: ","Initial value: ")+n+" = "+x));
         switch(l.topic()){
-            case 0 -> s.add(new Step(1,n+" = "+l.calculation(practice,2)));
+            case 0 -> s.add(new Step(1,n+" = "+l.calculation(practice,value)));
             case 1 -> {
-                s.add(new Step(1,x+" > 3 → "+(x>3)));
-                if(x>3)s.add(new Step(2,"price = "+x+" − 1 = "+(x-1)));
+                s.add(new Step(1,x+" > "+value+" → "+(x>value)));
+                if(x>value)s.add(new Step(2,"price = "+x+" − 1 = "+(x-1)));
             }
             default -> {
-                for(int i=0;i<3;i++){
-                    s.add(new Step(1,"i = "+i+"   ·   "+i+" < 3 → true"));
+                for(int i=0;i<value;i++){
+                    s.add(new Step(1,"i = "+i+"   ·   "+i+" < "+value+" → true"));
                     s.add(new Step(2,"charge = "+x+" + 2 = "+(x+2)));x+=2;
                 }
-                if(l.course()!=1)s.add(new Step(1,"3 < 3 → false"));
+                if(l.course()!=1)s.add(new Step(1,value+" < "+value+" → false"));
             }
         }
-        s.add(new Step(last,t("Вывод: ","Output: ")+l.result(practice,l.parameter())));return s;
+        s.add(new Step(last,t("Вывод: ","Output: ")+l.result(practice,value)));return s;
     }
     private VBox code(Lesson l){
         boolean practice=tab==2;
@@ -399,7 +413,22 @@ public class MainController {
                 new String[]{t("Точность","Accuracy"),tries==0?"—":Math.round(100.0*hits/tries)+"%"})){
             metrics.getChildren().add(expand(box("card",label(pair[0],"muted"),label(pair[1],"heading"))));
         }
-        var v=frame(label(t("Статистика","Progress"),"title"),metrics,label(t("Курсы","Courses"),"heading"));
+        var m=Milestones.from(progress,LocalDate.now());
+        var rewards=row(label(m.xp()+" XP","sub"),label(t("+10 за первый успех в уроке","+10 per first solve"),"muted"),gap(),
+            label(t("Дней подряд с новыми решениями","Days in a row with new solves")+"  "+m.streak(),"body"),gap(),
+            label(t("Проекты","Projects")+"  "+m.projects()+" / 20","body"));
+        var v=frame(label(t("Статистика","Progress"),"title"),metrics,rewards);
+        if(!m.review().isEmpty()){
+            var review=row(label(t("Повтори с Navi","Review with Navi"),"sub"));
+            for(int key:m.review().stream().limit(3).toList()){
+                var l=new Lesson(key,app.english);
+                var b=button(l.title(),"selected",()->{open(key);mode(2);coach(l);});
+                b.setGraphic(languageIcon(l.course(),18));b.setWrapText(true);
+                review.getChildren().add(b);
+            }
+            v.getChildren().add(review);
+        }
+        v.getChildren().add(label(t("Курсы","Courses"),"heading"));
         for(int i=0;i<5;i++){
             int c=i;var b=button(Lesson.LANGUAGES.get(i),"plain",()->open(next(c)));b.setGraphic(languageIcon(i,23));b.setGraphicTextGap(10);b.setAlignment(Pos.CENTER_LEFT);b.setPrefWidth(168);
             v.getChildren().add(row(b,expand(new ProgressBar(count(i)/(double)Lesson.SIZE)),label(count(i)+" / "+Lesson.SIZE,"muted")));

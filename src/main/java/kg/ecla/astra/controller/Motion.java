@@ -19,6 +19,15 @@ final class Motion {
         next.setOnFinished(e->node.getProperties().remove(EFFECT,next));
         next.playFromStart();
     }
+    static void destination(Node node,int direction,boolean enabled){
+        if(!enabled)return;
+        node.setTranslateX(direction*88);
+        node.setOpacity(.08);
+        var glide=Interpolator.SPLINE(.21,.62,.22,1);
+        play(node,new Timeline(
+            new KeyFrame(millis(265),new KeyValue(node.opacityProperty(),1,Interpolator.EASE_OUT)),
+            new KeyFrame(millis(395),new KeyValue(node.translateXProperty(),0,glide))));
+    }
     static void page(Node node,int direction,boolean enabled){
         if(node==null||!enabled||direction==0)return;
         node.setTranslateX(Math.signum(direction)*36);

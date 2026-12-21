@@ -2,6 +2,8 @@
 
 Offline Windows learning app for five languages. Each course has eight stages with 32 units in total, including eight guided mini-projects. Start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
 
+![Animated section navigation](docs/tabs.gif)
+
 ![AstraCode home](docs/english-home.png)
 
 ![Practice workspace](docs/english-practice.png)
@@ -48,7 +50,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Flow. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Tabs. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

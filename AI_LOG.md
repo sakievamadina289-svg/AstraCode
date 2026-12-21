@@ -119,3 +119,7 @@ AdvancedCheck ran 240 examples in five language batches and tested the reference
 Prompt summary — Make the topics easier to follow, change the mark and animate navigation, checking and revealing answers. The student was undecided about three proposed marks and approved a restart. Codex selected Navi Terminal as a reversible profile choice and the new executable icon.
 
 Reorganized chapters without changing stored IDs. Added chapter goals, numbered phases, forward and backward navigation, short JavaFX transitions, animated feedback and a local motion preference. Added the three marks alongside the previous six. Tested on a temporary profile. The first UI run timed out because the test had not accepted the new session's execution warning for the supplied Python example. The test now accepts that prompt explicitly. The app still asks before running student code.
+
+## 2026-12-21 — Top navigation motion (1.7.1)
+
+The student requested visible animation on the five destinations in the main header. A persistent JavaFX navigation bar now moves a shared marker from its current bounds, including when interrupted. Transitions follow the visible tab order. ScreenCheck exercised rapid retargeting and verified position and width after settling. The optional -Ddemo.tabs=true capture recorded docs/tabs.gif from the temporary account. Maven checks and Windows packaging passed.

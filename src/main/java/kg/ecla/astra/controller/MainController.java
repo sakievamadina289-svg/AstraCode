@@ -23,6 +23,7 @@ public class MainController {
     @FXML private ScrollPane scroll;
     private App app;
     private Studio studio;
+    private NavigationBar navigation;
     private Database db;
     private StudyDao dao;
     private String name;
@@ -71,20 +72,25 @@ public class MainController {
         int old=this.page;
         if(old==5&&page!=5)studio.cancel();
         this.page=page;render();scroll.setVvalue(0);
-        if(old!=page)Motion.page(content.getChildren().getFirst(),page<old?-1:1,app.motion);
+        if(old!=page){
+            int direction=Integer.compare(NavigationBar.position(page),NavigationBar.position(old));
+            if(direction==0)Motion.page(content.getChildren().getFirst(),Integer.compare(page,old),app.motion);
+            else Motion.destination(content.getChildren().getFirst(),direction,app.motion);
+        }
     }
     private void render()throws Exception{
         writing.cancel();
         var brand=button("AstraCode","brand",()->go(0));
         brand.setGraphic(picture("concept-"+app.mark(),35));brand.setGraphicTextGap(10);
-        header.getChildren().setAll(brand,gap());
-        String[] tabs={t("Главная","Home"),t("Уроки","Lessons"),t("Заметки","Notes"),t("Статистика","Progress")};
-        for(int index:new int[]{0,1,5,2,3}){
-            var nav=button(index==5?t("Редактор","Editor"):tabs[index],(page==index||(page==6||page==7||page==8)&&index==1)?"selected":"plain",()->go(index));
+        if(navigation==null)navigation=new NavigationBar(index->{
+            var nav=button("","plain",()->{if(page!=index)go(index);});
             nav.setGraphic(navigationIcon(index));nav.setGraphicTextGap(6);
             if(index==5)nav.setId("openEditor");
-            header.getChildren().add(nav);
-        }
+            return nav;
+        });
+        navigation.select(page,app.motion,t("Главная","Home"),t("Уроки","Lessons"),
+            t("Редактор","Editor"),t("Заметки","Notes"),t("Статистика","Progress"));
+        header.getChildren().setAll(brand,gap(),navigation);
         header.getChildren().addAll(gap(),button(app.english?"RU":"EN","plain",()->{
             app.english=!app.english;app.preferences();render();
         }),button(app.dark?"☀":"☾","plain",()->{app.dark=!app.dark;app.preferences();render();}),

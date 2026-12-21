@@ -92,6 +92,35 @@ class ScreenCheck {
                 fx(()->ready.set(root().lookup("#header")!=null));
                 if(ready.get())break;
             }
+            fx(()->{
+                root().applyCss();root().layout();
+                preview=new MotionPreview(root().lookup("#destinations"));
+                if(Boolean.getBoolean("demo.tabs"))preview.start();
+                click("Заметки");
+            });
+            Thread.sleep(520);
+            fx(()->{
+                var marker=root().lookup(".tabMarker");
+                assertEquals(root().lookup("#destinations .selected").getLayoutX(),marker.getLayoutX(),.1);
+                click("Уроки");
+            });
+            Thread.sleep(125);
+            fx(()->{
+                double x=root().lookup(".tabMarker").getLayoutX();
+                click("Статистика");
+                assertEquals(x,root().lookup(".tabMarker").getLayoutX(),.1);
+            });
+            Thread.sleep(590);
+            fx(()->click("Главная"));
+            Thread.sleep(620);
+            fx(()->{
+                var marker=root().lookup(".tabMarker");
+                var home=root().lookup("#destinations .selected");
+                assertEquals(home.getLayoutX(),marker.getLayoutX(),.1);
+                assertEquals(home.getLayoutBounds().getWidth(),marker.getLayoutBounds().getWidth(),.1);
+                if(Boolean.getBoolean("demo.tabs"))preview.save("tabs.gif");
+                preview=null;
+            });
             fx(()->{shot("home");click("☾");shot("dark-home");click("☀");click("Уроки");});
             Thread.sleep(410);
             fx(()->{shot("intro");

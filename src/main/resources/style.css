@@ -216,3 +216,16 @@
     -fx-alignment:center;-fx-font-size:12;-fx-font-weight:bold;-fx-min-width:22;-fx-min-height:22;}
 .lessonTab.selected .stepDot {-fx-background-color:-accent;-fx-text-fill:-paper;}
 .sidebar .progress-bar {-fx-pref-height:6;}
+
+#destinations .tabMarker {
+    -fx-background-color: -soft;
+    -fx-background-radius: 11;
+    -fx-border-color: transparent transparent -accent transparent;
+    -fx-border-insets: 0 16 2 16;
+    -fx-border-width: 0 0 2 0;
+}
+#destinations .button, #destinations .button.selected, #destinations .button:hover {
+    -fx-background-color: transparent;
+}
+#destinations .button:focused { -fx-border-color: transparent; }
+#destinations .button:focus-visible { -fx-border-color: -accent; }

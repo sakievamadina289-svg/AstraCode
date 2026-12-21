@@ -97,7 +97,35 @@ class StorageTest {
                 assertTrue(lab.accepts(lab.answers().size(),lab.output()));
             }
         }
-        assertEquals(20,projects);
+        assertEquals(40,projects);
+    }
+    @Test void restoreVersion15AndKeepReviewSchedule()throws Exception{
+        var path=dir.resolve("prior.db");
+        var db=new Database(path);
+        var user=new UserDao(db,clock).register("M",sample(),true,true);
+        var dao=new StudyDao(db,user.vault());
+        dao.save(0,79,"Last","C#");
+        dao.record(79,new Progress(1,1,"2026-12-20",true,false));
+        try(var c=DriverManager.getConnection("jdbc:sqlite:"+path);var statement=c.createStatement()){
+            statement.executeUpdate("DROP TABLE reviews");
+            statement.executeUpdate("DELETE FROM lessons WHERE id>=80");
+        }
+        var backup=dir.resolve("before.db");
+        db.backup(backup);
+        db=new Database(path);
+        db.restore(backup);
+        dao=new StudyDao(db,user.vault());
+        assertEquals("C#",dao.notes().getFirst().language());
+        assertTrue(dao.progress().get(79).bookmark());
+        assertEquals(79,Lesson.key(4,15));
+        dao.save(0,159,"Last new","Test");
+        var review=new CoursePath.Review(LocalDate.now().plusDays(3),1);
+        dao.review(79,review);
+        var updated=dir.resolve("after.db");
+        db.backup(updated);
+        db.restore(updated);
+        assertEquals(review,dao.reviews().get(79));
+        user.vault().close();
     }
     @Test void upgradeAndRestoreOriginalCourse()throws Exception{
         var path=dir.resolve("legacy.db");

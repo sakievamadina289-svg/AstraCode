@@ -43,6 +43,18 @@ public final class StudyDao {
         }
         return map;
     }
+    public Map<Integer,CoursePath.Review> reviews()throws Exception{
+        var result=new HashMap<Integer,CoursePath.Review>();
+        try(var c=db.open();var p=c.prepareStatement("SELECT lesson_id,due,level FROM reviews");var rows=p.executeQuery()){
+            while(rows.next())result.put(rows.getInt(1),new CoursePath.Review(LocalDate.parse(rows.getString(2)),rows.getInt(3)));
+        }
+        return result;
+    }
+    public void review(int lesson,CoursePath.Review review)throws Exception{
+        try(var c=db.open();var p=c.prepareStatement("INSERT OR REPLACE INTO reviews VALUES(?,?,?)")){
+            p.setInt(1,lesson);p.setString(2,review.due().toString());p.setInt(3,review.level());p.executeUpdate();
+        }
+    }
     public void record(int lesson,Progress value)throws Exception{
         try(var c=db.open();var p=c.prepareStatement("INSERT OR REPLACE INTO progress (user_id,lesson_id,attempts,hits,solved,bookmark,last_wrong,last_seen) VALUES(1,?,?,?,?,?,?,?)")){
             p.setInt(1,lesson);p.setInt(2,value.attempts());p.setInt(3,value.hits());p.setString(4,value.solved());

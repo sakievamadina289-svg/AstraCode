@@ -37,10 +37,12 @@ public final class Database {
                 if(!lesson.language().equals(rows.getString(2))||lesson.topic()!=rows.getInt(3))throw new IOException();
             }
         }
-        if(count!=Lesson.LEGACY&&count!=Lesson.TOTAL)throw new IOException();
-        if(count==Lesson.LEGACY)seed(c);
+        if(count!=Lesson.LEGACY&&count!=Lesson.ORIGINAL&&count!=Lesson.TOTAL)throw new IOException();
+        if(count<Lesson.TOTAL)seed(c);
     }
+    private static final String REVIEW="CREATE TABLE IF NOT EXISTS reviews(lesson_id INTEGER PRIMARY KEY REFERENCES lessons(id),due TEXT NOT NULL,level INTEGER NOT NULL)";
     private static final String[] SCHEMA={
+        REVIEW,
         "CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY CHECK(id=1),name TEXT NOT NULL,verifier TEXT NOT NULL,key_salt TEXT NOT NULL, failures INTEGER DEFAULT 0, locked_until INTEGER DEFAULT 0,goal INTEGER DEFAULT 3,dark INTEGER DEFAULT 0,english INTEGER DEFAULT 0)",
         "CREATE TABLE IF NOT EXISTS lessons(id INTEGER PRIMARY KEY,language TEXT NOT NULL,topic INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),lesson_id INTEGER REFERENCES lessons(id),title TEXT NOT NULL,body TEXT NOT NULL,updated TEXT NOT NULL)",
@@ -79,11 +81,14 @@ public final class Database {
                     var required=new java.util.HashSet<String>();
                     for(String sql:SCHEMA) required.add(sql.replace(" IF NOT EXISTS",""));
                     while(r.next())if(!required.remove(r.getString(1)))throw new IOException();
+                    // Older backups predate the review schedule. All original tables remain required.
+                    required.remove(REVIEW.replace(" IF NOT EXISTS",""));
                     if(!required.isEmpty())throw new IOException();
                 }
                 try(var p=c.prepareStatement("SELECT id FROM users WHERE id=1 ");var r=p.executeQuery()){
                     if(!r.next()) throw new IOException();
                 }
+                try(var p=c.prepareStatement(REVIEW)){p.execute();}
                 validateCatalog(c);
                 try(var p=c.prepareStatement("PRAGMA foreign_key_check");var r=p.executeQuery()){
                     if(r.next())throw new IOException();

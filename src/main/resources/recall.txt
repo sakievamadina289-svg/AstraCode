@@ -1,0 +1,48 @@
+Что останется в score после прибавления?|Новая сумма|Начальное значение|После += переменная хранит результат сложения.|What does score hold after +=?|The new sum|The original value|Addition assignment stores the sum back in score.
+Скидка действует при price > 3. Что будет при цене 3?|Цена останется 3|Цена станет 2|Строгое сравнение исключает равенство.|Discount if price > 3. What happens at 3?|Price stays 3|Price becomes 2|Strict comparison excludes equality.
+Цикл прошёл i = 0, 1, 2. Сколько раз изменился заряд?|Три|Два|Ноль тоже обозначает проход.|A loop visits i = 0, 1, 2. How many updates?|Three|Two|Zero is an iteration too.
+Чем отличается вывод "score" от вывода score?|В кавычках печатается слово|В кавычках ищется переменная|Кавычки обозначают буквальный текст.|What happens when you print "score" instead of score?|It prints the word|It looks up a variable|Quotes mark literal text.
+Чему равно 2 + 3 * 4?|14|20|Умножение выполняется перед сложением.|What is 2 + 3 * 4?|14|20|Multiplication comes before addition.
+Две тетради по 7. Что нужно вычесть из 50?|14|9|Сначала умножь цену на количество.|Two notebooks at 7 each. What do you subtract from 50?|14|9|Multiply unit price by quantity first.
+Девять конфет делятся на три поровну. Чему равно 9 % 3?|0|3|Оператор % показывает, сколько осталось после раздачи.|What is 9 % 3?|0|3|Remainder counts what is left after division.
+Есть пропуск, но возраст 15. Выполнены оба требования для входа с 16 лет?|Нет|Да|Логическое И требует выполнения обоих правил.|Age 15 with a pass. Does that meet both requirements for 16+ entry?|No|Yes|Logical AND needs both conditions.
+Скидка действует до 12 лет. Ребёнку ровно 12. Какой билет?|Обычный|Льготный|Строго меньше 12 означает максимум 11 полных лет.|Child price applies under 12. Which ticket at 12?|Regular|Discounted|Under 12 excludes the boundary.
+Где обнулить общую сумму один раз?|Перед циклом|В начале каждого прохода|Сброс внутри цикла стирает предыдущий результат.|Where should you initialize a running sum?|Before the loop|At each iteration|Resetting inside loses prior contributions.
+В списке [7, 1, 9] какой элемент имеет индекс 1?|1|7|Индекс 0 принадлежит семёрке.|In [7, 1, 9] what is at index 1?|1|7|Index 0 belongs to 7.
+Как сложить минуты, а не номера дней?|Прибавлять data[i]|Прибавлять i|i указывает позицию, data[i] хранит минуты.|How do you add minutes instead of day positions?|Add data[i]|Add i|The index points to the stored value.
+Функция вернула число. Будет ли оно автоматически напечатано в программе?|Нет|Да|return отдаёт значение вызывающему коду. Для вывода нужна отдельная команда.|Does returning a number automatically print it in a program?|No|Yes|Return passes a value to the caller. Printing is separate.
+Сколько символов в "A B"?|3|2|Внутренний пробел занимает одно место.|How many characters in "A B"?|3|2|The inner space counts as one character.
+Как посчитать число подходящих оценок?|Добавлять 1 за совпадение|Складывать сами оценки|Количество совпадений и сумма баллов отвечают на разные вопросы.|How do you count qualifying scores?|Add one per match|Add the scores|A count measures how many qualify.
+Что произойдёт с итогом, если ни один элемент не пройдёт проверку?|Останется начальный ноль|Прибавится последний элемент|Команда внутри if выполнится только при истинном условии.|If no item passes, what happens to the total?|It stays zero|The last item gets added|The update only runs for a true condition.
+Какие позиции дадут две первые буквы?|0 и 1|1 и 2|Первая буква имеет индекс 0.|Which positions give the first two letters?|0 and 1|1 and 2|The first character has index 0.
+У строки a@b какой индекс имеет @?|1|2|Перед знаком один символ.|Where is @ in a@b?|1|2|One character precedes the separator.
+Как получить 17 из текста "12" и числа 5?|Сначала преобразовать "12" в число|Склеить две строки|Склейка даст текст 125.|How do you get 17 from "12" and 5?|Convert the text to a number first|Join two strings|Joining would give the text 125.
+Зачем искать @ вместо постоянной длины имени?|Имена имеют разную длину|Чтобы заменить буквы цифрами|Разделитель показывает границу в каждом адресе.|Why find @ instead of fixing the name length?|Names vary in length|To turn letters into numbers|The separator gives the boundary for each address.
+К [5, 2] добавили 9 в конец. Где теперь двойка?|На прежней позиции 1|В конце|Добавление в конец не сдвигает прежние элементы.|Append 9 to [5, 2]. Where is 2 now?|Still at index 1|At the end|Appending leaves earlier positions unchanged.
+После сортировки чисел по возрастанию что идёт раньше?|2|10|Сравниваются числовые значения.|After sorting numbers in ascending order, which comes first?|2|10|Compare numeric values.
+Сколько элементов в множестве из [1, 2, 1]?|2|3|Каждое значение хранится один раз.|How many items in a set built from [1, 2, 1]?|2|3|Each value occurs once.
+Все три времени равны 8. Какой разброс?|0|8|Максимум и минимум совпадают.|All three times equal 8. What is the spread?|0|8|Maximum and minimum are equal.
+Какой итог даст сумма пустой последовательности с начальным нулём?|0|1|Нечего прибавлять к начальному значению.|What is the sum of an empty sequence starting at zero?|0|1|There is nothing to add.
+Сколько чисел из [4, 5, 5] удовлетворяет условию >= 5?|2|0|Оба значения на границе подходят.|How many values in [4, 5, 5] satisfy >= 5?|2|0|Both boundary values count.
+Изменится ли число элементов при удвоении каждого?|Нет|Да, станет вдвое больше|Меняются значения, каждому элементу по-прежнему соответствует один результат.|Does doubling each item change the item count?|No|Yes, it doubles|One result still corresponds to each input.
+Что делать первым при удвоении баллов от 5?|Отобрать баллы|Удвоить все баллы|Иначе 3 превратится в 6 и ошибочно пройдёт проверку.|What comes first when doubling scores of 5 or more?|Filter scores|Double all scores|Otherwise 3 becomes 6 and qualifies by mistake.
+Как прочитать цену по ключу tea?|prices.get("tea")|prices.get(0)|В карте ищут по ключу, а не по позиции.|How do you read the price keyed by tea?|prices.get("tea")|prices.get(0)|Maps use keys for lookup.
+Добавляет ли getOrDefault отсутствующий ключ?|Нет|Да|Метод только возвращает запасное значение.|Does getOrDefault insert missing keys?|No|Yes|It just returns a fallback.
+Два вызова put с ключом tea. Сколько записей для tea?|Одна|Две|Повторная запись заменяет значение.|Two puts for tea. How many entries for tea?|One|Two|The latest value replaces the previous one.
+Для отсутствующего товара цена 0. Сколько стоят три порции?|0|3|Количество умножается на цену.|Missing items cost 0. What do three servings cost?|0|3|Multiply price by quantity.
+Что получит b при a, b = (7, 2)?|2|7|Имена получают элементы по порядку.|What is b after a, b = (7, 2)?|2|7|Names receive items in order.
+Как обратиться к текстовому ключу name?|user["name"]|user.name|Ключ словаря указывают в квадратных скобках.|How do you access the string key name?|user["name"]|user.name|Dictionary keys go in brackets.
+Где подставится значение переменной x?|f"{x}"|"{x}"|Префикс f включает вычисление выражений в скобках.|Which inserts x's value?|f"{x}"|"{x}"|The f prefix enables interpolation.
+Если name равно "Fox", что прочитает scores[name]?|Счёт Fox|Счёт игрока name|Без кавычек Python подставляет значение переменной.|If name is "Fox", what does scores[name] read?|The score for Fox|The score for name|An unquoted variable evaluates to its value.
+Поле объекта называется likes. Как прочитать его?|post.likes|post.Likes|Имена полей различают регистр.|Read the field called likes.|post.likes|post.Likes|Property names are case sensitive.
+Чему равно 0 ?? 10?|0|10|Замена срабатывает только для null или undefined.|What is 0 ?? 10?|0|10|Only null or undefined trigger this fallback.
+Что вернёт n => n * 2 при n = 3?|6|undefined|Выражение после стрелки возвращается неявно.|What does n => n * 2 return for 3?|6|undefined|The expression returns implicitly.
+Можно ли изменить поле объекта, объявленного через const?|Да|Нет|const запрещает переназначать переменную, но не замораживает объект.|Can you change a field of a const object?|Yes|No|A fixed binding does not freeze an object.
+После int b = a изменение b меняет a?|Нет|Да|Переменная b хранит копию.|After int b = a, does updating b affect a?|No|Yes|b holds a copy.
+После int& b = a что изменит b++?|Значение a|Только отдельную копию|Ссылка даёт второе имя той же переменной.|After int& b = a, what does b++ update?|The value of a|A separate copy|Both names refer to one variable.
+Как прочитать элемент с проверкой границ вектора?|a.at(1)|a[1]|at проверяет допустимость индекса.|Which access checks vector bounds?|a.at(1)|a[1]|at checks that the index is valid.
+При изменении через ссылку на a.at(0) где виден результат?|В первом элементе|Только в копии|Ссылка связана с элементом вектора.|Where is an update through a reference to a.at(0) visible?|In the first item|Only in a copy|The reference binds to the element.
+Можно ли перезаписать свойство анонимного объекта C#?|Нет|Да|Такие свойства доступны для чтения.|Can you overwrite an anonymous C# object's property?|No|Yes|Its properties are read-only.
+Что вернёт score ?? 5 при score = 0?|0|5|Ноль и null различаются.|What does score ?? 5 return for zero?|0|5|Zero differs from null.
+Какой тип у ключа Dictionary<string, int>?|string|int|Тип ключа указан первым.|What is the key type in Dictionary<string, int>?|string|int|The key type comes first.
+Что проверить перед чтением неизвестного ключа?|ContainsKey|Количество значений|Непустой словарь может не содержать нужного ключа.|What should you check before reading an unknown key?|ContainsKey|The item count|A nonempty dictionary can still lack the key.

@@ -15,6 +15,23 @@ class StorageTest {
     private final Clock clock=Clock.fixed(Instant.parse("2026-01-02T00:00:00Z"),ZoneOffset.UTC);
     private char[] sample(){return "test-only-secret".toCharArray();}
 
+    @Test void planSurvivesRestartAndRestoreWithoutAwardingLessons()throws Exception{
+        Path path=dir.resolve("planned.db"),copy=dir.resolve("plan-copy.db");
+        var db=new Database(path);
+        var auth=new UserDao(db,clock);
+        try(var vault=auth.register("M",sample(),false,false).vault()){
+            var dao=new StudyDao(db,vault);
+            assertNull(dao.plan());
+            var plan=new StudyPlan(1,1,14,LocalDate.of(2026,12,21));
+            dao.savePlan(plan);
+            assertEquals(plan,new StudyDao(new Database(path),vault).plan());
+            assertTrue(dao.progress().isEmpty());
+            db.backup(copy);
+            dao.savePlan(new StudyPlan(3,2,7,plan.start()));
+            db.restore(copy);
+            assertEquals(plan,dao.plan());
+        }
+    }
     @Test void persistentLock()throws Exception{
         var db=new Database(dir.resolve("test.db"));
         var auth=new UserDao(db,clock);
@@ -108,6 +125,7 @@ class StorageTest {
         dao.record(79,new Progress(1,1,"2026-12-20",true,false));
         try(var c=DriverManager.getConnection("jdbc:sqlite:"+path);var statement=c.createStatement()){
             statement.executeUpdate("DROP TABLE reviews");
+            statement.executeUpdate("DROP TABLE study_plan");
             statement.executeUpdate("DELETE FROM lessons WHERE id>=80");
         }
         var backup=dir.resolve("before.db");

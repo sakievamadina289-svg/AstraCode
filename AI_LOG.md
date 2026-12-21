@@ -141,3 +141,9 @@ Captured a completed project and inline feedback with ScreenCheck on a temporary
 The student requested line-by-line animation, changing variable values and plain-language explanations. Added a JavaFX playback window with a moving line marker, step snapshots, Navi explanations, output, pause, restart, reverse stepping and three speeds. Lesson and experiment examples use the selected inputs. Practice shows the authored solution. No arbitrary editor code is executed during playback. Compound expressions and library operations are represented at the example line level.
 
 TraceTest checked both interface languages across the course catalog, including the three workshop variants and basic parameters 0–8. Specific assertions cover loop state, branch skipping and C++ copy versus reference. ScreenCheck verified score 3 → 5, stepping back, playback at 2×, console output, reset and opening the solution after a mistake. The GIF is a capture of the temporary test account.
+
+## 2026-12-21 — Personalized first sign-in (2.0)
+
+The student requested language selection, self-placement and a time-based course plan. Existing accounts without a plan also enter setup. The optional local check suggests a level from three questions. It does not award credit. The selected level starts at chapter 1, 3 or 7. Plans use 7, 14 or 30 calendar days. Scheduled days and daily goals exclude earlier chapters and credit only actual lesson completions.
+
+Tested 45 course, level and duration combinations, prior backup restoration, persisting and restoring a plan, and the first and subsequent sign-in flows. ScreenCheck covers overriding the suggestion and cancelling a plan edit. A sizing issue on the first cards was corrected after inspecting test-account screenshots. The placement check is a simple recommendation, not a proficiency assessment.

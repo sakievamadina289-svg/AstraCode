@@ -251,3 +251,14 @@
 .walkChange {-fx-background-color:-soft;}
 .walkChange .walkValue {-fx-text-fill:-accent;-fx-font-weight:bold;}
 .walkthrough .walkName {-fx-text-fill:-dim;}
+
+#planSetup .planChoice {-fx-padding:12 19; -fx-background-radius:14;-fx-border-radius:14;-fx-alignment:center-left;}
+#planSetup .planChoice.picked {-fx-background-color:-soft;-fx-border-color:-accent;}
+#planSetup .planTick {-fx-text-fill:-accent;-fx-font-size:18px;-fx-font-weight:bold;}
+#planSetup .planBar {-fx-background-color:-accent;-fx-background-radius:3;}
+#planSetup .planEmpty {-fx-background-color:-line;-fx-background-radius:3;}
+#planSetup .planCode {-fx-background-color:#101b32;-fx-text-fill:#dbedff;-fx-padding:14 20;-fx-background-radius:14;-fx-font-family:Consolas;-fx-font-size:16px;}
+#planSetup .planRight {-fx-text-fill:#148360;-fx-border-color:#32ae87;}
+#planSetup .planWrong {-fx-text-fill:-bad;-fx-border-color:-bad;}
+#planSetup .progress-bar {-fx-pref-height:9;-fx-max-height:9;}
+#changePlan {-fx-text-fill:-accent;}

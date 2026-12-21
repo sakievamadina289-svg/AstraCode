@@ -25,6 +25,7 @@ class ScreenCheck {
         Platform.runLater(future);future.get(15,TimeUnit.SECONDS);
     }
     private Parent root(){return stage.getScene().getRoot();}
+    private void pressId(String id){((Button)root().lookup("#"+id)).fire();}
     private void click(String s){
         root().lookupAll(".button").stream().filter(n->n instanceof Button b&&s.equals(b.getText()))
             .map(n->(Button)n).findFirst().orElseThrow(()->new AssertionError("Missing: "+s)).fire();
@@ -113,7 +114,30 @@ class ScreenCheck {
                 fx(()->ready.set(root().lookup("#header")!=null));
                 if(ready.get())break;
             }
+            Thread.sleep(550);
             fx(()->{
+                assertNotNull(root().lookup("#planSetup"));
+                assertTrue(root().lookup("#planOption0").getLayoutBounds().getHeight()<=90);
+                assertTrue(root().lookup("#planNext").isDisabled());
+                pressId("planOption0");shot("plan-language");pressId("planNext");
+            });
+            Thread.sleep(470);
+            fx(()->{shot("plan-level");assertTrue(root().lookup("#planOption0").getLayoutBounds().getHeight()<=90);pressId("planQuiz");});
+            Thread.sleep(460);
+            fx(()->{
+                shot("plan-quiz");
+                for(int answer:new int[]{1,2,0}){pressId("planAnswer"+answer);pressId("planNext");}
+                assertTrue(root().lookup("#planOption2").getStyleClass().contains("picked"));
+                pressId("planOption0");pressId("planNext");
+            });
+            Thread.sleep(480);
+            fx(()->{pressId("planOption1");shot("plan-time");pressId("planNext");});
+            Thread.sleep(500);
+            fx(()->{
+                shot("plan-summary");pressId("planNext");
+                assertNull(root().lookup("#planSetup"));
+                pressId("changePlan");pressId("planOption1");pressId("cancelPlan");
+                assertTrue(((Button)root().lookup("#changePlan")).getText().startsWith("Java "));
                 root().applyCss();root().layout();
                 preview=new MotionPreview(root().lookup("#destinations"));
                 if(Boolean.getBoolean("demo.tabs"))preview.start();
@@ -375,7 +399,7 @@ class ScreenCheck {
                 fx(()->ready.set(root().lookup("#header")!=null));
                 if(ready.get())break;
             }
-            fx(()->{click("EN");click("☀");shot("english-home");click("Lessons");((Button)root().lookup("#unit5")).fire();click("Project");});
+            fx(()->{assertNull(root().lookup("#planSetup"));click("EN");click("☀");shot("english-home");click("Lessons");((Button)root().lookup("#unit5")).fire();click("Project");});
             Thread.sleep(410);
             fx(()->{
                 shot("english-project");

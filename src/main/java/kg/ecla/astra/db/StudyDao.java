@@ -10,6 +10,18 @@ public final class StudyDao {
     private final Vault vault;
     public StudyDao(Database db,Vault vault){this.db=db;this.vault=vault;}
 
+    public StudyPlan plan()throws Exception{
+        try(var c=db.open();var p=c.prepareStatement("SELECT course,level,days,started FROM study_plan WHERE user_id=1");var rows=p.executeQuery()){
+            if(!rows.next())return null;
+            return new StudyPlan(rows.getInt(1),rows.getInt(2),rows.getInt(3),LocalDate.parse(rows.getString(4)));
+        }
+    }
+    public void savePlan(StudyPlan plan)throws Exception{
+        try(var c=db.open();var p=c.prepareStatement("INSERT OR REPLACE INTO study_plan(user_id,course,level,days,started) VALUES(1,?,?,?,?)")){
+            p.setInt(1,plan.course());p.setInt(2,plan.level());p.setInt(3,plan.days());p.setString(4,plan.start().toString());
+            p.executeUpdate();
+        }
+    }
     public List<Note> notes()throws Exception{
         var result=new ArrayList<Note>();
         String sql="SELECT n.*,l.language FROM notes n JOIN lessons l ON n.lesson_id=l.id WHERE n.user_id=1 ORDER BY updated DESC,n.id DESC";

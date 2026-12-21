@@ -157,3 +157,18 @@
 .securityText .glyph {-fx-stroke-width:1.35;}
  .hero,.dark .hero {-fx-padding:12 34;-fx-min-height:235;-fx-pref-height:245;}
 .heroCopy .description {-fx-max-width:395;}
+
+.header {-fx-padding:9 14;}
+.header .button {-fx-padding:8 7;}
+.studioEditor {-fx-background-color:#10172b;-fx-padding:12 10;}
+.studioEditor #source,.studioEditor #source .scroll-pane,.studioEditor #source .content,.studioEditor #source .viewport {
+    -fx-background-color:transparent;-fx-border-color:transparent;
+    -fx-padding:0;-fx-border-width:0;-fx-background-insets:0;
+}
+.studioEditor #source,.studioEditor .numbers {
+    -fx-font:16px "Consolas";-fx-text-fill:#eef1ff;-fx-highlight-fill:#445797;-fx-highlight-text-fill:white;-fx-line-spacing:0;
+}
+.studioEditor .numbers {-fx-fill:#8898bf;-fx-text-fill:#8898bf;-fx-padding:0 10 0 0;-fx-alignment:top-right;-fx-text-alignment:right;}
+#inputExample {-fx-padding:3 7;-fx-text-fill:-accent;}
+#console,#stdin {-fx-font:14px "Consolas";-fx-padding:3;}
+#naviMessage {-fx-font-size:14px;}

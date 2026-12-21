@@ -103,8 +103,11 @@ public final class Workshop {
         };
     }
     public String runnable(){
-        String body=example();
-        if(py||lang==2)return body;
+        return wrap(lesson,example());
+    }
+    public static String wrap(Lesson lesson,String body){
+        int lang=lesson.course();
+        if(lang==1||lang==2)return body;
         String method="";
         if(lesson.topic()==12){
             int end=body.indexOf("}\n")+2;

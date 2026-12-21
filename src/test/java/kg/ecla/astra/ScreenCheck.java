@@ -44,6 +44,21 @@ class ScreenCheck {
         pane.getButtonTypes().stream().filter(t->t.getButtonData()==ButtonBar.ButtonData.OK_DONE)
             .findFirst().ifPresent(t->((Button)pane.lookupButton(t)).fire());
     }
+    private void approveTestDialog(){
+        var pane=(DialogPane)javafx.stage.Window.getWindows().stream()
+            .filter(w->w.isShowing()&&w.getScene().getRoot() instanceof DialogPane)
+            .findFirst().orElseThrow().getScene().getRoot();
+        ((Button)pane.lookupButton(ButtonType.OK)).fire();
+    }
+    private void awaitCode()throws Exception{
+        for(int i=0;i<200;i++){
+            var ready=new java.util.concurrent.atomic.AtomicBoolean();
+            fx(()->ready.set(!root().lookup("#runCode").isDisabled()));
+            if(ready.get())return;
+            Thread.sleep(100);
+        }
+        fail("Runner did not finish");
+    }
     private void clickEye(){
         var field=root().lookup("#revealed");
         boolean before=field.isVisible();
@@ -153,7 +168,37 @@ class ScreenCheck {
             fx(()->{click("6");click("Check");click("Trace with Navi");});
             fx(()->{shot("english-practice");click("Notes");});
             fx(()->{((TableView<?>)root().lookup(".table-view")).getSelectionModel().select(0);shot("english-notes");click("Progress");});
-            fx(()->{shot("english-progress");click("M");shot("english-profile");click("Sign out");shot("english-login");});
+            fx(()->{shot("english-progress");click("Lessons");click("Edit code");});
+            fx(()->{
+                assertTrue(((TextArea)root().lookup("#source")).getText().contains("class Main"));
+                ((ComboBox<?>)root().lookup("#studioLanguage")).getSelectionModel().select(1);
+                click("Example");
+                assertEquals("40",((TextArea)root().lookup("#stdin")).getText());
+                ((TextArea)root().lookup("#stdin")).clear();
+                ((TextArea)root().lookup("#source")).setText("score = 3\nscore += 2\nprint(score / 0)");
+                Platform.runLater(this::approveTestDialog);
+                click("Run");
+            });
+            awaitCode();
+            fx(()->{
+                assertTrue(((Label)root().lookup("#naviMessage")).getText().contains("divisor"));
+                ((Button)root().lookup("#errorLine")).fire();
+                var source=(TextArea)root().lookup("#source");
+                assertEquals("print(score / 0)",source.getSelectedText());
+                shot("english-editor");
+                click("RU");click("☾");
+                shot("editor");
+                click("EN");click("☀");
+                source=(TextArea)root().lookup("#source");
+                source.setText("print(int(input()) + 2)");
+                ((TextArea)root().lookup("#stdin")).setText("40");
+                click("Run");
+            });
+            awaitCode();
+            fx(()->{
+                assertEquals("42",((TextArea)root().lookup("#console")).getText().strip());
+                click("M");shot("english-profile");Platform.runLater(this::approveTestDialog);click("Sign out");shot("english-login");
+            });
         }finally{
             fx(()->{try{stage.close();app.stop();}catch(Exception e){throw new AssertionError(e);}});
             Platform.exit();

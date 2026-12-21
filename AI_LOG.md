@@ -63,3 +63,13 @@ Kept original lesson IDs so notes and progress still refer to their original les
 Verified all 195 guided examples in batches with javac/java, Python, Node.js, g++ and the Windows C# compiler. Each result matched the model. Seven model and storage tests plus the JavaFX screen test passed, including original backup restoration, the first program, a wrong prediction, checkout and the final quiz. The student still needs to try the courses personally.
 
 The same session also produced a separate set of 20 self-study exercises and the 1.1.0 Windows installer. The nine guide pages were rendered and inspected. An isolated Windows installation without a preinstalled JDK remains a separate release check.
+
+## December 20–21, 2026 — Local compiler and interpreter integration
+
+OpenAI. (2026, December 21). *Codex* (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Add an editor for writing and running programs in all five course languages. Have Navi explain errors in beginner-friendly terms.
+
+The assistant implemented explicit local execution with JDK source mode, Python, Node.js, g++ and the Windows .NET Framework compiler. The app supplies standard input, caps captured output, uses timeouts and supports manual cancellation. This is for trusted code only. No remote AI service is used. Navi maps recognized diagnostics to bilingual guidance and can select the reported source line.
+
+The initial implementation lost Cyrillic C# output to the Windows code page. A separate UTF-8 console host corrected this. The first editor screenshot also showed unreadable light text on a light viewport, fixed by styling the nested scroll pane. RunnerCheck tested five toolchains, input, Cyrillic text, errors, stop, timeout and output limit. ScreenCheck tested a lesson handoff, a Python error, line selection and a successful retry. StorageTest passed independently. Student review and a clean Windows installer test remain separate.

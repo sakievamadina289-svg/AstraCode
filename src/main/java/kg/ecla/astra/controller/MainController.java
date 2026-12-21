@@ -21,6 +21,7 @@ public class MainController {
     @FXML private VBox content;
     @FXML private ScrollPane scroll;
     private App app;
+    private Studio studio;
     private Database db;
     private StudyDao dao;
     private String name;
@@ -37,6 +38,11 @@ public class MainController {
 
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
         this.app=app;this.db=db;this.dao=dao;this.name=name;
+        studio=new Studio(app,()->attempt(this::render));
+        app.window().setOnCloseRequest(e->{
+            if(studio.unsaved()&&!confirm(app,t("Закрыть приложение и потерять несохранённый код?","Close and discard unsaved code?"))){e.consume();return;}
+            studio.clear();
+        });
         progress=dao.progress();
         id=progress.keySet().stream().findFirst().orElse(Lesson.key(0,0));
         parameter=lesson().parameter();
@@ -59,23 +65,23 @@ public class MainController {
         var b=new Button(title);b.getStyleClass().add(style);b.setMinWidth(Region.USE_PREF_SIZE);
         b.setOnAction(e->attempt(action));return b;
     }
-    private void go(int page)throws Exception{this.page=page;render();scroll.setVvalue(0);}
+    private void go(int page)throws Exception{if(this.page==5&&page!=5)studio.cancel();this.page=page;render();scroll.setVvalue(0);}
     private void render()throws Exception{
         var brand=button("AstraCode","brand",()->go(0));
         brand.setGraphic(picture("concept-"+app.mark(),35));brand.setGraphicTextGap(10);
         header.getChildren().setAll(brand,gap());
         String[] tabs={t("Главная","Home"),t("Уроки","Lessons"),t("Заметки","Notes"),t("Статистика","Progress")};
-        for(int i=0;i<tabs.length;i++){
-            int index=i;
-            var nav=button(tabs[i],page==i?"selected":"plain",()->go(index));
-            nav.setGraphic(navigationIcon(i));nav.setGraphicTextGap(8);
+        for(int index:new int[]{0,1,5,2,3}){
+            var nav=button(index==5?t("Редактор","Editor"):tabs[index],page==index?"selected":"plain",()->go(index));
+            nav.setGraphic(navigationIcon(index));nav.setGraphicTextGap(6);
+            if(index==5)nav.setId("openEditor");
             header.getChildren().add(nav);
         }
         header.getChildren().addAll(gap(),button(app.english?"RU":"EN","plain",()->{
             app.english=!app.english;app.preferences();render();
         }),button(app.dark?"☀":"☾","plain",()->{app.dark=!app.dark;app.preferences();render();}),
             button(name.substring(0,name.offsetByCodePoints(0,1)).toUpperCase(Locale.ROOT),"avatar",()->go(4)));
-        Node panel=switch(page){case 1->study();case 2->notebook();case 3->stats();case 4->profile();default->home();};
+        Node panel=switch(page){case 1->study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();default->home();};
         content.getChildren().setAll(panel);
     }
     private void update(Progress p)throws Exception{
@@ -199,12 +205,18 @@ public class MainController {
         var tabs=row();
         String[] titles={t("Теория","Theory"),t("Эксперимент","Experiment"),l.project()?t("Проект","Project"):t("Практика","Practice")};
         for(int i=0;i<3;i++){int m=i;tabs.getChildren().add(button(titles[i],tab==i?"selected":"plain",()->mode(m)));}
+        var launch=button(t("В редактор","Edit code"),"outline",()->{
+            String program=l.workshop()?(tab==2?l.lab(0).runnable():lab.runnable()):
+                Workshop.wrap(l,l.code(tab==2,tab==1?parameter:l.parameter()));
+            if(studio.example(l.course(),program))go(5);
+        });
+        launch.setId("lessonEditor");
         var right=l.workshop()?lab.panel(l,tab,()->attempt(this::render),m->attempt(()->mode(m)),
             ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l))):switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
         var editor=l.workshop()?lab.editor(l,tab):code(l);editor.setPrefWidth(480);editor.setMinWidth(300);right.setPrefWidth(440);right.setMinWidth(300);
         var split=row(expand(editor),expand(right));split.setAlignment(Pos.TOP_LEFT);split.setSpacing(18);
         var v=box("workspace",top,label(l.title(),"title"),label(l.workshop()?lab.goal():l.question(),"muted"),tabs,split,
-            row(button("‹  "+t("К курсам","Courses"),"plain",()->go(0)),gap(),
+            row(button("‹  "+t("К курсам","Courses"),"plain",()->go(0)),gap(),launch,gap(),
             button(l.position()<Lesson.SIZE-1?t("Далее  →","Next  →"):t("Статистика  →","Progress  →"),"plain",()->{if(l.position()<Lesson.SIZE-1)open(Lesson.key(l.course(),l.position()+1));else go(3);})));
         v.setMinWidth(0);
         var layout=new HBox(side,expand(v));layout.setAlignment(Pos.TOP_LEFT);layout.setMaxWidth(1450);
@@ -424,12 +436,16 @@ public class MainController {
             if(file!=null){db.backup(file.toPath());status.setText(t("Копия сохранена","Backup saved"));}
         });
         var restore=button(t("Восстановить","Restore"),"outline",()->{if(Ui.restore(app))logout();});
-        return frame(row(label(t("Профиль","Profile"),"title"),gap(),button(t("Выйти","Sign out"),"outline",this::logout)),
+        return frame(row(label(t("Профиль","Profile"),"title"),gap(),button(t("Выйти","Sign out"), "outline",()->{
+                if(!studio.unsaved()||confirm(app,t("Выйти и потерять несохранённый код?","Sign out and discard unsaved code?")))logout();
+            })),
             settings,box("card",label(t("Резервные копии","Backups"),"heading"),
             label(t("Копия содержит все данные. Для доступа к заметкам нужен исходный пароль. Его нельзя восстановить.",
             "The backup includes all data. You need the original password to read notes. It cannot be recovered."),"muted"),row(backup,restore)),status);
     }
     private void logout()throws Exception{
+        studio.clear();
+        app.window().setOnCloseRequest(null);
         app.window().getScene().setOnKeyPressed(null);
         content.getChildren().clear();header.getChildren().clear();progress.clear();name=null;dao=null;
         app.logout();

@@ -48,6 +48,7 @@ final class Ui {
 
     static Node navigationIcon(int index){
         return glyph(switch(index){
+            case 5 -> "M6 5L1 10L6 15M14 5L19 10L14 15M12 2L8 18";
             case 0 -> "M2 8L10 1L18 8V18H12V12H8V18H2Z";
             case 1 -> "M10 5Q6 2 1 3V16Q6 15 10 18Q14 15 19 16V3Q14 2 10 5V18";
             case 2 -> "M4 2H16Q18 2 18 4V16Q18 18 16 18H4ZM1 6H6M1 10H6M1 14H6M9 7H14M9 11H13";

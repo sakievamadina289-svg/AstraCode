@@ -98,6 +98,7 @@ final class WorkshopPanel {
         content.getChildren().addAll(expand(check),feedback);
         return content;
     }
+    String runnable(){return unit.runnable();}
     String goal(){return unit.goal();}
     VBox editor(Lesson lesson,int tab){
         draw(tab==2?unit.code(entries):unit.example());

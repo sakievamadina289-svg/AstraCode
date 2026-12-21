@@ -89,3 +89,9 @@ Prompt summary — Improve the editor with VS Code-style highlighting and comple
 Replaced the plain code field with RichTextFX, using a local scanner, keyword and method sets, snippets and current-file identifiers. Kept Navi line selection, drafts, file operations and the existing runners. Completion does not perform whole-project semantic analysis. The first RichTextFX dependency (0.11.5) failed at runtime because a JavaFX 25 text method was final. Switched to 0.11.8 and repeated the screen test. Maven dependency licenses are bundled in editor-licenses.txt.
 
 Verified token categories, comments, quoted strings, local names and typical completions for all five languages. ScreenCheck exercised automatic opening, Escape, Ctrl + Space, arrow keys, Tab, paired quotes, error selection and Ctrl + Enter. The four runner tests and seven storage and lesson tests also passed. Updated the ten-page guide and Russian walkthrough. Student review is still pending.
+
+## 2026-12-21 — Navi coaching and practice
+
+Prompt summary — Combine local chat and guided explanations, support independent reasoning, keep all courses accessible and provide low-key rewards. The student approved the optional local model download.
+
+Codex implemented a local llama.cpp adapter, temporary prompt cleanup, bilingual guidance, traces, drills and first-solve metrics. The first live test exposed suppressed output with --log-disable. Removed that switch and verified a Russian explanation for the score/scor mismatch in Python. AI can make mistakes or reveal answers despite the prompt. Deterministic hints work separately. Checked frames and outputs across 390 workshop variants, scoring, storage and all five runners. Student review pending.

@@ -11,7 +11,7 @@ for face,suffix in [('UI',''),('Bold','b')]:
 navy,blue,grey='#101F3C','#2652BF','#435570'
 pages=[
 ('login','Your first sign-in',[
-('Install on Windows','Run AstraCode-1.4.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
+('Install on Windows','Run AstraCode-1.5.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
 ('Create one local profile','Choose EN for English. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
 ('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
 ('home','Choose a course',[
@@ -20,7 +20,7 @@ pages=[
 ('Adjust your workspace','Use EN or RU to switch languages and the moon or sun to change the theme. The app remembers these preferences after sign-in. All lessons work offline.')]),
 ('lesson','Follow the code',[
 ('Read the example','The left menu lists courses and topics. In Theory, read the code beside the explanation. These are prepared teaching examples. Choose Edit code to load an example in the Editor.'),
-('Trace each step','In Variables, Conditions or Loops, choose Step through. The highlighted line is the current instruction. Read the value below the code. Use Next to advance, the left arrow to go back and Reset to start again.'),
+('Trace each step','Choose From scratch. Select any line in the complete example to see what it does. Predict the output, then select Show values to inspect the changes. With Navi asks you to write the statements in the style of the example.'),
 ('Keep a useful lesson','Select the star to bookmark the current lesson. Open Home to find it under Bookmarks. Select the star again to remove it. Use Note to write a question about this lesson.')]),
 ('lab','Change one value',[
 ('Try the score example','Choose Experiment in Variables. A player starts with three points. Use the plus and minus buttons to adjust the bonus. Watch the number in the second line change.'),
@@ -29,7 +29,7 @@ pages=[
 ('practice','Check your reasoning',[
 ('Make a prediction','In Variables, practice changes the starting numbers. Read the code again. Click one of three answers and choose Check, or use the number keys 1–3 and press Enter.'),
 ('Work through a mistake','Choose Ask Navi. Try the question first, then request a hint. Use Step through to inspect the solved example or Drill to fix a typo and rebuild multiline examples.'),
-('Continue','After a correct answer read the calculation, then select Next. Solving the same exercise again adds an attempt. It does not count as a second completed lesson.')]),
+('Continue','Choose Write it myself and go to step 3. Write a full program with the given data. Run only trusted code. The check compares output for that case. Try another input yourself. Drafts last until sign-out.')]),
 ('project','Build a mini-project',[
 ('Pick a stage','Select the stage menu in Lessons. Each fourth unit is a guided project. Open Checkout in Basics. Use Experiment to compare the three sets of prices and quantities.'),
 ('Complete the program','Select Project. Enter the missing operators or names in number order. The code updates as you type. Predict the output without quotes. Select Check. Navi offers a hint. The checker expects the specific fragments used in this example.'),

@@ -137,7 +137,49 @@ class ScreenCheck {
                 assertNotNull(root().lookup(".activeLine"));
                 shot("feedback");
                 click("8");click("Проверить");assertNull(root().lookup("#feedback"));
-                shot("exercise");click("Заметки");
+                shot("exercise");click("Написать самостоятельно");
+            });
+            fx(()->{
+                ((Button)root().lookup("#readLine3")).fire();
+                click("Показать значения");
+                shot("writing");
+                ((Button)root().lookup("#writePhase1")).fire();
+            });
+            Thread.sleep(250);
+            fx(()->{
+                shot("writing-guided");
+                ((TextField)root().lookup("#writeLine")).setText("int score = 6");
+                ((Button)root().lookup("#lineCheck")).fire();
+                assertNotNull(root().lookup("#writeLine"));
+                for(String s:new String[]{"int score = 6;","score += 2;","System.out.println(score);"}){
+                    ((TextField)root().lookup("#writeLine")).setText(s);
+
+                    ((Button)root().lookup("#lineCheck")).fire();
+                }
+                click("Начать с нуля →");
+            });
+            fx(()->{
+                var code=(CodeArea)root().lookup("#source");
+                assertTrue(code.getText().isEmpty());
+                code.replaceText("public class Main {\n    public static void main(String[] args) {\n        int points = 6;\n        points = points + 5;\n        System.out.println(points);\n    }\n}");
+                Platform.runLater(this::approveTestDialog);
+                ((Button)root().lookup("#writeRun")).fire();
+            });
+            for(int i=0;i<180;i++){
+                Thread.sleep(100);
+                var done=new java.util.concurrent.atomic.AtomicBoolean();
+                fx(()->done.set(!root().lookup("#writeRun").isDisabled()));
+                if(done.get())break;
+            }
+            fx(()->{
+                assertEquals("11",((TextArea)root().lookup("#writeConsole")).getText().strip());
+                shot("writing-blank");
+                ((Button)root().lookup("#writePhase0")).fire();
+                ((Button)root().lookup("#writePhase2")).fire();
+                var code=(CodeArea)root().lookup("#source");
+                assertTrue(code.getText().contains("points"));
+                code.clear();
+                click("Заметки");
             });
             fx(()->{Platform.runLater(()->fillDialog("Loops","A counter starts at zero."));click("+ Создать");});
             fx(()->{
@@ -183,6 +225,17 @@ class ScreenCheck {
                 ((Button)root().lookup("#checkLab")).fire();
                 assertNotNull(root().lookup(".good"));
                 shot("final-project");
+                click("From scratch");
+                ((Button)root().lookup("#readLine5")).fire();
+                click("Show values");
+            });
+            Thread.sleep(250);
+            fx(()->{
+                shot("writing-final");
+                click("‹  Lesson");
+            });
+            fx(()->{
+                root().applyCss();root().layout();
                 ((ComboBox<?>)root().lookup("#module")).getSelectionModel().select(0);
                 ((Button)root().lookup("#unit2")).fire();
             });

@@ -48,7 +48,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Coach. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Writing. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
@@ -93,3 +93,15 @@ Use Ask in Editor or the lesson chat. The local process sees the first 1,450 cha
 Run .\mvnw.cmd "-Dtest=CoachCheck" test to exercise the local model.
 
 [Lesson coach](docs/coach.png) and [sample live response](docs/live-chat.png). Use the Maven properties -Dtest=ScreenCheck and -Dnavi.live=true to include the local editor chat in the UI test.
+
+## From scratch in 1.5
+
+Choose Lessons → From scratch in any of the 80 units.
+
+1. Select a line of the complete program and explain why it exists. Predict the output before choosing Show values. Prepared examples include loop updates and skipped branches.
+2. With Navi changes the inputs. Type one statement at a time. The checker expects the example's tokens. The app supplies indentation, closing braces and entry points.
+3. Write a complete program for the displayed case in an empty editor. Use the given values directly. Run only trusted programs. The check compares the trimmed console output for that case and accepts alternative implementations. It cannot detect hard-coded answers. Successful runs count toward the same lesson. Changing stages preserves drafts in memory until sign-out. Copy code you want to keep before leaving.
+
+[Walkthrough](docs/writing.png) · [Guided entry](docs/writing-guided.png) · [Independent run](docs/writing-blank.png)
+
+WritingLessonTest checks both languages of instruction. Run .\mvnw.cmd "-Dtest=WritingCheck" test on Windows with all five toolchains to execute the 80 independent examples.

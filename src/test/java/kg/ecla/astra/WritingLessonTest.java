@@ -35,7 +35,7 @@ class WritingLessonTest {
         }
     }
     @Test void spacesInTextMatter(){
-        var text=new WritingLesson(new Lesson(Lesson.key(1,13),false),2);
+        var text=new WritingLesson(new Lesson(Lesson.key(1,15),false),2);
         assertFalse(text.exercises().getFirst().matches("word = \"AB\""));
         assertTrue(text.exercises().getFirst().matches("word=\"A B\""));
     }

@@ -60,7 +60,7 @@ final class Coach {
             label(c.t("Какая строка вызывает сомнения? Что ты ожидаешь увидеть после её выполнения?",
                 "Which line is confusing? What do you expect after it runs?"),"body")));
         c.chat();
-        c.stage.show();c.input.requestFocus();
+        c.stage.show();Motion.reveal(c.content,app.motion);c.input.requestFocus();
     }
     private void chat(){
         content.getChildren().add(messages);
@@ -119,7 +119,9 @@ final class Coach {
         for(int i=0;i<3;i++){
             int index=i;
             var b=c.action(names[i],"plain",()->{
+                int previous=area.getChildren().isEmpty()?index:panes.indexOf(area.getChildren().getFirst());
                 area.getChildren().setAll(panes.get(index));
+                Motion.page(panes.get(index),index-previous,app.motion);
                 controls.getChildren().forEach(node->node.getStyleClass().remove("selected"));
                 controls.getChildren().get(index).getStyleClass().add("selected");
             });
@@ -132,14 +134,17 @@ final class Coach {
         help.getChildren().addAll(prompt,c.code(draft,-1));
         var clue=c.action(c.t("Дай подсказку","Give me a hint"),"selected",()->{});
         var reveal=c.action(c.t("Показать решение","Show solution"),"outline",()->{
-            help.getChildren().setAll(prompt,c.code(example,-1),label(tip,"body"),label(frames.getLast().detail(),"good"));
+            var output=label(frames.getLast().detail(),"good");
+            var solved=c.code(example,-1);
+            help.getChildren().setAll(prompt,solved,label(tip,"body"),output);
+            Motion.reveal(solved,app.motion);Motion.reveal(output,app.motion);
         });
-        clue.setOnAction(e->{help.getChildren().remove(clue);help.getChildren().addAll(label(tip,"inset"),reveal);});
+        clue.setOnAction(e->{help.getChildren().remove(clue);help.getChildren().addAll(label(tip,"inset"),reveal);Motion.reveal(help,app.motion);});
         help.getChildren().add(clue);
         c.trace(trace,example,frames,-1);
         c.drill(drill,example);
         c.content.getChildren().addAll(controls,area);
-        c.chat();c.stage.show();
+        c.chat();c.stage.show();Motion.reveal(c.content,app.motion);
     }
     private VBox code(String source,int current){
         var result=box("editor");result.setSpacing(1);
@@ -165,6 +170,8 @@ final class Coach {
         next.setId("coachNext");
         area.getChildren().setAll(row(label((index+1)+" / "+frames.size(),"tag"),gap(),back,next),
             label(frame.detail(),"inset"),code(example,frame.line()));
+        Motion.reveal(area.getChildren().get(1),app.motion);
+        Motion.reveal(area.getChildren().getLast().lookup(".activeLine"),app.motion);
     }
 
     private void drill(VBox pane,String program){
@@ -175,12 +182,14 @@ final class Coach {
         var feedback=label("","body");
         var check=action(t("Проверить","Check"),"primary",()->{
             if(!repair.getText().strip().equals(last)){
+                Motion.shake(repair,app.motion);Motion.answer(feedback,false,app.motion);
                 feedback.setText(t("Как в этом языке называется команда вывода? Сохрани всё остальное.",
                     "What is the output command in this language? Keep the rest unchanged."));return;
             }
             cat.celebrate();
             pane.getChildren().setAll(label(t("Верно! Теперь команда вывода записана правильно.",
                 "Correct! The output statement is fixed."),"good"));
+            Motion.answer((Label)pane.getChildren().getFirst(),true,app.motion);
             if(lines.size()>1)order(pane,lines);
         });
         pane.getChildren().setAll(label(t("Исправь опечатку в команде вывода. Остальную строку сохрани как есть.",
@@ -199,10 +208,11 @@ final class Coach {
             var b=action(s,"outline",()->{});
             b.setOnAction(e->{
                 if(!s.equals(lines.get(picked.size()))){
+                    Motion.shake(b,app.motion);
                     message.setText(t("В примере здесь другая строка. Какие данные нужны для этого шага?",
                         "The example has a different line here. Which values do you need first?"));return;
                 }
-                picked.add(s);pool.getChildren().remove(b);built.getChildren().add(label(s,"body"));message.setText("");
+                picked.add(s);pool.getChildren().remove(b);built.getChildren().add(label(s,"body"));Motion.reveal(built.getChildren().getLast(),app.motion);message.setText("");
                 if(picked.size()==lines.size()){cat.celebrate();message.setText(t("Код собран!","Program complete!"));}
             });
             pool.getChildren().add(b);

@@ -203,3 +203,16 @@
 
 .card.currentStage {-fx-border-color:-accent;}
 #coursePath {-fx-padding:10 13;}
+
+.label.positive,.label.retry {-fx-background-radius:14;-fx-padding:14 17;-fx-font-size:15px;-fx-line-spacing:3;}
+.label.positive {-fx-background-color:#e3f7ee;-fx-text-fill:#115640;}
+.label.retry {-fx-background-color:#fff0e5;-fx-text-fill:#8a3815;}
+.dark .label.positive {-fx-background-color:#102d25;-fx-text-fill:#a3f4d5;}
+.dark .label.retry {-fx-background-color:#301f18;-fx-text-fill:#ffc19d;}
+#motionPreference {-fx-text-fill:-ink;}
+
+.button.lessonTab {-fx-padding:7 9;}
+.lessonTab .stepDot {-fx-background-radius:15;-fx-background-color:-soft;-fx-text-fill:-dim;
+    -fx-alignment:center;-fx-font-size:12;-fx-font-weight:bold;-fx-min-width:22;-fx-min-height:22;}
+.lessonTab.selected .stepDot {-fx-background-color:-accent;-fx-text-fill:-paper;}
+.sidebar .progress-bar {-fx-pref-height:6;}

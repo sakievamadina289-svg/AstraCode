@@ -10,7 +10,7 @@ class MilestonesTest {
     @Test void countsFirstSolvesAndPrioritizesUnresolvedMistakes(){
         var day=LocalDate.of(2026,12,20);
         var history=Map.of(
-            Lesson.key(0,3),new Progress(4,3,day.toString(),false,false),
+            Lesson.key(0,4),new Progress(4,3,day.toString(),false,false),
             0,new Progress(3,1,day.toString(),true,true),
             1,new Progress(1,1,day.minusDays(1).toString(),false,false),
             2,new Progress(4,0,null,false,true));

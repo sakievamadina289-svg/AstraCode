@@ -6,19 +6,29 @@ import java.util.ArrayList;
 /** Keep legacy IDs stable even when a new lesson precedes an existing one. */
 public record Lesson(int id,boolean en) {
     public static final List<String> LANGUAGES=List.of("Java","Python","JavaScript","C++","C#");
-    private static final List<Integer> ORDER=List.of(3,0,4,5, 6,1,7,8, 2,9,10,11, 12,13,14,15);
+    private static final List<Integer> ORDER=List.of(
+        3,0,4,6,5,  1,7,8,  2,9,10,11,  12,14,15,  13,16,17,18,19,
+        20,21,22,23,  24,25,26,27,  28,29,30,31);
+    private static final int[] BOUNDS={0,5,8,12,15,20,24,28,32};
+    public static final int STAGES=BOUNDS.length-1;
+    public static int start(int stage){return BOUNDS[stage];}
+    public int stage(){
+        int index=0;
+        while(position()>=start(index+1))index++;
+        return index;
+    }
     public static final int SIZE=32, TOTAL=SIZE*LANGUAGES.size(), LEGACY=15, ORIGINAL=80;
     public boolean advanced(){return id>=ORIGINAL;}
     public Lesson {if(id<0||id>=TOTAL)throw new IllegalArgumentException("Unknown lesson");}
     public int course(){return advanced()?(id-ORIGINAL)/16:id<LEGACY?id/3:(id-LEGACY)/13;}
     public int topic(){return advanced()?16+(id-ORIGINAL)%16:id<LEGACY?id%3:3+(id-LEGACY)%13;}
-    public int position(){return advanced()?topic():ORDER.indexOf(topic());}
+    public int position(){return ORDER.indexOf(topic());}
     public boolean workshop(){return id>=LEGACY;}
-    public boolean project(){return position()%4==3;}
+    public boolean project(){return position()+1==start(stage()+1);}
     public static int key(int course,int position){
         if(course<0||course>=LANGUAGES.size()||position<0||position>=SIZE)throw new IllegalArgumentException();
-        if(position>=16)return ORIGINAL+course*16+position-16;
         int topic=ORDER.get(position);
+        if(topic>=16)return ORIGINAL+course*16+topic-16;
         return topic<3?course*3+topic:LEGACY+course*13+topic-3;
     }
     public static int ordered(int index){return key(index/SIZE,index%SIZE);}

@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Run explicitly with -Dtest=ScreenCheck on a graphical Windows desktop. */
 class ScreenCheck {
     Stage stage;
+    MotionPreview preview;
     App app;
     @TempDir Path dir;
     private void fx(Runnable action)throws Exception{
@@ -92,7 +93,28 @@ class ScreenCheck {
                 if(ready.get())break;
             }
             fx(()->{shot("home");click("☾");shot("dark-home");click("☀");click("Уроки");});
+            Thread.sleep(410);
             fx(()->{shot("intro");
+                assertEquals(6,app.mark());
+                click("Эксперимент");
+                assertTrue(root().lookup("#lessonBody").getTranslateX()>0);
+            });
+            Thread.sleep(550);
+            fx(()->{
+                assertEquals(0.0,root().lookup("#lessonBody").getTranslateX(),0.01);
+                var guess=(TextField)root().lookup("#predictOutput");
+                guess.setText("Hi");click("Проверить");
+                assertNotNull(root().lookup(".positive"));
+                if(Boolean.getBoolean("demo.motion")){
+                    preview=new MotionPreview(root().lookup("#lessonBody .card"));
+                    preview.start();
+                }
+            });
+            Thread.sleep(760);
+            fx(()->{
+                if(preview!=null)preview.save();
+                shot("check-success");
+                click("Теория");
                 ((Button)root().lookup("#lessonCoach")).fire();
                 var owner=stage;
                 stage=(Stage)javafx.stage.Window.getWindows().stream().filter(w->w instanceof Stage s&&s.getOwner()==owner).findFirst().orElseThrow();
@@ -115,7 +137,7 @@ class ScreenCheck {
                 ((TextField)root().lookup("#part1")).setText("Navi");
                 ((Button)root().lookup("#checkLab")).fire();
                 assertNotNull(root().lookup(".good"));
-                ((Button)root().lookup("#unit4")).fire();click("Проект");
+                ((Button)root().lookup("#unit5")).fire();click("Проект");
             });
             fx(()->{
                 int i=0;
@@ -125,20 +147,32 @@ class ScreenCheck {
                 assertFalse(((Label)root().lookup("#labFeedback")).getText().isBlank());
                 ((TextField)root().lookup("#part3")).setText("18");
                 ((Button)root().lookup("#checkLab")).fire();
-                assertNotNull(root().lookup(".good"));shot("project");
+                assertNotNull(root().lookup(".good"));
+            });
+            Thread.sleep(750);
+            fx(()->{shot("project");
                 ((Button)root().lookup("#unit2")).fire();
             });
+            Thread.sleep(410);
             fx(()->{shot("lesson");click("☾");click("Эксперимент");});
+            Thread.sleep(410);
             fx(()->{shot("experiment");click("Практика");});
             fx(()->{
                 click("6");click("Проверить");
                 assertTrue(((Label)root().lookup("#feedback")).getText().contains("начальный"));
                 click("Разобрать с Navi");
                 assertNotNull(root().lookup(".activeLine"));
+            });
+            Thread.sleep(410);
+            fx(()->{
                 shot("feedback");
                 click("8");click("Проверить");assertNull(root().lookup("#feedback"));
+            });
+            Thread.sleep(410);
+            fx(()->{
                 shot("exercise");click("Написать самостоятельно");
             });
+            Thread.sleep(410);
             fx(()->{
                 ((Button)root().lookup("#readLine3")).fire();
                 click("Показать значения");
@@ -197,7 +231,10 @@ class ScreenCheck {
                 table.getSelectionModel().select(0);shot("notes");click("Статистика");
             });
             fx(()->{shot("stats");click("M");});
-            fx(()->{for(int i=0;i<App.MARKS.size();i++){click(App.MARKS.get(i));assertEquals(i,app.mark());}click("Navi");shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));assertTrue(app.dark);assertNull(root().lookup("#motion"));shot("login");((TextField)root().lookup("#password")).requestFocus();});
+            fx(()->{for(int i=0;i<App.MARKS.size();i++){click(App.MARKS.get(i));assertEquals(i,app.mark());}click("Navi Terminal");
+                var motion=(CheckBox)root().lookup("#motionPreference");
+                motion.fire();assertFalse(app.motion);motion.fire();assertTrue(app.motion);
+                shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));assertTrue(app.dark);assertNull(root().lookup("#motion"));shot("login");((TextField)root().lookup("#password")).requestFocus();});
             Thread.sleep(600);
             fx(()->{shot("covered");});
             fx(()->{
@@ -212,11 +249,12 @@ class ScreenCheck {
                 fx(()->ready.set(root().lookup("#header")!=null));
                 if(ready.get())break;
             }
-            fx(()->{click("EN");click("☀");shot("english-home");click("Lessons");((Button)root().lookup("#unit4")).fire();click("Project");});
+            fx(()->{click("EN");click("☀");shot("english-home");click("Lessons");((Button)root().lookup("#unit5")).fire();click("Project");});
+            Thread.sleep(410);
             fx(()->{
                 shot("english-project");
                 ((ComboBox<?>)root().lookup("#module")).getSelectionModel().select(3);
-                ((Button)root().lookup("#unit16")).fire();click("Project");
+                ((Button)root().lookup("#unit15")).fire();click("Project");
             });
             fx(()->{
                 int n=0;
@@ -239,10 +277,16 @@ class ScreenCheck {
                 ((ComboBox<?>)root().lookup("#module")).getSelectionModel().select(0);
                 ((Button)root().lookup("#unit2")).fire();
             });
-            fx(()->{shot("english-lesson");click("Experiment");shot("english-lab");click("Practice");});
+            Thread.sleep(410);
+            fx(()->{shot("english-lesson");click("Experiment");});
+            Thread.sleep(450);
+            fx(()->{shot("english-lab");click("Practice");});
             fx(()->{click("6");click("Check");click("Trace with Navi");});
+            Thread.sleep(410);
             fx(()->{shot("english-practice");click("Notes");});
+            Thread.sleep(480);
             fx(()->{((TableView<?>)root().lookup(".table-view")).getSelectionModel().select(0);shot("english-notes");click("Progress");});
+            Thread.sleep(410);
             fx(()->{shot("english-progress");click("Lessons");click("Edit code");});
             fx(()->{
                 var a=(CodeArea)root().lookup("#source");
@@ -334,6 +378,7 @@ class ScreenCheck {
             fx(()->{
                 ((Button)root().lookup("#pathLang1")).fire();
             });
+            Thread.sleep(410);
             fx(()->{
                 shot("python-route");
                 ((Button)root().lookup("#finalChallenge")).fire();
@@ -341,6 +386,7 @@ class ScreenCheck {
             fx(()->{
                 var code=(CodeArea)root().lookup("#source");
                 code.replaceText("def solve(a):\n    return sum(n for n in a if n >= 10)\n");
+                Platform.runLater(this::approveTestDialog);
                 ((Button)root().lookup("#writeRun")).fire();
             });
             for(int i=0;i<160;i++){
@@ -359,6 +405,7 @@ class ScreenCheck {
             fx(()->{
                 ((Button)root().lookup("#pathUnit27")).fire();
             });
+            Thread.sleep(410);
             fx(()->{
                 assertEquals(6,((ComboBox<?>)root().lookup("#module")).getSelectionModel().getSelectedIndex());
                 shot("python-board");
@@ -372,7 +419,11 @@ class ScreenCheck {
             });
             fx(()->{
                 assertTrue(root().lookupAll(".label").stream().anyMatch(node->((Label)node).getText().startsWith("PYTHON")));
-                click("M");shot("english-profile");Platform.runLater(this::approveTestDialog);click("Sign out");shot("english-login");
+                click("M");
+            });
+            Thread.sleep(480);
+            fx(()->{
+                shot("english-profile");Platform.runLater(this::approveTestDialog);click("Sign out");shot("english-login");
             });
         }finally{
             fx(()->{try{stage.close();app.stop();}catch(Exception e){throw new AssertionError(e);}});

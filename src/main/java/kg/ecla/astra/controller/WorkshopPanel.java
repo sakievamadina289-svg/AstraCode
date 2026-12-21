@@ -12,7 +12,7 @@ import static kg.ecla.astra.controller.Ui.*;
 /** One editor for authored examples, input experiments and guided builds. */
 final class WorkshopPanel {
     private int variant,round=1;
-    private boolean solved,english;
+    private boolean solved,english,motion;
     private final List<String> entries=new ArrayList<>();
     private final VBox lines=new VBox(6);
     private Workshop unit;
@@ -25,17 +25,17 @@ final class WorkshopPanel {
         b.setOnAction(e->run.run());
         return b;
     }
-    VBox panel(Lesson lesson,int tab,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next,Runnable coach,Runnable write){
-        english=lesson.en();
+    VBox panel(Lesson lesson,int tab,boolean animate,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next,Runnable coach,Runnable write){
+        english=lesson.en();motion=animate;
         unit=lesson.lab(tab==0?0:tab==1?variant:round);
         if(tab==0)return box("card",label(t("Как это работает","How it works"),"sub"),
-            label(unit.theory(),"body"),predict(),
+            label(unit.theory(),"body"),
             expand(action(t("Изменить данные  →","Change inputs  →"),"primary",()->mode.accept(1))));
         if(tab==1){
             var cases=row();
             for(int i=0;i<3;i++){
                 int n=i;
-                cases.getChildren().add(expand(action(""+(i+1),i==variant?"selected":"outline",()->{variant=n;refresh.run();})));
+                cases.getChildren().add(expand(action(""+(i+1),i==variant?"selected":"outline",()->{int shift=n-variant;variant=n;refresh.run();Motion.page(lines,shift,motion);})));
             }
             return box("card",label(t("Три примера","Three examples"),"sub"),cases,
                 label(t("Сравни исходные данные слева. Как изменится результат?","Compare the inputs on the left. How does the result change?"),"body"),
@@ -43,12 +43,14 @@ final class WorkshopPanel {
                 expand(action(lesson.project()?t("Собрать проект","Build project"):t("К практике","Practice"),"primary",()->mode.accept(2))));
         }
         if(solved){
+            var success=label(lesson.project()?t("Проект собран!","Project complete!"):t("Верно!","Correct!"),"good");
+            Motion.answer(success,true,motion);
             var copy=action(t("Скопировать программу","Copy program"),"outline",()->{});
             copy.setOnAction(e->{
                 var data=new ClipboardContent();data.putString(unit.runnable());
                 if(Clipboard.getSystemClipboard().setContent(data))copy.setText(t("Скопировано","Copied"));
             });
-            return box("card",label(lesson.project()?t("Проект собран!","Project complete!"):t("Верно!","Correct!"),"good"),
+            return box("card",success,
                 label(unit.trace(),"inset"),label(t("Вывод","Output")+"   →   "+unit.output(),"body"),expand(copy),
                 expand(action(t("Написать самостоятельно","Write it myself"),"selected",write)),
                 expand(action(t("Другие данные","Try another input"),"outline",()->{round=(round+1)%3;clear();refresh.run();})),
@@ -67,7 +69,7 @@ final class WorkshopPanel {
                 String value=entries.get(i);
                 if(value.isBlank()){
                     feedback.setText(t("Сначала заполни это поле.","Fill in this field first."));
-                    fields.get(i).requestFocus();return;
+                    Motion.shake(fields.get(i),motion);fields.get(i).requestFocus();return;
                 }
             }
             for(int i=0;i<=count;i++){
@@ -75,6 +77,7 @@ final class WorkshopPanel {
                     record.accept(false);
                     feedback.setText(i==count?t("Код собран. Пересчитай вывод по строкам.","Code complete. Trace the output again."):
                         t("Проверь пропуск ","Review blank ")+(i+1)+". "+unit.clue(i)+". "+unit.hint());
+                    Motion.shake(fields.get(i),motion);Motion.answer(feedback,false,motion);
                     fields.get(i).requestFocus();fields.get(i).selectAll();return;
                 }
             }
@@ -88,7 +91,7 @@ final class WorkshopPanel {
             field.setTextFormatter(new TextFormatter<String>(change->change.getControlNewText().length()<=32?change:null));
             field.setPromptText(unit.clue(i));
             field.textProperty().addListener((o,old,value)->{
-                entries.set(index,value);feedback.setText("");
+                entries.set(index,value);Motion.reset(feedback);
                 if(index<count)draw(unit.code(entries));
             });
             field.setOnAction(e->{if(index<count)fields.get(index+1).requestFocus();else check.fire();});
@@ -107,15 +110,19 @@ final class WorkshopPanel {
         var result=label("","body");result.setManaged(false);
         var check=action(t("Проверить","Check"),"selected",()->{
             result.setManaged(true);
-            result.setText(unit.accepts(unit.answers().size(),guess.getText())
+            boolean ok=unit.accepts(unit.answers().size(),guess.getText());
+            Motion.answer(result,ok,motion);
+            if(!ok)Motion.shake(guess,motion);
+            result.setText(ok
                 ?t("Верно!  ","Correct!  ")+unit.trace()
                 :unit.hint());
         });
+        guess.textProperty().addListener((o,b,v)->{Motion.reset(result);result.setManaged(false);});
         guess.setOnAction(e->check.fire());
         var show=action(t("Показать разбор","Show reasoning"),"plain",()->{
-            result.setManaged(true);result.setText(unit.trace()+"  ·  "+t("Вывод ","Output ")+unit.output());
+            Motion.reset(result);Motion.reveal(result,motion);result.setManaged(true);result.setText(unit.trace()+"  ·  "+t("Вывод ","Output ")+unit.output());
         });
-        var panel=box("inset",row(expand(guess),check),show,result);panel.setSpacing(4);
+        var panel=box("inset",row(expand(guess),check),result,show);panel.setSpacing(4);
         return panel;
     }
     String runnable(){return unit.runnable();}

@@ -20,7 +20,7 @@ class RunnerCheck {
             var r=new LocalRunner().run(i,programs[i],"40");
             assertEquals(State.OK,r.state(),i+" "+r);
             assertEquals("42",r.text().strip());
-            var sample=new Lesson(Lesson.key(i,15),true).lab(1);
+            var sample=new Lesson(Lesson.key(i,14),true).lab(1);
             var run=new LocalRunner().run(i,sample.runnable(),"");
             assertEquals(sample.output(),run.text().strip(),i+" "+run);
         }

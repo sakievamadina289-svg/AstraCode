@@ -35,11 +35,24 @@ public final class CoursePath {
         }
         return current;
     }
+    public static String purpose(int c,int i,boolean en){
+        var ru=List.of("Выведи результат, сохрани числа и рассчитай сдачу.","Сравни значения и выбери цену билета по возрасту.",
+            "Повтори действие и сложи минуты занятий за несколько дней.","Разбери вызов функции и отбор значений по условию.",
+            "Научись находить границы текста и собери бейдж из адреса.","Собери список, убери повторы и сравни крайние значения.",
+            List.of("Найди цены по названию и собери чек.","Сохрани очки игроков в словаре и собери табло.","Обнови свойства объекта и оформи пост.","Различай ссылку и копию при работе с вектором.","Обработай неизвестное значение в словаре.").get(c),
+            "Отбери подходящие значения, измени их и вычисли итог.");
+        var english=List.of("Print a value, store numbers and calculate change.","Compare values to choose the right ticket price.",
+            "Repeat an action and total several days of study.","Call a function and filter values using a condition.",
+            "Find text boundaries and make a badge from an address.","Build a list, remove duplicates and compare extremes.",
+            List.of("Look up prices by name and print a receipt.","Store player scores in a dictionary and build a scoreboard.","Update object properties and format a post.","Distinguish references from copies in a vector.","Handle missing dictionary values.").get(c),
+            "Filter values, transform them and calculate a total.");
+        return (en?english:ru).get(i);
+    }
     public static String stage(int course,int index,boolean en){
-        String[] ru={"Основы","Решения","Коллекции","Функции","Текст и данные","Списки и множества",
+        String[] ru={"Числа и вывод","Условия","Циклы и списки","Функции и отбор","Строки","Списки и множества",
             List.of("Карты Java","Словари Python","Объекты JS","Ссылки C++","Типы C#").get(course),
             List.of("Stream API","Генераторы списков","Методы массива","Алгоритмы STL","Запросы LINQ").get(course)};
-        String[] eng={"Basics","Decisions","Collections","Functions","Text and data","Lists and sets",
+        String[] eng={"Numbers and output","Conditions","Loops and lists","Functions and filters","Strings","Lists and sets",
             List.of("Java maps","Python dictionaries","JS objects","C++ references","C# types").get(course),
             List.of("Stream API","Comprehensions","Array methods","STL algorithms","LINQ queries").get(course)};
         return (index+1)+"  "+(en?eng:ru)[index];

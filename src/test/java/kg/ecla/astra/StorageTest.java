@@ -117,7 +117,7 @@ class StorageTest {
         dao=new StudyDao(db,user.vault());
         assertEquals("C#",dao.notes().getFirst().language());
         assertTrue(dao.progress().get(79).bookmark());
-        assertEquals(79,Lesson.key(4,15));
+        assertEquals(79,Lesson.key(4,14));
         dao.save(0,159,"Last new","Test");
         var review=new CoursePath.Review(LocalDate.now().plusDays(3),1);
         dao.review(79,review);

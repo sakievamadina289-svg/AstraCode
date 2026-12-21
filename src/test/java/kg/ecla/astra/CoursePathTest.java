@@ -27,6 +27,20 @@ class CoursePathTest {
         }
         assertEquals(date.plusDays(1),r.answer(false,date).due());
     }
+    @Test void chapterChangesKeepOldIdentities(){
+        for(int c=0;c<5;c++){
+            assertEquals(15+c*13+2,Lesson.key(c,4));
+            assertEquals(c*3+1,Lesson.key(c,5));
+            assertEquals(15+c*13+10,Lesson.key(c,15));
+            for(int chapter=0;chapter<Lesson.STAGES;chapter++){
+                for(int p=Lesson.start(chapter);p<Lesson.start(chapter+1);p++){
+                    var lesson=new Lesson(Lesson.key(c,p),false);
+                    assertEquals(chapter,lesson.stage());
+                    assertEquals(p==Lesson.start(chapter+1)-1,lesson.project());
+                }
+            }
+        }
+    }
     @Test void everyLessonHasBothPrompts(){
         for(int i=0;i<Lesson.TOTAL;i++){
             var ru=Recall.forUnit(new Lesson(i,false));

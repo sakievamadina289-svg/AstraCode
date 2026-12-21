@@ -22,9 +22,13 @@ public class App extends Application {
     public App(){this(Path.of(System.getProperty("user.home"),".astracode"));}
     App(Path folder){this.folder=folder;}
     public boolean english,dark=true,motion=true;
-    public static final java.util.List<String> MARKS=java.util.List.of("Navi","Fold","Orbit","Byte","Spark","Script");
+    public static final java.util.List<String> MARKS=java.util.List.of("Navi","Fold","Orbit","Byte","Spark","Script","Navi Terminal","A / Run","Pointer");
     public int goal=3;
-    private int mark;
+    private int mark=6;
+    public void setMotion(boolean on)throws java.io.IOException{
+        Files.writeString(folder.resolve("motion.txt"),Boolean.toString(on));
+        motion=on;
+    }
     public int mark(){return mark;}
     public void setMark(int value) throws java.io.IOException{
         if(value<0||value>=MARKS.size())throw new IllegalArgumentException();
@@ -34,7 +38,7 @@ public class App extends Application {
     }
     private void applyIcon(){
         window.getIcons().clear();
-        if(mark!=0){
+        if(mark!=6){
             window.getIcons().add(new javafx.scene.image.Image(getClass().getResource("/icons/concept-"+mark+".png").toExternalForm()));
             return;
         }
@@ -56,11 +60,13 @@ public class App extends Application {
             db=new Database(folder.resolve("study.db"));
             users=new UserDao(db,Clock.systemUTC());
             stage.setTitle("AstraCode");
+            Path motionFile=folder.resolve("motion.txt");
+            if(Files.isRegularFile(motionFile))motion=!"false".equals(Files.readString(motionFile).strip());
             Path appearance=folder.resolve("navi-symbol.txt");
             if(Files.isRegularFile(appearance)){
                 try{int saved=Integer.parseInt(Files.readString(appearance).strip());
                     if(saved>=0&&saved<MARKS.size())mark=saved;}
-                catch(java.io.IOException|NumberFormatException ignored){mark=0;}
+                catch(java.io.IOException|NumberFormatException ignored){mark=6;}
             }
             applyIcon();
             stage.setMinWidth(940);stage.setMinHeight(660);

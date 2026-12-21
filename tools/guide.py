@@ -11,7 +11,7 @@ for face,suffix in [('UI',''),('Bold','b')]:
 navy,blue,grey='#101F3C','#2652BF','#435570'
 pages=[
 ('login','Your first sign-in',[
-('Install on Windows','Run AstraCode-1.1.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
+('Install on Windows','Run AstraCode-1.2.0.exe, select a destination and finish the installation. Open AstraCode from Start or the desktop. The Windows build includes Java.'),
 ('Create one local profile','Choose EN for English. The pause button stops Navi’s animations. Enter a username of 1–32 characters and type the same password twice. Use at least eight characters. Choose Create account. If you have a backup, restore it here instead.'),
 ('Return to your studies','On later visits, enter the same username and password. After five failed attempts, wait 30 seconds. Check Caps Lock and the keyboard language. To sign out, select your initial at the top right, then Sign out.')]),
 ('home','Choose a course',[
@@ -19,7 +19,7 @@ pages=[
 ('Decide what to do next','The large panel points to a lesson. It gives priority to an incorrect answer. Select its main button to continue, or use Lessons to reach a specific topic.'),
 ('Adjust your workspace','Use EN or RU to switch languages and the moon or sun to change the theme. The app remembers these preferences after sign-in. All lessons work offline.')]),
 ('lesson','Follow the code',[
-('Read the example','The left menu lists courses and topics. In Theory, read the code beside the explanation. These are prepared teaching examples. This version does not compile your own programs.'),
+('Read the example','The left menu lists courses and topics. In Theory, read the code beside the explanation. These are prepared teaching examples. Choose Edit code to load an example in the Editor.'),
 ('Trace each step','In Variables, Conditions or Loops, choose Step through. The highlighted line is the current instruction. Read the value below the code. Use Next to advance, the left arrow to go back and Reset to start again.'),
 ('Keep a useful lesson','Select the star to bookmark the current lesson. Open Home to find it under Bookmarks. Select the star again to remove it. Use Note to write a question about this lesson.')]),
 ('lab','Change one value',[
@@ -34,6 +34,10 @@ pages=[
 ('Pick a stage','Select the stage menu in Lessons. Each fourth unit is a guided project. Open Checkout in Basics. Use Experiment to compare the three sets of prices and quantities.'),
 ('Complete the program','Select Project. Enter the missing operators or names in number order. The code updates as you type. Predict the output without quotes. Select Check. Navi offers a hint. The checker expects the specific fragments used in this example.'),
 ('Try again','After success, select Copy program to get the full source or Try another input to practice. Progress counts this unit once. Your unfinished fields are cleared when you leave the lesson.')]),
+('editor','Write and run code',[
+('Start with a trusted program','Open Editor or select Edit code in a lesson. Use only code you trust. It runs with your Windows permissions and can access files and the network. Save as keeps your work in a file. Drafts disappear at sign-out.'),
+('Run and inspect','Select Example to try input 40, or enter your own data before running. Select Run or press Ctrl + Enter. Stop ends a long run. Read the console and select the line button near Navi to inspect a reported error. In this example, replace the zero divisor with 2.'),
+('Check the tools','Each language needs a local tool. Use JDK 25, Python 3, Node.js, g++ or the .NET Framework C# compiler. Restart the app after installing a missing tool. C# needs a class with a static Main method.')]),
 ('notes','Keep a private notebook',[
 ('Add a note','Open Notes and choose New note. Select a course and topic. Add a title of up to 100 characters and text of up to 10,000 characters. Save both fields.'),
 ('Find and change an entry','Search for part of the title, text or language. Clear the search to see everything. Select a row to read its text below the table. Scroll down if needed. Choose Edit to make changes or Open lesson to revisit the topic.'),
@@ -63,7 +67,7 @@ def block(y,title,txt):
 pdf=canvas.Canvas('docs/AstraCode-Guide.pdf',pagesize=A4)
 pdf.setTitle('AstraCode | Windows user guide')
 for i,(img,title,sections) in enumerate(pages,1):
-    heading(f'{i:02} / 09','WINDOWS USER GUIDE',title)
+    heading(f'{i:02} / 10','WINDOWS USER GUIDE',title)
     pdf.drawImage('docs/english-'+img+'.png',44,420,507,275,preserveAspectRatio=True)
     pdf.rect(44,420,507,275,stroke=1,fill=0)
     y=390

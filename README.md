@@ -1,12 +1,24 @@
 # AstraCode
 
-Offline Windows learning app for five languages. Each course has four stages with 16 units in total, including four guided mini-projects. Start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. The examples are authored snippets and the evaluator uses a fixed lesson model. There is no general-purpose compiler or remote AI service.
+Offline Windows learning app for five languages. Each course has four stages with 16 units in total, including four guided mini-projects. Start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
 
 ![AstraCode home](docs/english-home.png)
 
 ![Practice workspace](docs/english-practice.png)
 
 [20 independent exercises in Russian](PRACTICE-RU.md)
+
+## Local editor
+
+Choose Editor, select a language, write a full single-file program and press Ctrl + Enter. Edit code in a lesson loads a complete example. Enter stdin before running. Run starts a fresh process. Stop or leaving the Editor cancels execution. Save as writes a UTF-8 source file outside the database. Drafts are in memory until sign-out. Do not put passwords or keys in sample code or input.
+
+The installer includes a runtime for AstraCode itself. Running user programs additionally needs the selected tool on the Windows computer. The current implementation uses the JDK 25 source launcher, Python 3 in isolated UTF-8 mode, Node.js with CommonJS, g++ with C++20 or the .NET Framework C# compiler with a conventional static Main. Modern C# top-level statements and .NET SDK projects are outside this runner. JavaFX lessons remain available without the external tools.
+
+Programs are **not sandboxed**. They run with the current Windows user permissions, including access to files and the network. Only use code you trust. Each run uses a temporary working directory and a reduced environment. Execution is limited to 10 seconds and 64 KiB of combined output. Separate build stages have a 30-second timeout each. Stop requests termination of the process and visible descendants. These limits do not isolate malicious code. Files created by programs outside the working folder or in subfolders may remain.
+
+![Navi in the editor](docs/english-editor.png)
+
+Run the optional Windows integration suite with all five tools installed using `mvnw.cmd "-Dtest=RunnerCheck,ScreenCheck,StorageTest" test`.
 
 ## Course data
 
@@ -30,7 +42,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Courses. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Editor. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

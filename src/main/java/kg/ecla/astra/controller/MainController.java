@@ -28,12 +28,32 @@ public class MainController {
     private NavigationBar navigation;
     private Database db;
     private StudyDao dao;
+    private List<NaviMemory> memories=List.of();
+    private NaviMemory memory(int key,NaviMemory.Activity activity){
+        return memories.stream().filter(m->m.lesson()==key&&m.activity()==activity).findFirst().orElse(null);
+    }
+    private void lineAttempt(boolean ok,int part)throws Exception{
+        var prior=memory(id,NaviMemory.Activity.GUIDED);
+        if(ok&&(prior==null||prior.resolved()||prior.part()!=part))return;
+        dao.record(id,null,NaviMemory.Activity.GUIDED,ok?null:NaviMemory.Kind.STATEMENT,part);
+        memories=dao.memories();
+    }
+    private NaviMemory feedback(NaviMemory.Kind kind,int part){
+        try{
+            recordResult(NaviMemory.Activity.PRACTICE,kind,part);
+            return memory(id,NaviMemory.Activity.PRACTICE);
+        }catch(Exception ex){
+            app.error(t("Не удалось сохранить попытку.","Could not save this attempt."));
+            return null;
+        }
+    }
     private String name;
     private StudyDao.Profile identity;
     private Button profileButton;
     private Map<Integer,Progress> progress;
     private int page,id,tab,parameter,choice=-1;
     private boolean checked;
+    private boolean retryConcept;
     private final int[] guideSteps=new int[Lesson.TOTAL];
     private final WritingPanel writing=new WritingPanel();
     private final WorkshopPanel lab=new WorkshopPanel();
@@ -82,7 +102,7 @@ public class MainController {
 
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
         reward=new LessonCelebration(celebration);
-        this.app=app;this.db=db;this.dao=dao;this.name=name;identity=dao.profile();
+        this.app=app;this.db=db;this.dao=dao;this.name=name;identity=dao.profile();memories=dao.memories();
         studio=new Studio(app,()->attempt(this::render));
         app.window().setOnCloseRequest(e->{
             if((studio.unsaved()||writing.unsaved())&&!confirm(app,t("Закрыть приложение и потерять несохранённый код?","Close and discard unsaved code?"))){e.consume();return;}
@@ -149,7 +169,9 @@ public class MainController {
         updateHeader();
         Node panel=switch(page){case 1->study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();case 7->path();case 8->writing.finalView(app,lesson(),()->attempt(()->go(7)));
             case 6->writing.view(app,lesson(),()->attempt(()->go(6)),()->attempt(()->go(1)),
-                ()->attempt(()->advance(lesson())),ok->attempt(()->recordResult(ok)));
+                ()->attempt(()->advance(lesson())),ok->attempt(()->recordResult(NaviMemory.Activity.WRITING,ok?null:NaviMemory.Kind.OUTPUT,0)),
+                ()->memories.stream().filter(m->m.lesson()==id&&(m.activity()==NaviMemory.Activity.GUIDED||m.activity()==NaviMemory.Activity.WRITING)).findFirst().orElse(null),
+                (ok,part)->attempt(()->lineAttempt(ok,part)));
             default->home();};
         double offset=scroll.getVvalue()*Math.max(0,content.getHeight()-scroll.getViewportBounds().getHeight());
         pages.show(content,panel,app.motion?direction:0,offset);
@@ -198,7 +220,20 @@ public class MainController {
                 confirm.setDisable(false);
                 confirm.setOnAction(event->attempt(()->{
                 boolean ok=answer.equals(question.answer());
-                String message=(ok?t("Верно. ","Correct. "):t("Ответ — ","Answer — ")+question.answer()+". ")+question.reason();
+                dao.record(key,null,NaviMemory.Activity.RECALL,ok?null:NaviMemory.Kind.CONCEPT,0);
+                memories=dao.memories();
+                if(!ok){
+                    result.setText(t("Попробуй ещё раз. ","Try again. ")+memory(key,NaviMemory.Activity.RECALL).question(app.english));
+                    result.setManaged(true);confirm.setDisable(true);
+                    choices.getChildren().forEach(b->b.getStyleClass().remove("selected"));
+                    Motion.withNavi(result,false,app.motion);
+                    if(scheduled){
+                        var tomorrow=new CoursePath.Review(LocalDate.now().plusDays(1),0);
+                        dao.review(key,tomorrow);reviews.put(key,tomorrow);
+                    }
+                    return;
+                }
+                String message=t("Верно. ","Correct. ")+question.reason();
                 if(scheduled){
                     var review=reviews.getOrDefault(key,new CoursePath.Review(LocalDate.now(),0)).answer(ok,LocalDate.now());
                     dao.review(key,review);reviews.put(key,review);
@@ -359,7 +394,7 @@ public class MainController {
             right=box("card");
         }else if(l.workshop()){
             right=lab.panel(l,tab,app.motion,reward.visible(),()->attempt(this::render),m->attempt(()->mode(m)),
-                ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l)),()->coach(l),()->attempt(()->go(6)));
+                this::feedback,()->attempt(()->advance(l)),()->coach(l),()->attempt(()->go(6)));
         }else right=tab==1?experiment(l):practice(l);
         var editor=l.workshop()?lab.editor(l,tab):code(l);
         if(tab==0){
@@ -367,7 +402,8 @@ public class MainController {
             quiz.getStyleClass().remove("card");
             int key=id;
             var guide=new LessonGuide(walkthrough(l),editor,right,quiz,()->attempt(()->mode(1)),step->guideSteps[key]=step);
-            guide.show(guideSteps[key]);
+            if(retryConcept)right.getChildren().setAll(quiz);
+            else guide.show(guideSteps[key]);
         }
         editor.setPrefWidth(480);editor.setMinWidth(295);right.setPrefWidth(440);right.setMinWidth(295);
         var traceButton=button(tab==2?t("▶  Разобрать решение","▶  Trace solution"):t("▶  По строкам","▶  Trace code"),
@@ -438,21 +474,25 @@ public class MainController {
     private void pick(int n)throws Exception{if(checked&&correct())return;choice=n;checked=false;render();}
     private void check()throws Exception{
         if(choice<0||checked)return;
-        recordResult(correct());
+        recordResult(NaviMemory.Activity.PRACTICE,correct()?null:
+            NaviMemory.prediction(lesson(),lesson().choices().get(choice)),0);
         checked=true;render();
     }
     private void advance(Lesson l)throws Exception{
         if(l.position()<Lesson.SIZE-1)open(Lesson.key(l.course(),l.position()+1));
         else go(8);
     }
-    private void recordResult(boolean ok)throws Exception{
+    private void recordResult(NaviMemory.Activity activity,NaviMemory.Kind kind,int part)throws Exception{
+        boolean ok=kind==null;
         var old=at(id);
         boolean advances=ok&&!old.complete()&&plan.next(progress)==id;
         if(!ok&&old.complete()){
             var tomorrow=new CoursePath.Review(LocalDate.now().plusDays(1),0);
             dao.review(id,tomorrow);reviews.put(id,tomorrow);
         }
-        update(new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok));
+        var result=new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok);
+        dao.record(id,result,activity,kind,part);
+        progress.put(id,result);memories=dao.memories();
         if(ok&&!old.complete()){
             var unit=lesson();
             jumpFrom=advances?unit.position():-1;
@@ -479,11 +519,11 @@ public class MainController {
                 else Motion.withNavi(result,true,app.motion);
             }
             else{
-                var feedback=label(explanation,"inset");
+                var memory=memory(id,NaviMemory.Activity.PRACTICE);
+                var feedback=label(memory.repeats()>1?memory.summary(app.english)+" "+memory.checkpoint(l).question():
+                    memory.question(app.english),"inset");
                 feedback.setId("feedback");Motion.withNavi(feedback,false,app.motion);
-                v.getChildren().addAll(feedback,button(t("Разобрать с Navi","Trace with Navi"),"selected",()->{
-                    new TracePlayer(app,walkthrough(l)).show();
-                }));
+                v.getChildren().addAll(feedback,button(t("Разобрать с Navi","Think with Navi"),"selected",()->coach(l)));
             }
         }
         if(checked&&correct())v.getChildren().add(expand(button(t("Написать самостоятельно","Write it myself"),"outline",()->go(6))));
@@ -497,13 +537,15 @@ public class MainController {
         return v;
     }
     private void coach(Lesson l){
+        var memory=memories.stream().filter(m->m.lesson()==l.id()&&m.activity()!=NaviMemory.Activity.WRITING&&m.activity()!=NaviMemory.Activity.GUIDED)
+            .findFirst().orElse(null);
         if(l.workshop()){
             var unit=lab.current();
-            Coach.lesson(app,l,unit.goal(),tab==2?lab.draft():unit.example(),unit.example(),unit.hint(),unit.frames());
+            Coach.lesson(app,l,unit.goal(),tab==2?lab.draft():unit.example(),unit.example(),unit.frames(),memory);
         }else{
             int value=tab==1?parameter:l.parameter();
             var program=l.code(tab==2,value);
-            Coach.lesson(app,l,l.question(),program,program,tab==1?l.theory():l.hint(),walkthrough(l).steps());
+            Coach.lesson(app,l,l.question(),program,program,walkthrough(l).steps(),memory);
         }
     }
     private Walkthrough walkthrough(Lesson l){
@@ -634,7 +676,26 @@ public class MainController {
             label(t("Дней подряд с новыми решениями","Days in a row with new solves")+"  "+m.streak(),"body"),gap(),
             label(t("Проекты","Projects")+"  "+m.projects()+" / "+Lesson.STAGES,"body"));
         var v=frame(label(t("Статистика","Progress"),"title"),metrics,rewards);
-        if(!m.review().isEmpty()){
+        var focus=memories.stream().filter(x->!x.resolved()&&new Lesson(x.lesson(),true).course()==plan.course()).findFirst();
+        if(focus.isPresent()){
+            var item=focus.get();
+            var unit=new Lesson(item.lesson(),app.english);
+            var retry=button(t("Потренироваться","Try again"),"selected",()->{
+                if(item.activity()==NaviMemory.Activity.RECALL){
+                    retryConcept=true;
+                    try{open(item.lesson());}finally{retryConcept=false;}
+                    return;
+                }
+                open(item.lesson());
+                switch(item.activity()){
+                    case PRACTICE -> {mode(2);coach(lesson());}
+                    case WRITING,GUIDED -> {writing.retry(item.lesson(),item.activity()==NaviMemory.Activity.GUIDED);go(6);}
+                }
+            });
+            retry.setId("naviRetry");
+            v.getChildren().add(box("card",row(label("Navi  ·  "+unit.title(),"sub"),gap(),retry),
+                label(item.summary(app.english),"body")));
+        }else if(!m.review().isEmpty()){
             var review=row(label(t("Повтори с Navi","Review with Navi"),"sub"));
             for(int key:m.review().stream().limit(3).toList()){
                 var l=new Lesson(key,app.english);

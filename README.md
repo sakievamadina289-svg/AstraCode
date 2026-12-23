@@ -6,6 +6,12 @@ Choose **Trace code** in a lesson or experiment to follow the active example. In
 
 ![Tracing a variable with Navi](docs/walkthrough.gif)
 
+### Navi learning memory
+
+Checked mistakes in practice, recall, guided statements and independent writing output are summarized in the local database. Each lesson and activity keeps its most recent difficulty, its consecutive count and whether it was corrected. Changing an answer without checking it does not count. This memory contains no answers, source code or conversation transcripts. It is included in database backups. Older backups start with empty memory.
+
+Use **Progress → Try again** to revisit an unresolved difficulty for your current course. In a lesson, open Navi and choose **Give me a hint** for a short concept question. The checkpoint provides feedback without awarding lesson credit. For variable updates, conditions and loop bounds, the checkpoint uses a different scenario. Worked examples remain available in the separate walkthrough. Free-form chat uses a local language model and can make mistakes.
+
 ### Returning to your work
 
 During a session the theory guide remembers the last step of each lesson. Notes keep a separate search and selection for each programming language. Searches match lesson titles as well as note titles and text. Progress shows first solves by day for the selected course over the last seven days.
@@ -90,7 +96,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Studio29. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Studio210. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

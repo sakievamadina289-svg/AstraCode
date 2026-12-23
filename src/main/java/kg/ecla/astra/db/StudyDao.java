@@ -94,10 +94,40 @@ public final class StudyDao {
             p.setInt(1,lesson);p.setString(2,review.due().toString());p.setInt(3,review.level());p.executeUpdate();
         }
     }
+    public List<NaviMemory> memories()throws Exception{
+        var rows=new ArrayList<NaviMemory>();
+        try(var c=db.open();var q=c.prepareStatement("SELECT * FROM navi_memory ORDER BY resolved,repeats DESC,lesson_id,activity");var r=q.executeQuery()){
+            while(r.next())rows.add(new NaviMemory(r.getInt("lesson_id"),NaviMemory.Activity.valueOf(r.getString("activity")),
+                NaviMemory.Kind.valueOf(r.getString("kind")),r.getInt("part"),r.getInt("repeats"),r.getBoolean("resolved")));
+        }
+        return rows;
+    }
     public void record(int lesson,Progress value)throws Exception{
-        try(var c=db.open();var p=c.prepareStatement("INSERT OR REPLACE INTO progress (user_id,lesson_id,attempts,hits,solved,bookmark,last_wrong,last_seen) VALUES(1,?,?,?,?,?,?,?)")){
-            p.setInt(1,lesson);p.setInt(2,value.attempts());p.setInt(3,value.hits());p.setString(4,value.solved());
-            p.setBoolean(5,value.bookmark());p.setBoolean(6,value.wrong());p.setLong(7,System.currentTimeMillis());p.executeUpdate();
+        record(lesson,value,null,null,0);
+    }
+    // A null kind means the learner succeeded in this activity.
+    public void record(int lesson,Progress value,NaviMemory.Activity activity,NaviMemory.Kind kind,int part)throws Exception{
+        try(var c=db.open()){
+            c.setAutoCommit(false);
+            try{
+                if(value!=null)try(var p=c.prepareStatement("INSERT OR REPLACE INTO progress (user_id,lesson_id,attempts,hits,solved,bookmark,last_wrong,last_seen) VALUES(1,?,?,?,?,?,?,?)")){
+                    p.setInt(1,lesson);p.setInt(2,value.attempts());p.setInt(3,value.hits());p.setString(4,value.solved());
+                    p.setBoolean(5,value.bookmark());p.setBoolean(6,value.wrong());p.setLong(7,System.currentTimeMillis());p.executeUpdate();
+                }
+                if(activity!=null)try(var p=c.prepareStatement(kind==null?
+                    "UPDATE navi_memory SET resolved=1 WHERE lesson_id=? AND activity=?":
+                    """
+                    INSERT INTO navi_memory VALUES(?,?,?,?,1,0)
+                    ON CONFLICT(lesson_id,activity) DO UPDATE SET
+                    repeats=CASE WHEN kind=excluded.kind AND part=excluded.part THEN repeats+1 ELSE 1 END,
+                    kind=excluded.kind,part=excluded.part,resolved=0
+                    """)){
+                    p.setInt(1,lesson);p.setString(2,activity.name());
+                    if(kind!=null){p.setString(3,kind.name());p.setInt(4,part);}
+                    p.executeUpdate();
+                }
+                c.commit();
+            }catch(Exception ex){c.rollback();throw ex;}
         }
     }
 }

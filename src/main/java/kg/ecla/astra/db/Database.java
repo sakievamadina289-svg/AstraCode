@@ -40,12 +40,13 @@ public final class Database {
         if(count!=Lesson.LEGACY&&count!=Lesson.ORIGINAL&&count!=Lesson.TOTAL)throw new IOException();
         if(count<Lesson.TOTAL)seed(c);
     }
+    private static final String MEMORY="CREATE TABLE IF NOT EXISTS navi_memory(lesson_id INTEGER REFERENCES lessons(id),activity TEXT NOT NULL,kind TEXT NOT NULL,part INTEGER NOT NULL,repeats INTEGER NOT NULL,resolved INTEGER NOT NULL,PRIMARY KEY(lesson_id,activity))";
     private static final String PROFILE="CREATE TABLE IF NOT EXISTS learner_profile(user_id INTEGER PRIMARY KEY REFERENCES users(id),nickname TEXT NOT NULL CHECK(length(nickname) BETWEEN 1 AND 32),avatar BLOB CHECK(length(avatar)<=300000))";
     private static final String TIME_GOAL="CREATE TABLE IF NOT EXISTS daily_minutes(user_id INTEGER PRIMARY KEY REFERENCES users(id),minutes INTEGER NOT NULL CHECK(minutes IN (0,5,10,15)))";
     private static final String PLAN="CREATE TABLE IF NOT EXISTS study_plan(user_id INTEGER PRIMARY KEY REFERENCES users(id),course INTEGER NOT NULL,level INTEGER NOT NULL,days INTEGER NOT NULL,started TEXT NOT NULL)";
     private static final String REVIEW="CREATE TABLE IF NOT EXISTS reviews(lesson_id INTEGER PRIMARY KEY REFERENCES lessons(id),due TEXT NOT NULL,level INTEGER NOT NULL)";
     private static final String[] SCHEMA={
-        REVIEW,PLAN,TIME_GOAL,PROFILE,
+        REVIEW,PLAN,TIME_GOAL,PROFILE,MEMORY,
         "CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY CHECK(id=1),name TEXT NOT NULL,verifier TEXT NOT NULL,key_salt TEXT NOT NULL, failures INTEGER DEFAULT 0, locked_until INTEGER DEFAULT 0,goal INTEGER DEFAULT 3,dark INTEGER DEFAULT 0,english INTEGER DEFAULT 0)",
         "CREATE TABLE IF NOT EXISTS lessons(id INTEGER PRIMARY KEY,language TEXT NOT NULL,topic INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),lesson_id INTEGER REFERENCES lessons(id),title TEXT NOT NULL,body TEXT NOT NULL,updated TEXT NOT NULL)",
@@ -85,6 +86,7 @@ public final class Database {
                     for(String sql:SCHEMA) required.add(sql.replace(" IF NOT EXISTS",""));
                     while(r.next())if(!required.remove(r.getString(1)))throw new IOException();
                     // Older backups predate the review schedule. All original tables remain required.
+                    required.remove(MEMORY.replace(" IF NOT EXISTS",""));
                     required.remove(PROFILE.replace(" IF NOT EXISTS",""));
                     required.remove(TIME_GOAL.replace(" IF NOT EXISTS",""));
                     required.remove(PLAN.replace(" IF NOT EXISTS",""));
@@ -96,6 +98,7 @@ public final class Database {
                 }
                 try(var p=c.prepareStatement(REVIEW)){p.execute();}
                 try(var p=c.prepareStatement(PLAN)){p.execute();}
+                try(var p=c.prepareStatement(MEMORY)){p.execute();}
                 try(var p=c.prepareStatement(PROFILE)){p.execute();}
                 try(var p=c.prepareStatement(TIME_GOAL)){p.execute();}
                 try(var p=c.prepareStatement("SELECT course,level,days,started FROM study_plan");var rows=p.executeQuery()){

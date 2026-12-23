@@ -208,3 +208,9 @@ All 33 regular tests and the Windows JavaFX scenario passed. Checks included pho
 Added session state for lesson steps, note filters, profile edits and per-language cursor positions. The editor now indicates unsaved changes and supports Ctrl + S for Save As. Restore checks for unsaved code. The progress chart shows seven days of first solves. A new rapid Java to Python to Java check exposed stale language selection. The editor now listens directly to selection changes.
 
 Verified 33 regular tests and nine integration tests across ScreenCheck, RunnerCheck, CoachCheck, AdvancedCheck and WritingCheck. The final run passed including all 160 reference programs. UI checks used disposable data. Gmail delivery and clean-machine installation were not exercised.
+
+## 2.10.0 Local learning memory and guided retries
+
+Navi now keeps the latest checked difficulty per lesson and activity, counts matching errors and records recovery. The single-account SQLite database holds categories and positions only for this feature. Backups include the summary. New hints use a concept check, with separate transfer examples for score changes, comparisons and loops. Guided writing offers a reasoning prompt instead of a completed statement. The statistics page recommends retrying an outstanding difficulty in the active course. Examples and the separate walkthrough remain available for intentional study.
+
+All 35 regular tests and the Windows JavaFX scenario passed. Checks included storage and restore, lesson questions across all courses in both languages, and an incorrect then correct answer to the new checkpoint. The free-form model is still probabilistic. Memory covers checked lesson activities, not arbitrary editor code or chat history.

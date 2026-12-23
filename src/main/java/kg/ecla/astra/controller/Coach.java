@@ -107,8 +107,8 @@ final class Coach {
             }
         });
     }
-    static void lesson(App app,Lesson lesson,String goal,String draft,String example,String hint,List<Workshop.Step> frames){
-        var c=new Coach(app,lesson.language()+"  /  "+lesson.title(),lesson.language()+"\n"+goal+"\n"+draft);
+    static void lesson(App app,Lesson lesson,String goal,String draft,String example,List<Workshop.Step> frames,NaviMemory memory){
+        var c=new Coach(app,lesson.language()+"  /  "+lesson.title(),lesson.language()+"\n"+(memory==null?"":memory.summary(app.english)+" "+memory.question(app.english)+"\n")+goal+"\n"+draft);
         var area=new VBox(12);
         var controls=row();
         var help=new VBox(12);
@@ -128,23 +128,56 @@ final class Coach {
             b.setId("coachTab"+index);controls.getChildren().add(expand(b));
         }
         ((Button)controls.getChildren().getFirst()).fire();
-        var prompt=label(c.question(lesson.topic()),"sub");
-        if(lesson.topic()==3)hint=c.t("Сравни запись текста в коде и то, что должен увидеть человек.","Compare the text in the program with what the reader should see.");
-        final String tip=hint;
+        if(memory!=null){
+            var recall=label(memory.summary(app.english),"inset");
+            recall.setId("naviMemory");help.getChildren().add(recall);
+        }
+        var prompt=label(memory==null||memory.resolved()?c.question(lesson.topic()):memory.question(app.english),"sub");
         help.getChildren().addAll(prompt,c.code(draft,-1));
         var clue=c.action(c.t("Дай подсказку","Give me a hint"),"selected",()->{});
-        var reveal=c.action(c.t("Показать решение","Show solution"),"outline",()->{
-            var output=label(frames.getLast().detail(),"good");
-            var solved=c.code(example,-1);
-            help.getChildren().setAll(prompt,solved,label(tip,"body"),output);
-            Motion.reveal(solved,app.motion);Motion.reveal(output,app.motion);
+        clue.setOnAction(e->{
+            help.getChildren().remove(clue);
+            c.checkpoint(help,lesson,memory);
+            Platform.runLater(()->c.scroll.setVvalue(1));
         });
-        clue.setOnAction(e->{help.getChildren().remove(clue);help.getChildren().addAll(label(tip,"inset"),reveal);Motion.reveal(help,app.motion);});
         help.getChildren().add(clue);
         c.trace(trace,example,frames,-1);
         c.drill(drill,example);
         c.content.getChildren().addAll(controls,area);
         c.chat();c.stage.show();Motion.reveal(c.content,app.motion);
+    }
+    private void checkpoint(VBox help,Lesson lesson,NaviMemory memory){
+        var quiz=memory==null?Recall.forUnit(lesson):memory.checkpoint(lesson);
+        var options=new ToggleGroup();
+        var check=action(t("Проверить мысль","Check reasoning"),"primary",()->{});
+        check.setId("checkReasoning");check.setDisable(true);
+        var status=label("","body");
+        var block=box("inset",label(quiz.question(),"sub"));
+        var answers=new ArrayList<>(List.of(quiz.answer(),quiz.other()));
+        Collections.shuffle(answers);
+        for(String text:answers){
+            var item=new RadioButton(text);item.setWrapText(true);
+            item.setToggleGroup(options);item.setUserData(text);
+            block.getChildren().add(item);
+        }
+        options.selectedToggleProperty().addListener((o,a,b)->check.setDisable(b==null));
+        check.setOnAction(e->{
+            boolean ok=quiz.answer().equals(options.getSelectedToggle().getUserData());
+            cat.react(ok);
+            if(ok){
+                block.getChildren().setAll(label(quiz.reason(),"good"),
+                    label(t("Теперь вернись к своему коду. Какая строка использует это правило?",
+                        "Back to your code. Which line uses this rule?"),"body"),
+                    action(t("Вернуться к заданию","Try again"),"selected",stage::close));
+            }else{
+                options.selectToggle(null);
+                status.setText(t("Пока не сходится. ","Not quite. ")+question(lesson.topic()));
+            }
+            Motion.reveal(block,app.motion);
+            Platform.runLater(()->scroll.setVvalue(1));
+        });
+        block.getChildren().addAll(status,check);
+        help.getChildren().add(block);Motion.reveal(block,app.motion);
     }
     private VBox code(String source,int current){
         var result=box("editor");result.setSpacing(1);

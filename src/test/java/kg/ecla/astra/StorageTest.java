@@ -15,6 +15,50 @@ class StorageTest {
     private final Clock clock=Clock.fixed(Instant.parse("2026-01-02T00:00:00Z"),ZoneOffset.UTC);
     private char[] sample(){return "test-only-secret".toCharArray();}
 
+    @Test void naviUsesLessonSpecificQuestionsAcrossCourses(){
+        for(boolean english:new boolean[]{false,true})for(int key=0;key<Lesson.TOTAL;key++){
+            var l=new Lesson(key,english);
+            var quiz=Recall.forUnit(l);
+            assertNotEquals(quiz.answer(),quiz.other());
+            if(l.workshop())continue;
+            for(int pick:l.choices())if(pick!=l.answer()){
+                var kind=NaviMemory.prediction(l,pick);
+                var memory=new NaviMemory(key,NaviMemory.Activity.PRACTICE,kind,0,1,false);
+                assertFalse(memory.question(english).contains(Integer.toString(l.answer())));
+                assertNotEquals(quiz.question(),memory.checkpoint(l).question());
+            }
+        }
+    }
+
+    @Test void naviKeepsMistakesAcrossSessionsAndSeparatesActivities()throws Exception{
+        Path path=dir.resolve("navi.db"),copy=dir.resolve("copy.db");
+        var db=new Database(path);
+        var auth=new UserDao(db,clock);
+        int key=Lesson.key(0,1);
+        var practice=NaviMemory.Activity.PRACTICE;
+        try(var vault=auth.register("Test",sample(),false,false).vault()){
+            var dao=new StudyDao(db,vault);
+            assertTrue(dao.memories().isEmpty());
+            dao.record(key,Progress.EMPTY,practice,NaviMemory.Kind.START,0);
+            dao.record(key,Progress.EMPTY,practice,NaviMemory.Kind.START,0);
+            dao.record(key,Progress.EMPTY);
+            assertEquals(2,dao.memories().getFirst().repeats());
+            dao.record(key,null,NaviMemory.Activity.WRITING,NaviMemory.Kind.OUTPUT,0);
+            db.backup(copy);
+            dao.record(key,null,practice,NaviMemory.Kind.TWICE,0);
+            assertEquals(1,dao.memories().getFirst().repeats());
+            db.restore(copy);
+        }
+        try(var vault=auth.login("Test",sample()).vault()){
+            var dao=new StudyDao(db,vault);
+            assertEquals(2,dao.memories().getFirst().repeats());
+            dao.record(key,Progress.EMPTY,practice,null,0);
+            assertFalse(dao.memories().getFirst().resolved());
+            assertTrue(dao.memories().getLast().resolved());
+            assertEquals(NaviMemory.Kind.START,dao.memories().getLast().kind());
+        }
+    }
+
     @Test void nicknameAndPhotoSurviveRestoreWithoutRenamingLogin()throws Exception{
         Path path=dir.resolve("profile.db"),backup=dir.resolve("profile-copy.db");
         var db=new Database(path);

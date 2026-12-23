@@ -91,10 +91,21 @@ class ScreenCheck {
         }
         fail("Page and selection did not settle");
     }
-    private void closeTrace(){
+    private void closeLessonCoach(){
         var player=javafx.stage.Window.getWindows().stream()
             .filter(w->w instanceof Stage s&&s.getOwner()==stage&&s.isShowing()).findFirst().orElseThrow();
-        assertNotNull(player.getScene().lookup("#traceMemory"));
+        assertNotNull(player.getScene().lookup("#naviMemory"));
+        var parent=player.getScene().getRoot();
+        ((Button)parent.lookupAll(".button").stream().filter(n->n instanceof Button b&&
+            (b.getText().equals("Дай подсказку")||b.getText().equals("Give me a hint"))).findFirst().orElseThrow()).fire();
+        var check=(Button)parent.lookup("#checkReasoning");
+        assertTrue(check.isDisabled());
+        for(String answer:java.util.List.of("12","15")){
+            ((RadioButton)parent.lookupAll(".radio-button").stream()
+                .filter(n->((RadioButton)n).getText().equals(answer)).findFirst().orElseThrow()).fire();
+            check.fire();
+        }
+        assertNull(parent.lookup("#checkReasoning"));
         ((Stage)player).close();
     }
     private void clickEye(){
@@ -262,7 +273,9 @@ class ScreenCheck {
                 var owner=stage;
                 stage=(Stage)javafx.stage.Window.getWindows().stream().filter(w->w instanceof Stage s&&s.getOwner()==owner).findFirst().orElseThrow();
                 shot("coach");
-                click("Дай подсказку");click("Показать решение");
+                click("Дай подсказку");
+                assertTrue(((Button)root().lookup("#checkReasoning")).isDisabled());
+                assertEquals(2,root().lookupAll(".radio-button").size());
                 ((Button)root().lookup("#coachTab1")).fire();
                 click("Открыть разбор");
                 ((Button)root().lookup("#coachNext")).fire();
@@ -394,7 +407,7 @@ class ScreenCheck {
                 click("6");click("Проверить");
                 assertTrue(((Label)root().lookup("#feedback")).getText().contains("начальный"));
                 click("Разобрать с Navi");
-                closeTrace();
+                closeLessonCoach();
             });
             Thread.sleep(410);
             fx(()->{
@@ -586,7 +599,7 @@ class ScreenCheck {
             fx(()->{shot("english-lesson");click("Experiment");});
             Thread.sleep(450);
             fx(()->{shot("english-lab");click("Practice");});
-            fx(()->{click("6");click("Check");click("Trace with Navi");closeTrace();});
+            fx(()->{click("6");click("Check");click("Think with Navi");closeLessonCoach();});
             Thread.sleep(410);
             fx(()->{shot("english-practice");click("Notes");});
             Thread.sleep(480);

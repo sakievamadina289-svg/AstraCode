@@ -40,7 +40,13 @@ final class WritingPanel {
     boolean unsaved(){return drafts.values().stream().anyMatch(d->d.edited&&!d.program.isBlank()||!d.typed.isBlank());}
     private void phase(int index){direction=index-draft.phase;draft.phase=index;refresh.run();}
 
-    VBox view(App app,Lesson lesson,Runnable refresh,Runnable back,Runnable next,Consumer<Boolean> record){
+    void retry(int key,boolean guided){
+        var pending=drafts.computeIfAbsent(key,k->new Draft());
+        pending.phase=guided?1:2;
+    }
+    VBox view(App app,Lesson lesson,Runnable refresh,Runnable back,Runnable next,Consumer<Boolean> record,
+              java.util.function.Supplier<NaviMemory> recall,java.util.function.BiConsumer<Boolean,Integer> lineResult){
+        NaviMemory memory=recall.get();
         challenge=null;
         this.app=app;this.lesson=lesson;this.refresh=refresh;
         draft=drafts.computeIfAbsent(lesson.id(),key->new Draft());
@@ -64,11 +70,14 @@ final class WritingPanel {
                 case 1->String.join("\n",task.exercises().stream().limit(draft.completed).map(WritingLesson.Line::code).toList())+"\n"+draft.typed;
                 default->draft.program;
             };
-            Coach.editor(app,lesson.course(),context,task.task());
+            var latest=recall.get();
+            Coach.editor(app,lesson.course(),context,(latest==null?"":latest.summary(app.english)+" "+latest.question(app.english)+"\n")+task.task());
         })));
         right.setPrefWidth(440);right.setMinWidth(315);
+        if(memory!=null&&!memory.resolved()&&draft.phase!=0)
+            right.getChildren().add(label(memory.question(app.english),"inset"));
         if(draft.phase==0)read(left,right);
-        else if(draft.phase==1)write(left,right);
+        else if(draft.phase==1)write(left,right,lineResult);
         else run(left,right,next,record);
         var split=row(expand(left),expand(right));split.setAlignment(Pos.TOP_LEFT);split.setSpacing(20);
         Motion.page(split,direction,app.motion);direction=0;
@@ -123,7 +132,7 @@ final class WritingPanel {
         predict.setOnAction(e->check.fire());
         right.getChildren().addAll(row(expand(predict),check),result);
     }
-    private void write(VBox left,VBox right){
+    private void write(VBox left,VBox right,java.util.function.BiConsumer<Boolean,Integer> lineResult){
         var exercises=task.exercises();
         int n=draft.completed;
         var lines=new VBox(1);
@@ -157,7 +166,10 @@ final class WritingPanel {
         var feedback=label("","body");
         typed.textProperty().addListener((o,a,b)->{draft.typed=b;Motion.reset(feedback);});
         var check=btn(t("Проверить строку","Check line"),"primary",()->{
-            if(line.matches(typed.getText())){
+            if(typed.getText().isBlank()){typed.requestFocus();return;}
+            boolean matches=line.matches(typed.getText());
+            lineResult.accept(matches,n+1);
+            if(matches){
                 draft.completed++;draft.typed="";linePassed=true;refresh.run();
             }else{
                 feedback.setText(tip(line.code().strip(),typed.getText().strip()));
@@ -170,8 +182,12 @@ final class WritingPanel {
         help.setOnAction(e->{
             Motion.reset(feedback);Motion.reveal(feedback,app.motion);
             feedback.setText(t("Начни так  ","Start with  ")+line.code().strip().split("(?=[ (])",2)[0]+" …");
-            help.setText(t("Показать строку","Show line"));
-            help.setOnAction(ev->{Motion.reset(feedback);feedback.setText(line.code().strip());Motion.reveal(feedback,app.motion);});
+            help.setText(t("Разобрать действие","Think it through"));
+            help.setOnAction(ev->{
+                Motion.reset(feedback);
+                feedback.setText(t("Что должно измениться после этой строки? ","What should change after this line? ")+line.why());
+                Motion.reveal(feedback,app.motion);
+            });
         });
         right.getChildren().addAll(label(t("КОМАНДА  ","STATEMENT  ")+(n+1)+" / "+exercises.size(),"tag"),
             label(line.why(),"body"),typed,row(check,help),feedback,
@@ -286,20 +302,14 @@ final class WritingPanel {
         left.getChildren().set(0,row(label(LocalRunner.FILES.get(lesson.course()),"codeHead"),gap(),stop,check));
         left.getChildren().add(editor);
         var hint=label("","inset");hint.setVisible(false);hint.managedProperty().bind(hint.visibleProperty());
-        String solutionCode=challenge==null?task.source():challenge.solution();
         var plan=btn(t("Как начать?","How do I start?"),"outline",()->{
-            boolean hide=hint.isVisible()&&!hint.getText().equals(solutionCode);
-            hint.setText(challenge!=null?challenge.hint():String.join("\n",task.exercises().stream().map(x->"• "+x.why()).toList()));
-            hint.setVisible(!hide);if(!hide)Motion.reveal(hint,app.motion);
-        });
-        var solution=btn(t("Показать решение","Show solution"),"plain",()->{
-            if(hint.isVisible()&&hint.getText().equals(solutionCode))hint.setVisible(false);
-            else{hint.setText(solutionCode);hint.setVisible(true);Motion.reveal(hint,app.motion);}
+            hint.setText(challenge!=null?challenge.hint():Recall.forUnit(lesson).question());
+            hint.setVisible(!hint.isVisible());if(hint.isVisible())Motion.reveal(hint,app.motion);
         });
         right.getChildren().addAll(label(challenge!=null?t("Замени return 0 в solve. Список a передаётся автоматически. Верни одно число. Проверим три набора, включая пустой.",
             "Replace return 0 in solve. The list a is supplied automatically. Return one number. Three cases include an empty list."):t("Напиши полную программу. Задай данные прямо в коде и выведи только ответ. Проверяется вывод для этих данных.",
             "Write the full program with the given values in your code. Print only the result. This checks the output for these values."),"body"),
-            console,status,feedback,advance,row(plan,solution),hint,
+            console,status,feedback,advance,plan,hint,
             label(t("Черновик хранится до выхода из аккаунта.","Your draft lasts until sign-out."),"muted"));
         Platform.runLater(area::requestFocus);
     }

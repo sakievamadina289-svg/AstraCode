@@ -26,7 +26,7 @@ final class WorkshopPanel {
         return b;
     }
     void load(Lesson lesson,int index){unit=lesson.lab(index);english=lesson.en();}
-    VBox panel(Lesson lesson,int tab,boolean animate,boolean celebrating,Runnable refresh,IntConsumer mode,Consumer<Boolean> record,Runnable next,Runnable coach,Runnable write){
+    VBox panel(Lesson lesson,int tab,boolean animate,boolean celebrating,Runnable refresh,IntConsumer mode,BiFunction<NaviMemory.Kind,Integer,NaviMemory> record,Runnable next,Runnable coach,Runnable write){
         english=lesson.en();motion=animate;
         load(lesson,tab==1?variant:round);
         if(tab==1){
@@ -74,14 +74,15 @@ final class WorkshopPanel {
             }
             for(int i=0;i<=count;i++){
                 if(!unit.accepts(i,entries.get(i))){
-                    record.accept(false);
-                    feedback.setText(i==count?t("Код собран. Пересчитай вывод по строкам.","Code complete. Trace the output again."):
-                        t("Проверь пропуск ","Review blank ")+(i+1)+". "+unit.clue(i)+". "+unit.hint());
+                    var memory=record.apply(i==count?NaviMemory.Kind.OUTPUT:NaviMemory.Kind.BLANK,i==count?0:i+1);
+                    if(memory==null)return;
+                    feedback.setText(memory.repeats()==1?memory.question(english):
+                        memory.summary(english)+" "+Recall.forUnit(lesson).question());
                     Motion.shake(fields.get(i),motion);Motion.withNavi(feedback,false,motion);
                     fields.get(i).requestFocus();fields.get(i).selectAll();return;
                 }
             }
-            record.accept(true);solved=true;refresh.run();
+            record.apply(null,0);solved=true;refresh.run();
         });
         check.setId("checkLab");
         for(int i=0;i<=count;i++){

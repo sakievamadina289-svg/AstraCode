@@ -305,7 +305,10 @@ class ScreenCheck {
                 assertNull(root().lookup("#lessonReward"));
                 ((TextField)root().lookup("#part3")).setText("18");
                 ((Button)root().lookup("#checkLab")).fire();
-                assertNotNull(root().lookup(".good"));
+                assertNull(root().lookup("#lessonReward"));
+                assertTrue(((Button)root().lookup("#extraCheck")).isDisabled());
+                ((TextField)root().lookup("#extraAnswer")).setText("5");
+                pressId("extraCheck");
                 assertNotNull(root().lookup("#lessonReward"));
                 if(Boolean.getBoolean("demo.reward")){
                     preview=new MotionPreview(root().lookup("#lessonReward"));
@@ -414,9 +417,27 @@ class ScreenCheck {
                 assertNotNull(root().lookup(".naviThink"));
                 shot("feedback");
                 click("8");click("Проверить");assertNull(root().lookup("#feedback"));
+                assertNull(root().lookup("#lessonReward"));
+                click("Главная");click("Уроки");
+                assertNotNull(root().lookup("#extraAnswer"));
             });
             Thread.sleep(410);
             fx(()->{
+                shot("adaptive");
+                click("С чего начать?");
+                assertTrue(((Label)root().lookup("#extraFeedback")).getText().contains("+="));
+                click("К теории");assertNotNull(root().lookup("#stepExplanation"));
+                click("Вернуться к закреплению");
+                ((TextField)root().lookup("#extraAnswer")).setText("11");
+                pressId("extraCheck");
+                assertNull(root().lookup("#lessonReward"));
+                ((RadioButton)root().lookupAll(".radio-button").stream().filter(n->
+                    ((RadioButton)n).getText().equals("Новая сумма")).findFirst().orElseThrow()).fire();
+                pressId("extraCheck");
+                assertFalse(((Label)root().lookup("#extraFeedback")).getText().isBlank());
+                pressId("extraCheck");
+                ((TextField)root().lookup("#extraAnswer")).setText("19");
+                pressId("extraCheck");
                 assertNotNull(root().lookup("#lessonReward"));
                 shot("exercise");
             });

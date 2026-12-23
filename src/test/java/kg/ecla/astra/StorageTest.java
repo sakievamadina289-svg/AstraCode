@@ -15,6 +15,27 @@ class StorageTest {
     private final Clock clock=Clock.fixed(Instant.parse("2026-01-02T00:00:00Z"),ZoneOffset.UTC);
     private char[] sample(){return "test-only-secret".toCharArray();}
 
+    @Test void pendingPracticeSurvivesBackupAndClearsWithCompletion()throws Exception{
+        var path=dir.resolve("adaptive.db");
+        var backup=dir.resolve("pending.db");
+        var db=new Database(path);
+        var users=new UserDao(db,clock);
+        try(var vault=users.register("Test",sample(),false,false).vault()){
+            var dao=new StudyDao(db,vault);
+            var state=new AdaptivePractice(true,1);
+            var waiting=new Progress(3,1,null,false,true);
+            dao.record(0,waiting,null,null,0,state);
+            dao.record(0,waiting);
+            assertEquals(state,new StudyDao(new Database(path),vault).pendingPractice().get(0));
+            db.backup(backup);
+            dao.record(0,new Progress(4,2,"2026-12-02",false,false));
+            assertTrue(dao.pendingPractice().isEmpty());
+            db.restore(backup);
+            assertEquals(state,dao.pendingPractice().get(0));
+            assertFalse(dao.progress().get(0).complete());
+        }
+    }
+
     @Test void naviUsesLessonSpecificQuestionsAcrossCourses(){
         for(boolean english:new boolean[]{false,true})for(int key=0;key<Lesson.TOTAL;key++){
             var l=new Lesson(key,english);

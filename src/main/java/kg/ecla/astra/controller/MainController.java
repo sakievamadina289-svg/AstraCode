@@ -51,6 +51,9 @@ public class MainController {
     private StudyDao.Profile identity;
     private Button profileButton;
     private Map<Integer,Progress> progress;
+    private Map<Integer,AdaptivePractice> pending;
+    private boolean reviewingTheory;
+    private boolean inPractice(){return pending.containsKey(id)&&!reviewingTheory;}
     private int page,id,tab,parameter,choice=-1;
     private boolean checked;
     private boolean retryConcept;
@@ -89,6 +92,7 @@ public class MainController {
         render();scroll.setVvalue(0);
     }
     private void focusCourse(){
+        reviewingTheory=false;
         jumpFrom=-1;
         id=plan.next(progress);
         parameter=lesson().parameter();
@@ -108,11 +112,11 @@ public class MainController {
             if((studio.unsaved()||writing.unsaved())&&!confirm(app,t("Закрыть приложение и потерять несохранённый код?","Close and discard unsaved code?"))){e.consume();return;}
             writing.clear();studio.clear();
         });
-        progress=dao.progress();reviews=dao.reviews();
+        progress=dao.progress();pending=dao.pendingPractice();reviews=dao.reviews();
         plan=dao.plan();
         // Scene-level shortcuts are removed when the user signs out.
         app.window().getScene().setOnKeyPressed(event->{
-            if(page!=1||tab!=2||lesson().workshop()||event.isControlDown()||event.isAltDown())return;
+            if(page!=1||inPractice()||tab!=2||lesson().workshop()||event.isControlDown()||event.isAltDown())return;
             int n=switch(event.getCode()){
                 case DIGIT1,NUMPAD1 -> 0;case DIGIT2,NUMPAD2 -> 1;case DIGIT3,NUMPAD3 -> 2;default -> -1;
             };
@@ -167,7 +171,7 @@ public class MainController {
     private void render(int direction)throws Exception{
         writing.cancel();
         updateHeader();
-        Node panel=switch(page){case 1->study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();case 7->path();case 8->writing.finalView(app,lesson(),()->attempt(()->go(7)));
+        Node panel=switch(page){case 1->inPractice()?adaptiveView():study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();case 7->path();case 8->writing.finalView(app,lesson(),()->attempt(()->go(7)));
             case 6->writing.view(app,lesson(),()->attempt(()->go(6)),()->attempt(()->go(1)),
                 ()->attempt(()->advance(lesson())),ok->attempt(()->recordResult(NaviMemory.Activity.WRITING,ok?null:NaviMemory.Kind.OUTPUT,0)),
                 ()->memories.stream().filter(m->m.lesson()==id&&(m.activity()==NaviMemory.Activity.GUIDED||m.activity()==NaviMemory.Activity.WRITING)).findFirst().orElse(null),
@@ -181,11 +185,12 @@ public class MainController {
     }
     private void open(int key)throws Exception{
         int direction=page==1?Integer.compare(new Lesson(key,true).position(),lesson().position()):0;
-        lab.reset();id=key;tab=0;parameter=lesson().parameter();reset();update(at(id));go(1);
+        reviewingTheory=false;lab.reset();id=key;tab=0;parameter=lesson().parameter();reset();update(at(id));go(1);
         Motion.page(content.lookup(".workspace"),direction,app.motion);
     }
     private void reset(){choice=-1;checked=false;}
     private void mode(int m)throws Exception{
+        if(m==2)reviewingTheory=false;
         reward.dismiss();
         int direction=m-tab;tab=m;reset();render();scroll.setVvalue(0);
         if(app.motion && direction!=0 && content.lookup("#lessonBody") instanceof HBox body){
@@ -285,9 +290,10 @@ public class MainController {
         else if(target()==0)daily.setText(t("День повторения","Review day"));
         var hello=row(intro,gap(),label(milestones.xp()+" XP","muted"),daily);
         boolean finished=plan.course()==current.course()&&plan.remaining(progress)==0;
-        var start=button(finished?t("Финальное испытание","Final challenge"):at(key).wrong()?t("Разобрать ошибку","Review mistake"):
+        var start=button(finished?t("Финальное испытание","Final challenge"):pending.containsKey(key)?t("Закрепить тему","Finish practice"):at(key).wrong()?t("Разобрать ошибку","Review mistake"):
             courseProgress().isEmpty()?t("Начать урок","Start lesson"):t("Продолжить","Continue"),"primary",()->{
                 if(finished){go(8);return;}
+                if(pending.containsKey(key)){open(key);return;}
                 if(at(key).wrong()){open(key);mode(2);}else if(key==id&&progress.containsKey(key))go(1);else open(key);
             });
         start.setGraphic(glyph("M1 8H17M11 2L17 8L11 14"));
@@ -378,7 +384,9 @@ public class MainController {
         }
         var mentor=button(t("Спросить Navi","Ask Navi"),"outline",()->coach(l));
         mentor.setId("lessonCoach");
-        var write=button(t("С нуля","From scratch"),"plain",()->go(6));
+        var write=button(t("С нуля","From scratch"),"plain",()->{
+            if(pending.containsKey(id)){reviewingTheory=false;render();}else go(6);
+        });
         write.setId("writeLesson");
         write.getStyleClass().add("lessonTab");write.setGraphic(label("4","stepDot"));write.setGraphicTextGap(8);
         tabs.getChildren().addAll(write,gap(),mentor);
@@ -419,6 +427,9 @@ public class MainController {
         tools.getChildren().addAll(traceButton,launch);
         var split=row(expand(editor),expand(right));split.setId("lessonBody");split.setFillHeight(false);split.setAlignment(Pos.TOP_LEFT);split.setSpacing(18);
         var v=box("workspace",top,label(l.title(),"title"),label(l.workshop()?lab.goal():l.question(),"muted"),tabs,split);
+        if(pending.containsKey(id))v.getChildren().add(1,button(t("Вернуться к закреплению","Resume practice"),"selected",()->{
+            reviewingTheory=false;render();
+        }));
         v.setMinWidth(0);
         var layout=new HBox(side,expand(v));layout.setAlignment(Pos.TOP_LEFT);layout.setMaxWidth(1450);
         side.minHeightProperty().bind(scroll.heightProperty().subtract(3));return layout;
@@ -490,14 +501,117 @@ public class MainController {
             var tomorrow=new CoursePath.Review(LocalDate.now().plusDays(1),0);
             dao.review(id,tomorrow);reviews.put(id,tomorrow);
         }
-        var result=new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok);
-        dao.record(id,result,activity,kind,part);
+        var extra=ok?AdaptivePractice.afterCorrection(id,old,memories):null;
+        var result=new Progress(old.attempts()+1,old.hits()+(ok?1:0),
+            ok&&extra==null&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok);
+        dao.record(id,result,activity,kind,part,extra);
         progress.put(id,result);memories=dao.memories();
-        if(ok&&!old.complete()){
-            var unit=lesson();
-            jumpFrom=advances?unit.position():-1;
-            reward.show(app,unit,count(unit.course()),()->attempt(()->go(7)));
-        }else reward.dismiss();
+        if(extra!=null){
+            pending.put(id,extra);reviewingTheory=false;
+            if(page==6)go(1);
+            else scroll.setVvalue(0);
+        }else if(ok&&!old.complete())celebrate(advances);
+        else reward.dismiss();
+    }
+    private void celebrate(boolean advances){
+        var unit=lesson();
+        jumpFrom=advances?unit.position():-1;
+        reward.show(app,unit,count(unit.course()),()->attempt(()->go(7)));
+    }
+    private void answerExtra(AdaptivePractice current,boolean ok)throws Exception{
+        if(current!=pending.get(id)||reward.visible())return;
+        var old=at(id);
+        var next=current.next(ok);
+        boolean advances=plan.next(progress)==id;
+        // Guided concept checks are formative. Only independent predictions affect accuracy.
+        var result=current.concept()?old:new Progress(old.attempts()+1,old.hits()+(ok?1:0),
+            next==null?LocalDate.now().toString():null,old.bookmark(),!ok);
+        dao.record(id,result,null,null,0,next);
+        progress.put(id,result);
+        if(next==null){
+            pending.remove(id);
+            celebrate(advances);
+        }else{
+            pending.put(id,next);
+            render();scroll.setVvalue(0);
+        }
+    }
+    private VBox adaptiveView(){
+        var l=lesson();
+        var state=pending.get(id);
+        var cat=new Navi(app.motion);cat.setPrefSize(84,72);cat.setMaxSize(84,72);
+        String reason=state.concept()?(state.misses()==0?
+            t("Задание решено. Сначала проверим правило, затем применим его на другом примере.",
+              "Task solved. Check the rule first, then try it on a different example."):
+            t("Вывод пока не совпал. Давай разберём один шаг и попробуем с другими данными.",
+              "The output didn’t match. Let’s review one step and try different data.")):
+            t("Теперь проверь себя на другом примере. Предскажи вывод без запуска программы.",
+              "Try a different example. Predict the output without running the program.");
+        var back=button(t("К теории","Review theory"),"outline",()->{
+            reviewingTheory=true;tab=0;reset();render();scroll.setVvalue(0);
+        });
+        var head=row(label(l.title(),"title"),gap(),back);
+        var panel=frame(head,row(cat,expand(box("profileCopy",label("Navi","sub"),label(reason,"body")))));
+        panel.setMaxWidth(980);panel.setId("adaptivePractice");
+        var feedback=label("","body");feedback.setId("extraFeedback");
+        feedback.managedProperty().bind(feedback.textProperty().isNotEmpty());
+        var check=button(t("Проверить","Check"),"primary",()->{});
+        check.setId("extraCheck");
+        if(state.concept()){
+            var quiz=Recall.forUnit(l);
+            var group=new ToggleGroup();
+            var items=new ArrayList<>(List.of(quiz.answer(),quiz.other()));
+            Collections.shuffle(items);
+            var block=box("card",label(t("Шаг 1 из 2  ·  Правило","Step 1 of 2  ·  The rule"),"tag"),label(quiz.question(),"sub"));
+            for(String answer:items){
+                var option=new RadioButton(answer);option.setWrapText(true);
+                option.setToggleGroup(group);option.setUserData(answer);
+                block.getChildren().add(option);
+            }
+            check.disableProperty().bind(group.selectedToggleProperty().isNull());
+            check.setOnAction(e->attempt(()->{
+                if(pending.get(id)!=state)return;
+                boolean correct=quiz.answer().equals(group.getSelectedToggle().getUserData());
+                if(!correct){
+                    group.selectToggle(null);cat.react(false);
+                    feedback.setText(AdaptivePractice.hint(l));
+                    Motion.reveal(feedback,app.motion);return;
+                }
+                cat.react(true);group.getToggles().forEach(o->((RadioButton)o).setDisable(true));
+                feedback.setText(quiz.reason());Motion.reveal(feedback,app.motion);
+                check.setText(t("К новому примеру","Try the example"));
+                check.setOnAction(ev->attempt(()->answerExtra(state,true)));
+            }));
+            block.getChildren().addAll(feedback,expand(check));
+            panel.getChildren().add(block);
+        }else{
+            var sample=state.example(l);
+            var editor=box("editor",label(l.language(),"codeHead"));
+            editor.setMinWidth(0);editor.setSpacing(5);
+            int index=0;
+            for(String text:sample.code().split("\\n")){
+                var flow=new TextFlow();fillCode(flow,text);flow.setMinWidth(0);
+                var line=row(label(""+(++index),"codeHead"),expand(flow));
+                line.getStyleClass().add("codeLine");editor.getChildren().add(line);
+            }
+            var answer=new TextField();answer.setId("extraAnswer");
+            answer.setPromptText(t("Введи результат без кавычек","Output without quotes"));
+            answer.setAccessibleText(t("Что выведет программа?","What will it print?"));
+            check.disableProperty().bind(answer.textProperty().map(String::isBlank));
+            check.setOnAction(e->attempt(()->answerExtra(state,sample.accepts(answer.getText()))));
+            answer.setOnAction(e->check.fire());
+            var hint=button(t("С чего начать?","Where do I start?"),"plain",()->{
+                feedback.setText(AdaptivePractice.hint(l));
+                Motion.reveal(feedback,app.motion);
+            });
+            var form=box("card",label(t("Что выведет программа?","What will it print?"),"sub"),
+                answer,expand(check),hint,feedback);
+            form.setPrefWidth(350);form.setMinWidth(310);
+            var pair=row(expand(editor),form);pair.setAlignment(Pos.TOP_LEFT);pair.setFillHeight(false);
+            panel.getChildren().add(pair);
+        }
+        Motion.reveal(panel,app.motion);
+        return panel;
     }
     private VBox practice(Lesson l){
         var options=row();
@@ -677,7 +791,15 @@ public class MainController {
             label(t("Проекты","Projects")+"  "+m.projects()+" / "+Lesson.STAGES,"body"));
         var v=frame(label(t("Статистика","Progress"),"title"),metrics,rewards);
         var focus=memories.stream().filter(x->!x.resolved()&&new Lesson(x.lesson(),true).course()==plan.course()).findFirst();
-        if(focus.isPresent()){
+        var unfinished=pending.keySet().stream().map(k->new Lesson(k,app.english))
+            .filter(l->l.course()==plan.course()).min(Comparator.comparingInt(Lesson::position));
+        if(unfinished.isPresent()){
+            var unit=unfinished.get();
+            v.getChildren().add(box("card",row(label("Navi  ·  "+unit.title(),"sub"),gap(),
+                button(t("Закрепить тему","Finish practice"),"selected",()->open(unit.id()))),
+                label(t("Основное задание решено. Осталось применить правило на другом примере.",
+                    "Main task solved. Apply the same rule to a different example."),"body")));
+        }else if(focus.isPresent()){
             var item=focus.get();
             var unit=new Lesson(item.lesson(),app.english);
             var retry=button(t("Потренироваться","Try again"),"selected",()->{

@@ -6,6 +6,12 @@ Choose **Trace code** in a lesson or experiment to follow the active example. In
 
 ![Tracing a variable with Navi](docs/walkthrough.gif)
 
+### Adaptive practice
+
+For an unfinished lesson, Navi uses the larger of the number of unsuccessful graded attempts and the sum of remembered error counts for that lesson. A first success with no recorded difficulties completes the lesson immediately. One difficulty triggers an independent prediction on a different input after the main task is solved. Two or more first trigger a short rule check. Correcting a prediction after a miss requires applying the rule to another input. Each lesson alternates between two transfer examples.
+
+Use **Review theory** to revisit the explanation and **Resume practice** to return. Pending checks survive sign-out and backups. The main task and independent predictions count towards accuracy. Guided concept questions do not. Only completing the last required step awards lesson credit. Previously completed units keep their credit. The learning path still permits manual navigation. These are rules based on checked work, not an assessment of a learner's overall ability.
+
 ### Navi learning memory
 
 Checked mistakes in practice, recall, guided statements and independent writing output are summarized in the local database. Each lesson and activity keeps its most recent difficulty, its consecutive count and whether it was corrected. Changing an answer without checking it does not count. This memory contains no answers, source code or conversation transcripts. It is included in database backups. Older backups start with empty memory.
@@ -96,7 +102,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Studio210. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Studio211. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

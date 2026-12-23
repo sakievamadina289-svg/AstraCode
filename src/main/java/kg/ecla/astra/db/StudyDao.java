@@ -94,6 +94,13 @@ public final class StudyDao {
             p.setInt(1,lesson);p.setString(2,review.due().toString());p.setInt(3,review.level());p.executeUpdate();
         }
     }
+    public Map<Integer,AdaptivePractice> pendingPractice()throws Exception{
+        var rows=new HashMap<Integer,AdaptivePractice>();
+        try(var c=db.open();var p=c.prepareStatement("SELECT * FROM adaptive_practice");var r=p.executeQuery()){
+            while(r.next())rows.put(r.getInt("lesson_id"),new AdaptivePractice(r.getBoolean("concept"),r.getInt("misses")));
+        }
+        return rows;
+    }
     public List<NaviMemory> memories()throws Exception{
         var rows=new ArrayList<NaviMemory>();
         try(var c=db.open();var q=c.prepareStatement("SELECT * FROM navi_memory ORDER BY resolved,repeats DESC,lesson_id,activity");var r=q.executeQuery()){
@@ -107,12 +114,24 @@ public final class StudyDao {
     }
     // A null kind means the learner succeeded in this activity.
     public void record(int lesson,Progress value,NaviMemory.Activity activity,NaviMemory.Kind kind,int part)throws Exception{
+        record(lesson,value,activity,kind,part,null);
+    }
+    public void record(int lesson,Progress value,NaviMemory.Activity activity,NaviMemory.Kind kind,int part,AdaptivePractice practice)throws Exception{
         try(var c=db.open()){
             c.setAutoCommit(false);
             try{
                 if(value!=null)try(var p=c.prepareStatement("INSERT OR REPLACE INTO progress (user_id,lesson_id,attempts,hits,solved,bookmark,last_wrong,last_seen) VALUES(1,?,?,?,?,?,?,?)")){
                     p.setInt(1,lesson);p.setInt(2,value.attempts());p.setInt(3,value.hits());p.setString(4,value.solved());
                     p.setBoolean(5,value.bookmark());p.setBoolean(6,value.wrong());p.setLong(7,System.currentTimeMillis());p.executeUpdate();
+                }
+                if(practice!=null){
+                    try(var p=c.prepareStatement("INSERT OR REPLACE INTO adaptive_practice VALUES(?,?,?)")){
+                        p.setInt(1,lesson);p.setBoolean(2,practice.concept());p.setInt(3,practice.misses());p.executeUpdate();
+                    }
+                }else if(value!=null&&value.complete()){
+                    try(var p=c.prepareStatement("DELETE FROM adaptive_practice WHERE lesson_id=?")){
+                        p.setInt(1,lesson);p.executeUpdate();
+                    }
                 }
                 if(activity!=null)try(var p=c.prepareStatement(kind==null?
                     "UPDATE navi_memory SET resolved=1 WHERE lesson_id=? AND activity=?":

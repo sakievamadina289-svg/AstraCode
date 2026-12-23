@@ -214,3 +214,9 @@ Verified 33 regular tests and nine integration tests across ScreenCheck, RunnerC
 Navi now keeps the latest checked difficulty per lesson and activity, counts matching errors and records recovery. The single-account SQLite database holds categories and positions only for this feature. Backups include the summary. New hints use a concept check, with separate transfer examples for score changes, comparisons and loops. Guided writing offers a reasoning prompt instead of a completed statement. The statistics page recommends retrying an outstanding difficulty in the active course. Examples and the separate walkthrough remain available for intentional study.
 
 All 35 regular tests and the Windows JavaFX scenario passed. Checks included storage and restore, lesson questions across all courses in both languages, and an incorrect then correct answer to the new checkpoint. The free-form model is still probabilistic. Memory covers checked lesson activities, not arbitrary editor code or chat history.
+
+## 2.11.0 Adaptive practice
+
+A corrected task can now lead to a brief rule check and a new output prediction. Difficulties are counted per lesson. Main task success with no prior difficulties still completes the lesson immediately. Pending practice is stored alongside progress in one transaction. The completion reward waits for the final successful prediction. Users can revisit theory without losing the pending task.
+
+All 39 regular tests, the Windows UI scenario and the adaptive execution check passed. The execution check compared the actual output of 320 snippets from five language courses against the expected values, using grouped runs and separate function examples. Storage checks covered backup and restore. The rules and thresholds have not been validated in a learner study.

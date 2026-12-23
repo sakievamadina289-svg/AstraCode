@@ -66,8 +66,8 @@ public record Lesson(int id,boolean en) {
         return new int[][]{{6,8,2},{10,3,4},{4,9,3},{7,6,5},{5,2,8}}[course()][topic()];
     }
     public int parameter(){return topic()==0?2:3;}
-    public int result(boolean practice,int value){
-        int x=initial(practice);
+    public int result(boolean practice,int value){return resultFrom(initial(practice),value);}
+    int resultFrom(int x,int value){
         return switch(topic()){case 0 -> x+value;case 1 -> x>value?x-1:x;default -> x+2*value;};
     }
     public int answer(){return result(true,parameter());}
@@ -81,10 +81,11 @@ public record Lesson(int id,boolean en) {
         options.add((course()+topic()+1)%3,answer());
         return options;
     }
-    public String code(boolean practice,int value){
+    public String code(boolean practice,int value){return codeFrom(initial(practice),value);}
+    String codeFrom(int start,int value){
         String n=name();
         boolean py=course()==1;
-        String first=(py?"":course()==2?"let ":"int ")+n+" = "+initial(practice)+(py?"":";");
+        String first=(py?"":course()==2?"let ":"int ")+n+" = "+start+(py?"":";");
         String middle=switch(topic()){
             case 0 -> n+" += "+value+(py?"":";");
             case 1 -> py?"if price > "+value+":\n    price -= 1":"if (price > "+value+") {\n    price -= 1;\n}";

@@ -213,52 +213,23 @@ public class MainController {
         }
         return panel;
     }
-    private VBox path(){
-        int course=lesson().course();
+    private Node path(){
         int target=plan.next(progress);
-        var resume=button(at(target).wrong()?t("Исправить ошибку","Review mistake"):t("Продолжить →","Continue →"),
-            "primary",()->{open(target);if(at(target).wrong())mode(2);});
-        var title=row(languageIcon(course,36),label(lesson().language(),"title"),gap(),
-            label(count(course)+" / "+Lesson.SIZE+"  "+t("уроков","lessons"),"muted"),resume);
-        var projects=java.util.stream.IntStream.range(0,Lesson.SIZE).filter(i->new Lesson(Lesson.key(course,i),true).project()&&at(Lesson.key(course,i)).complete()).count();
-        var detail=row(label(t("Этап ","Stage ")+(new Lesson(target,true).stage()+1)+" / 8","muted"),gap(),
-                label(t("Проекты  ","Projects  ")+projects+" / 8","muted"));
-        var view=frame(title,expand(new ProgressBar(count(course)/(double)Lesson.SIZE)),detail);
-        var queue=due();
-        if(!queue.isEmpty())view.getChildren().add(recall(queue.getFirst(),true));
-        int active=new Lesson(target,true).stage();
-        var grid=new GridPane();grid.setHgap(16);grid.setVgap(16);
-        for(int col=0;col<2;col++){
-            var width=new ColumnConstraints();width.setPercentWidth(50);grid.getColumnConstraints().add(width);
-        }
-        for(int i=0;i<Lesson.STAGES;i++){
-            var stage=box("card",row(label(CoursePath.stage(course,i,app.english),"sub"),gap(),
-                label(i==active&&count(course)<Lesson.SIZE?t("СЕЙЧАС","CURRENT"):"","tag")));
-            stage.setSpacing(4);
-            if(plan.course()==course){
-                LocalDate date=plan.chapterDate(i,progress);
-                stage.getChildren().add(label(i<plan.chapter()?t("Для повторения","Optional review"):
-                    date==null?t("Уже пройдено","Already complete"):
-                    t("По плану до ","Target date ")+date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")),"muted"));
-            }
-            if(i==active)stage.getStyleClass().add("currentStage");
-            for(int index=Lesson.start(i);index<Lesson.start(i+1);index++){
-                int key=Lesson.key(course,index);
-                var unit=new Lesson(key,app.english);
-                var p=at(key);
-                String prefix=p.wrong()?"↻":p.complete()?"✓":String.format("%02d",index+1);
-                var b=button(prefix+"     "+unit.title()+(unit.project()?t("    ·    Проект","    ·    Project"):""),
-                    key==target?"selected":"plain",()->open(key));
-                b.setId("pathUnit"+index);b.setMinWidth(0);b.setWrapText(true);b.setAlignment(Pos.CENTER_LEFT);
-                stage.getChildren().add(expand(b));
-            }
-            grid.add(stage,i%2,i/2);
-        }
-        var challenge=new FinalLab(course,app.english);
+        boolean finished=plan.remaining(progress)==0;
+        var resume=button(finished?t("Финальное испытание","Final challenge"):
+            at(target).wrong()?t("Исправить ошибку","Review mistake"):t("Продолжить →","Continue →"),
+            "primary",()->{
+                if(finished){go(8);return;}
+                open(target);if(at(target).wrong())mode(2);
+            });
         var launch=button(t("Финальное испытание","Final challenge"),"selected",()->go(8));
         launch.setId("finalChallenge");
-        view.getChildren().addAll(grid,row(label(challenge.title(),"sub"),gap(),launch));
-        return view;
+        var queue=due();
+        var trail=new CourseTrail(app,plan,courseProgress(),resume,launch,
+            queue.isEmpty()?null:recall(queue.getFirst(),true),key->attempt(()->open(key)));
+        trail.prefHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+            ()->Math.max(1,scroll.getViewportBounds().getHeight()-1),scroll.viewportBoundsProperty()));
+        return trail;
     }
     private VBox home(){
         int key=plan.next(progress);

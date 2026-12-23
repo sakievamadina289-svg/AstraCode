@@ -78,7 +78,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Focus. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Trail. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
@@ -140,7 +140,11 @@ WritingLessonTest checks both languages of instruction. Run .\mvnw.cmd "-Dtest=W
 
 ## Course paths in 1.6
 
-Home → Course path keeps eight chapters of three to five units in view for one language. The saved plan sets the active programming language. Home highlights the next unsolved lesson and offers to review mistakes there. Access stays open. The last lesson in each chapter is a guided project, for eight per language. The optional final challenge sits after stage eight and can also be opened directly from the path.
+Open Course path from Home or the lesson sidebar. The trail opens at the first unfinished lesson in the saved plan. Check marks show completed lessons, a blue ring marks the current step and stars mark upcoming mini-projects. Skipped chapters remain available for review. Every step opens directly, including later lessons.
+
+Use the chapter list to move along the trail, Show current lesson to return to your position and Continue to open the lesson. Profile controls motion for the current marker, scrolling and step transitions. Each of the eight chapters ends with a guided project. The optional final challenge appears at the end of the trail.
+
+![Course trail with completed, current and upcoming lessons](docs/java-trail.png)
 
 | Course | Language practice | Final challenge |
 | --- | --- | --- |

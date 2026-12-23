@@ -262,3 +262,41 @@
 #planSetup .planWrong {-fx-text-fill:-bad;-fx-border-color:-bad;}
 #planSetup .progress-bar {-fx-pref-height:9;-fx-max-height:9;}
 #changePlan {-fx-text-fill:-accent;}
+
+/* Course trail */
+.trailRoad {-fx-padding:22 20 38 26;}
+.trailSide {-fx-padding:22 16 26 0;-fx-spacing:12;}
+.trailInfo,.trailMenu,.trailBanner {
+    -fx-background-color:-paper;-fx-border-color:-line;-fx-background-radius:18;-fx-border-radius:18;
+}
+.trailInfo {-fx-padding:8 18 18;-fx-spacing:13;}
+.trailMenu {-fx-padding:8;}
+.trailMenu .button {-fx-padding:6 9;-fx-alignment:center-left;}
+.trailName {-fx-font-weight:bold;-fx-font-size:14;}
+.trailMenu .selected .trailName {-fx-text-fill:-accent;}
+.trailChapter {-fx-spacing:9;}
+.trailBanner {-fx-padding:17 22;}
+.trailBanner.live {-fx-background-color:linear-gradient(to right,#182957,#344f9c);-fx-border-color:transparent;}
+.trailBanner.live .sub {-fx-text-fill:white;}
+.trailBanner.live .muted {-fx-text-fill:#d8e3ff;}
+.trailCurve {-fx-fill:transparent;-fx-stroke:-line;-fx-stroke-width:6;-fx-stroke-line-cap:round;-fx-stroke-dash-array:3 11;}
+.trailCurve.traced {-fx-stroke:#29b890;-fx-stroke-dash-array:500 1;-fx-stroke-width:5;}
+.button.trailUnit,.button.trailUnit:hover {
+    -fx-background-color:transparent;-fx-padding:0;-fx-border-width:0;-fx-alignment:center-left;-fx-font-weight:normal;
+}
+.trailUnit .sub {-fx-font-size:17px;}
+.trailState {-fx-font-size:13px;-fx-text-fill:-dim;}
+.trailUnit:hover .sub,.trailUnit:focused .sub,.now .trailState {-fx-text-fill:-accent;}
+.now .trailState,.solved .trailState {-fx-font-weight:bold;}
+.solved .trailState {-fx-text-fill:-ok;}
+.trailDisc {
+    -fx-background-radius:38;-fx-background-insets:0,0 0 5 0,2 2 7 2;
+    -fx-background-color:derive(-line,-10%),-line,-paper;-fx-padding:0 0 5 0;
+}
+.trailUnit:focused .trailDisc {-fx-effect:dropshadow(gaussian,-accent,10,.13,0,0);}
+.ahead .trailDisc .sub {-fx-text-fill:-dim;}
+.now .trailDisc {-fx-background-color:#2541a9,#7596ff,linear-gradient(to bottom right,#688aff,#395ae9);}
+.solved .trailDisc {-fx-background-color:#08745e,#4bddb5,linear-gradient(to bottom right,#26c49c,#079877);}
+.trailHalo {-fx-fill:-canvas;-fx-stroke:#718dff;-fx-stroke-width:3;}
+.trailIcon {-fx-fill:white;}
+.ahead .trailIcon {-fx-fill:-dim;}

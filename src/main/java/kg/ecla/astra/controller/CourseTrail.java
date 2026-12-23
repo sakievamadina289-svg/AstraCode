@@ -1,0 +1,224 @@
+package kg.ecla.astra.controller;
+
+import java.time.format.DateTimeFormatter;
+import java.util.Map;
+import java.util.function.IntConsumer;
+import javafx.animation.*;
+import javafx.application.Platform;
+import javafx.geometry.*;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.layout.*;
+import javafx.scene.shape.*;
+import kg.ecla.astra.App;
+import kg.ecla.astra.model.*;
+import static kg.ecla.astra.controller.Ui.*;
+import static javafx.util.Duration.millis;
+
+/** The map scrolls independently so the course controls stay within reach. */
+final class CourseTrail extends HBox {
+    private static final Interpolator EASE=Interpolator.SPLINE(.22,.75,.24,1);
+    private static final double STEP=98;
+    private final App app;
+    private final StudyPlan plan;
+    private final Map<Integer,Progress> history;
+    private final IntConsumer open;
+    private final int target,course;
+    private final boolean finished;
+    private final VBox road=box("trailRoad");
+    private final ScrollPane viewport=new ScrollPane(road);
+    private final Timeline glide=new Timeline();
+    private final ParallelTransition entrance=new ParallelTransition();
+    private final FadeTransition pulse=new FadeTransition(millis(1150));
+    private Node current,currentChapter;
+    private double destination;
+
+    CourseTrail(App app,StudyPlan plan,Map<Integer,Progress> history,Button resume,Button launch,
+                Node review,IntConsumer open){
+        this.app=app;this.plan=plan;this.history=history;this.open=open;
+        course=plan.course();target=plan.next(history);finished=plan.remaining(history)==0;
+        setId("courseTrail");setMaxWidth(1130);setMinHeight(0);setSpacing(18);
+        viewport.setId("trailViewport");viewport.setFitToWidth(true);viewport.setMinWidth(0);
+        viewport.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        road.setSpacing(16);
+        var menu=box("trailMenu");menu.setSpacing(3);
+        int total=0,projects=0;
+        for(int stage=0;stage<Lesson.STAGES;stage++){
+            int first=Lesson.start(stage),end=Lesson.start(stage+1),done=0;
+            for(int i=first;i<end;i++)if(at(i).complete())done++;
+            total+=done;
+            if(at(end-1).complete())projects++;
+            String name=CoursePath.stage(course,stage,app.english);
+            var due=plan.chapterDate(stage,history);
+            String date=done==end-first?t("Завершено","Completed"):stage<plan.chapter()?t("Для повторения","Optional review"):
+                due==null?"":t("До ","By ")+due.format(DateTimeFormatter.ofPattern("dd.MM"));
+            var banner=row(label(name,"sub"),gap(),label(date,"muted"));
+            banner.getStyleClass().add("trailBanner");
+            boolean active=!finished&&new Lesson(target,true).stage()==stage;
+            if(active)banner.getStyleClass().add("live");
+            var chapter=box("trailChapter",banner,steps(first,end));
+            road.getChildren().add(chapter);
+            if(active)currentChapter=chapter;
+            var jump=new Button();
+            jump.setId("jumpStage"+stage);jump.setAccessibleText(name);
+            jump.getStyleClass().add(active?"selected":"plain");
+            var caption=label(name,"trailName");caption.setWrapText(false);caption.setMinWidth(0);
+            var score=label(done==end-first?"✓":done+"/"+(end-first),done==end-first?"good":"muted");
+            score.setWrapText(false);score.setMinWidth(USE_PREF_SIZE);
+            var line=row(caption,gap(),score);
+            jump.setMinHeight(35);jump.setPrefHeight(35);jump.setMaxHeight(35);
+            line.prefWidthProperty().bind(jump.widthProperty().subtract(23));
+            jump.setGraphic(line);jump.setMaxWidth(Double.MAX_VALUE);jump.setMinWidth(0);
+            jump.setOnAction(e->travel(chapter,12));
+            menu.getChildren().add(jump);
+        }
+        var endCard=box("card",label(new FinalLab(course,app.english).title(),"sub"),expand(launch));
+        road.getChildren().add(endCard);
+        if(finished)current=endCard;
+        var navi=new Navi(app.mark(),app.motion);navi.setPrefSize(86,66);navi.setMaxSize(86,66);
+        var info=box("trailInfo",row(languageIcon(course,32),label(plan.language(),"heading"),gap(),navi),
+            row(label(t("Уроки","Lessons")+"  "+total+"/"+Lesson.SIZE,"body"),gap(),
+                label(t("Проекты","Projects")+"  "+projects+"/"+Lesson.STAGES,"muted")),
+            expand(new ProgressBar(total/(double)Lesson.SIZE)),expand(resume));
+        var locate=new Button(finished?t("К финалу","Show finale"):t("К текущему уроку","Show current lesson"));
+        locate.setId("locateLesson");locate.getStyleClass().add("outline");
+        locate.setOnAction(e->{if(range()>0)slide(focusOffset()/range(),520);});
+        var side=box("trailSide",info,expand(locate),menu);
+        if(review!=null)side.getChildren().add(review);
+        var rail=new ScrollPane(side);rail.setFitToWidth(true);rail.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        rail.setMinWidth(324);rail.setPrefWidth(340);rail.setMaxWidth(340);
+        getChildren().addAll(expand(viewport),rail);
+        viewport.addEventFilter(ScrollEvent.SCROLL,e->{
+            if(!app.motion||e.isDirect()||e.getDeltaY()==0||e.isControlDown())return;
+            double range=range();
+            if(range<=0)return;
+            double start=glide.getStatus()==Animation.Status.RUNNING?destination:viewport.getVvalue();
+            slide(start-e.getDeltaY()*2.25/range,195);
+            e.consume();
+        });
+        viewport.setOnMousePressed(e->glide.stop());
+        viewport.setOnKeyPressed(e->glide.stop());
+        sceneProperty().addListener((o,a,b)->{
+            if(b==null){glide.stop();entrance.stop();pulse.stop();}
+            else Platform.runLater(this::start);
+        });
+    }
+
+    private String t(String ru,String en){return app.text(ru,en);}
+    private Progress at(int pos){return history.getOrDefault(Lesson.key(course,pos),Progress.EMPTY);}
+    private double range(){return Math.max(0,road.getHeight()-viewport.getViewportBounds().getHeight());}
+    private double top(Node node){
+        return road.sceneToLocal(node.localToScene(node.getLayoutBounds())).getMinY();
+    }
+    private void start(){
+        if(getScene()==null)return;
+        getScene().getRoot().applyCss();getScene().getRoot().layout();
+        double h=viewport.getViewportBounds().getHeight();
+        double offset=focusOffset();
+        if(range()>0)viewport.setVvalue(Math.clamp(offset/range(),0,1));
+        if(!app.motion)return;
+        if(!finished)pulse.playFromStart();
+        int sequence=0;
+        for(int i=0;i<Lesson.SIZE;i++){
+            var unit=road.lookup("#pathUnit"+i);
+            double y=top(unit)-viewport.getVvalue()*range();
+            if(y < -STEP||y>h)continue;
+            var reveal=new TranslateTransition(millis(430),unit);
+            reveal.setFromY(16);reveal.setToY(0);reveal.setInterpolator(EASE);
+            var fade=new FadeTransition(millis(340),unit);
+            fade.setFromValue(.05);fade.setToValue(1);
+            var both=new ParallelTransition(reveal,fade);
+            both.setDelay(millis(sequence++*48));unit.setOpacity(.05);
+            entrance.getChildren().add(both);
+        }
+        entrance.play();
+    }
+    private double focusOffset(){
+        double height=viewport.getViewportBounds().getHeight();
+        double offset=Math.max(0,top(current)-height*.36);
+        if(!finished){
+            double start=top(currentChapter)-12;
+            if(top(current)-start<height*.62)return Math.max(0,start<20?0:start);
+        }
+        return offset;
+    }
+    private void travel(Node node,double margin){
+        if(range()>0)slide((top(node)-margin)/range(),520);
+    }
+    private void slide(double value,double ms){
+        glide.stop();destination=Math.clamp(value,0,1);
+        if(!app.motion){viewport.setVvalue(destination);return;}
+        glide.getKeyFrames().setAll(new KeyFrame(millis(ms),new KeyValue(viewport.vvalueProperty(),destination,EASE)));
+        glide.playFromStart();
+    }
+
+    private double center(int i){return 122+65*Math.sin(i*Math.PI/2);}
+    private StackPane steps(int first,int end){
+        var lane=new Pane();lane.setMinWidth(0);lane.setMaxWidth(566);
+        StackPane.setAlignment(lane,Pos.CENTER);
+        double height=(end-first)*STEP;
+        lane.setMinHeight(height);lane.setPrefHeight(height);lane.setMaxHeight(height);
+        for(int i=first;i<end-1;i++){
+            double y=(i-first+.5)*STEP;
+            var curve=new CubicCurve(center(i),y,center(i),y+STEP*.48,center(i+1),y+STEP*.52,center(i+1),y+STEP);
+            curve.getStyleClass().add("trailCurve");
+            if(at(i).complete())curve.getStyleClass().add("traced");
+            curve.setMouseTransparent(true);lane.getChildren().add(curve);
+        }
+        for(int i=first;i<end;i++){
+            var button=step(i);
+            button.setLayoutX(center(i)-44);button.setLayoutY((i-first)*STEP+5);
+            button.prefWidthProperty().bind(lane.widthProperty().subtract(center(i)-44));
+            lane.getChildren().add(button);
+        }
+        return new StackPane(lane);
+    }
+
+    private Button step(int i){
+        int key=Lesson.key(course,i);
+        var unit=new Lesson(key,app.english);
+        var p=at(i);
+        boolean now=!finished&&key==target;
+        var coin=new StackPane();
+        coin.setMinSize(88,88);coin.setMaxSize(88,88);
+        if(now){
+            var halo=new Circle(40);halo.getStyleClass().add("trailHalo");
+            coin.getChildren().add(halo);
+            pulse.setNode(halo);pulse.setFromValue(.24);pulse.setToValue(.85);
+            pulse.setCycleCount(Animation.INDEFINITE);pulse.setAutoReverse(true);
+        }
+        var disc=new StackPane();disc.getStyleClass().add("trailDisc");disc.setMaxSize(62,62);disc.setMinSize(62,62);
+        if(p.complete()||unit.project()||now){
+            var icon=new SVGPath();
+            icon.setContent(p.complete()?"M1 13 L6 8 L12 14 L25 1 L30 6 L12 24 Z":
+                unit.project()?"M15 0 L20 10 L31 11 L23 19 L25 30 L15 25 L5 30 L7 19 L0 11 L11 10 Z":
+                "M0 0 L21 13 L0 26 Z");
+            icon.getStyleClass().add("trailIcon");
+            if(now&&!unit.project())icon.setTranslateX(2);
+            disc.getChildren().add(icon);
+        }else disc.getChildren().add(label(String.format("%02d",i+1),"sub"));
+        coin.getChildren().add(disc);
+        String state=now?t("Сейчас","Current"):p.complete()?t("Пройдено","Completed"):
+            unit.stage()<plan.chapter()?t("Для повторения","Optional review"):t("Впереди","Upcoming");
+        if(p.wrong())state+=t("  ·  Разбор ошибки","  ·  Review mistake");
+        if(unit.project())state+=t("  ·  Мини-проект","  ·  Mini-project");
+        var copy=new VBox(3,label(state,"trailState"),label(unit.title(),"sub"));
+        copy.setMinWidth(0);copy.setAlignment(Pos.CENTER_LEFT);
+        var line=row(coin,expand(copy));line.setSpacing(15);
+        var button=new Button();button.setId("pathUnit"+i);
+        button.getStyleClass().addAll("trailUnit",now?"now":p.complete()?"solved":"ahead");
+        if(now)current=button;
+        button.setAccessibleText((i+1)+" "+unit.title()+". "+state);
+        button.setMinWidth(0);button.setMinHeight(88);button.setMaxHeight(88);
+        line.prefWidthProperty().bind(button.widthProperty().subtract(6));
+        button.setGraphic(line);button.setOnAction(e->open.accept(key));
+        if(app.motion){
+            var lift=new TranslateTransition(millis(165),disc);lift.setInterpolator(EASE);
+            button.hoverProperty().addListener((o,a,b)->{
+                lift.stop();lift.setToY(b?-4:0);lift.playFromStart();
+            });
+        }
+        return button;
+    }
+}

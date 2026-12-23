@@ -427,7 +427,15 @@ class ScreenCheck {
                 search.setText("score");assertEquals(1,table.getItems().size());
                 table.getSelectionModel().select(0);shot("notes");click("Статистика");
             });
-            fx(()->{shot("stats");click("M");});
+            fx(()->{shot("stats");click("Главная");click("План курса");});
+            Thread.sleep(1150);
+            fx(()->{
+                assertEquals(3,root().lookupAll(".trailUnit.solved").size());
+                assertEquals(1,root().lookupAll(".trailUnit.now").size());
+                assertTrue(root().lookup("#jumpStage0").getLayoutBounds().getHeight()<=40);
+                shot("java-trail");
+                click("M");
+            });
             fx(()->{for(int i=0;i<App.MARKS.size();i++){click(App.MARKS.get(i));assertEquals(i,app.mark());}click("Navi Terminal");
                 var motion=(CheckBox)root().lookup("#motionPreference");
                 motion.fire();assertFalse(app.motion);motion.fire();assertTrue(app.motion);
@@ -587,9 +595,21 @@ class ScreenCheck {
                 click("Course path");
                 assertNull(root().lookup("#pathLang1"));
             });
-            Thread.sleep(510);
+            Thread.sleep(1080);
             fx(()->{
+                assertEquals(32,root().lookupAll(".trailUnit").size());
+                assertEquals("pathUnit0",root().lookup(".trailUnit.now").getId());
                 shot("python-route");
+                pressId("jumpStage6");
+            });
+            Thread.sleep(780);
+            fx(()->{
+                assertTrue(((ScrollPane)root().lookup("#trailViewport")).getVvalue()>.5);
+                pressId("locateLesson");
+            });
+            Thread.sleep(780);
+            fx(()->{
+                assertEquals(0,((ScrollPane)root().lookup("#trailViewport")).getVvalue(),.01);
                 ((Button)root().lookup("#finalChallenge")).fire();
             });
             fx(()->{

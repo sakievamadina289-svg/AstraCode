@@ -159,3 +159,9 @@ ScreenCheck verified automatic navigation, placement answers, reverse navigation
 The student requested short examples of how each language is used, a clearer experience question and direct entry into the selected course. The saved plan now determines the lesson on sign-in, home chapter, course path, notebook, statistics and initial editor language. Profile allows course changes. Interface translation remains independent.
 
 ScreenCheck used a temporary account to exercise onboarding, cancelling a course change, signing in again, switching from Java to Python and completing Python practice. The Windows build passed 31 regular tests and this UI scenario.
+
+## 2026-12-23 — Course trail
+
+The student requested a winding route with animated navigation and visible completed, current and upcoming lessons. CourseTrail renders the saved plan using existing lesson IDs. It groups steps into chapters, marks mini-projects, offers direct jumps and keeps review exercises and the final challenge accessible. Motion follows the profile preference. No changes to stored progress or the database schema were needed.
+
+ScreenCheck covers the Java route with nonconsecutive completions, a fresh Python route, a jump to chapter seven and a return to the current step. A separate local layout check used five synthetic histories, including a completed plan, at 920 × 540 with motion disabled. The first preview revealed an oversized chapter button. The corrected layout limits each chapter row and ScreenCheck checks its height.

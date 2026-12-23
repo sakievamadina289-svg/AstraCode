@@ -169,7 +169,7 @@ final class Motion {
             double angle=(i+.25)*Math.PI/5;
             var spark=new Rectangle(16,16,4,6);
             spark.setArcWidth(3);spark.setArcHeight(3);spark.setRotate(i*36);
-            spark.setFill(Color.web(new String[]{"#43dca6","#6d91ff","#9b85ff"}[i%3]));
+            spark.setFill(Color.web(new String[]{"#43dca6","#508dcc","#a2d2ff"}[i%3]));
             spark.setOpacity(0);sign.getChildren().add(spark);
             int radius=i%2==0?32:26;
             anim.getKeyFrames().addAll(

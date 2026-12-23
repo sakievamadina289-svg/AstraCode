@@ -40,7 +40,7 @@ final class TrailJump {
         coin.getChildren().addFirst(ring);
         var glow=new DropShadow(0,Color.web("#31e9af",.85));
         disc.setEffect(glow);
-        var cover=new Circle(radius,Color.web("#506cf3"));
+        var cover=new Circle(radius,Color.web("#24578e"));
         cover.setTranslateY(-1);
         cover.setMouseTransparent(true);
         coin.getChildren().add(cover);

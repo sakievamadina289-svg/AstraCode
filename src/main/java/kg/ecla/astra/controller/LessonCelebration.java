@@ -16,7 +16,7 @@ final class LessonCelebration {
     private final StackPane layer;
     private final Timeline animation=new Timeline();
     private static final Interpolator OUT=Interpolator.SPLINE(.18,.75,.24,1);
-    private static final String[] INK={"#73edcf","#8299ff","#ffc570","#bf9cff","#5dc9ff"};
+    private static final String[] INK={"#73edcf","#81a8d6","#ffc570","#a2d2ff","#5dc9ff"};
 
     LessonCelebration(StackPane layer){
         this.layer=layer;
@@ -42,7 +42,7 @@ final class LessonCelebration {
         heading.getStyleClass().add("winTitle");
         var status=new Label(unit.language()+"     ·     "+completed+" / "+Lesson.SIZE);
         status.getStyleClass().add("winStatus");
-        var track=bar(244,"#394570");
+        var track=bar(244,"#305478");
         var fill=bar(244d*completed/Lesson.SIZE,"#70eed0");
         var rail=new StackPane(track,fill);
         rail.setAlignment(Pos.CENTER_LEFT);

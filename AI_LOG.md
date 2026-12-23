@@ -232,3 +232,7 @@ Applied the selected navy Pixel design to the Windows launcher and JavaFX window
 ## 2.12.3 Java icon and progress colors
 
 Replaced bitmap scaling for the Java cup with native vector shapes. Switched the weekly chart and course progress bar to a blue palette with separate dark and light theme colors. Checked five icon sizes and both chart themes. All 39 regular tests and the Windows UI scenario passed.
+
+## 2.13.0 Navy and sky blue
+
+The two themes use shared accent colors from the statistics chart. Updated the navigation, lesson controls, course path, editor syntax colors, celebrations and profile. Regenerated all eight Navi layers with blue fur, rim light and laptop. Preserved the Pixel icon, Inter, language brand colors and success and error feedback. Checked both themes with disposable data, passed 39 regular tests and ScreenCheck, and launched the Windows build.

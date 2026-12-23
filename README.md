@@ -102,9 +102,12 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Cup212. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Navy213. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
+
+The interface shares the progress chart palette. Primary actions use navy (#112D56) on light backgrounds and sky blue (#A2D2FF) on dark ones. Success, warning and error colors retain their meaning. To regenerate just the animated Navi layers, run `node tools/navi.cjs --layers-only` with playwright-core and Edge.
+
 
 The AstraCode Pixel mark is used for the Windows executable and window icon. The in-app header contains navigation and profile controls. Run `java tools/Brand.java` to regenerate its PNG layers. The Windows package assembles them into an ICO. [Inter](src/main/resources/fonts/Inter-OFL.txt) and [JetBrains Mono](src/main/resources/fonts/JetBrainsMono-OFL.txt) are bundled under the SIL Open Font License. The compact Java cup is drawn with JavaFX vector paths. Other language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs followed by tools/navi.cjs with Node, playwright-core and Edge. Run tools/Brand.java last to refresh the app icon.
 

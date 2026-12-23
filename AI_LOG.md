@@ -165,3 +165,11 @@ ScreenCheck used a temporary account to exercise onboarding, cancelling a course
 The student requested a winding route with animated navigation and visible completed, current and upcoming lessons. CourseTrail renders the saved plan using existing lesson IDs. It groups steps into chapters, marks mini-projects, offers direct jumps and keeps review exercises and the final challenge accessible. Motion follows the profile preference. No changes to stored progress or the database schema were needed.
 
 ScreenCheck covers the Java route with nonconsecutive completions, a fresh Python route, a jump to chapter seven and a return to the current step. A separate local layout check used five synthetic histories, including a completed plan, at 920 × 540 with motion disabled. The first preview revealed an oversized chapter button. The corrected layout limits each chapter row and ScreenCheck checks its height.
+
+## 2026-12-23 — Navi on the course trail
+
+The student asked for Navi beside the active lesson and a green check with a jump after a new solution. The controller records the last step that advanced the plan after a successful save. A shared JavaFX timeline animates the small reward and the return to the trail. The pending jump lasts for one visit in the current session. Changing the plan clears it. No extra progress records or XP are awarded for the animation.
+
+The JavaFX scenario checks the jump and compares the mascot's landing height with the current lesson. Local previews used temporary histories across all five courses, including a chapter boundary and a completed course. The first full UI run passed the landing check but lost focus during the unrelated editor autocomplete check. The test now waits briefly for the editor window to receive focus.
+
+The rerun passed, including editor autocomplete and the landing assertion. The optional demo.hop setting captures a GIF from the course viewport.

@@ -427,12 +427,33 @@ class ScreenCheck {
                 search.setText("score");assertEquals(1,table.getItems().size());
                 table.getSelectionModel().select(0);shot("notes");click("Статистика");
             });
-            fx(()->{shot("stats");click("Главная");click("План курса");});
-            Thread.sleep(1150);
+            Thread.sleep(550);
+            fx(()->{shot("stats");click("Главная");});
+            Thread.sleep(550);
+            fx(()->click("План курса"));
+            Thread.sleep(340);
+            fx(()->{
+                if(Boolean.getBoolean("demo.hop")){
+                    preview=new MotionPreview(root().lookup("#trailViewport"),.78);
+                    preview.start();
+                }
+            });
+            Thread.sleep(425);
+            fx(()->{
+                assertNotNull(root().lookup("#jumpingNavi"));
+                shot("trail-hop");
+            });
+            Thread.sleep(1350);
             fx(()->{
                 assertEquals(3,root().lookupAll(".trailUnit.solved").size());
                 assertEquals(1,root().lookupAll(".trailUnit.now").size());
                 assertTrue(root().lookup("#jumpStage0").getLayoutBounds().getHeight()<=40);
+                var cat=root().lookup("#trailNavi");
+                assertNotNull(cat);
+                var now=root().lookup(".trailUnit.now");
+                assertEquals(now.localToScene(now.getLayoutBounds()).getCenterY(),
+                    cat.localToScene(cat.getLayoutBounds()).getCenterY(),3);
+                if(preview!=null){preview.save("navi-hop.gif");preview=null;}
                 shot("java-trail");
                 click("M");
             });
@@ -503,6 +524,7 @@ class ScreenCheck {
                 a.deleteText(end-1,end);a.moveTo(end-1);a.requestFollowCaret();
                 stage.toFront();stage.requestFocus();a.requestFocus();
             });
+            Thread.sleep(350);
             fx(()->{
                 var a=(CodeArea)root().lookup("#source");
                 a.fireEvent(new KeyEvent(KeyEvent.KEY_TYPED,"r","r",KeyCode.UNDEFINED,false,false,false,false));

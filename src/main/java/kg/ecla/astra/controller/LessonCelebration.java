@@ -29,7 +29,7 @@ final class LessonCelebration {
         animation.getKeyFrames().clear();
         layer.getChildren().clear();
     }
-    void show(App app,Lesson unit,long completed){
+    void show(App app,Lesson unit,long completed,boolean advances){
         dismiss();
         var stage=new Pane();
         stage.setId("lessonReward");
@@ -52,13 +52,13 @@ final class LessonCelebration {
         stats.setMaxWidth(244);
         var details=new VBox(8,heading,stats,rail);
         details.setAlignment(Pos.CENTER_LEFT);
-        var card=new HBox(8,cat,details);
+        var card=new HBox(8,advances&&app.motion?miniTrail(cat):cat,details);
         card.getStyleClass().add("winCard");
         card.setAlignment(Pos.CENTER_LEFT);
         card.setManaged(false);card.resizeRelocate(118,56,444,140);
         stage.getChildren().add(card);
         layer.getChildren().add(stage);
-        cat.react(true);
+        if(!advances||!app.motion)cat.react(true);
         if(!app.motion){
             animation.getKeyFrames().add(new KeyFrame(millis(2450)));
         }else{
@@ -76,6 +76,29 @@ final class LessonCelebration {
             for(int i=0;i<38;i++)spark(stage,i);
         }
         animation.playFromStart();
+    }
+    private Pane miniTrail(Navi cat){
+        var lane=new Pane();lane.setId("rewardTrail");
+        lane.setMinSize(146,124);lane.setPrefSize(146,124);lane.setMaxSize(146,124);
+        var path=new javafx.scene.shape.Line(40,103,106,103);
+        path.setStroke(Color.web("#6374a5"));path.setStrokeWidth(3);
+        path.getStrokeDashArray().addAll(4d,5d);
+        var coin=new StackPane();coin.setMinSize(42,42);coin.setMaxSize(42,42);coin.relocate(19,82);
+        var green=new javafx.scene.shape.Circle(14,Color.web("#12b388"));
+        var tick=new javafx.scene.shape.SVGPath();tick.setContent("M0 6 L3 3 L7 7 L14 0 L17 3 L7 13 Z");
+        tick.setFill(Color.WHITE);
+        // The animated tick replaces the static one until the landing.
+        var face=new StackPane(green,tick);
+        coin.getChildren().add(face);
+        var next=new javafx.scene.shape.Circle(106,103,14,Color.web("#587aff"));
+        var play=new javafx.scene.shape.SVGPath();play.setContent("M0 0 L10 6 L0 12 Z");
+        play.setFill(Color.WHITE);play.relocate(102,97);
+        cat.setMinSize(92,74);cat.setMaxSize(92,74);cat.setPrefSize(92,74);
+        cat.relocate(60,16);
+        lane.getChildren().addAll(path,coin,next,play,cat);
+        TrailJump.light(animation,coin,face,14);
+        TrailJump.hop(animation,cat,-66,0,20);
+        return lane;
     }
     private Rectangle bar(double width,String color){
         var bar=new Rectangle(width,6,Color.web(color));

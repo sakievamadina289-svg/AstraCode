@@ -21,6 +21,7 @@ public class MainController {
     @FXML private VBox content;
     @FXML private StackPane celebration;
     private LessonCelebration reward;
+    private int jumpFrom=-1;
     @FXML private ScrollPane scroll;
     private App app;
     private Studio studio;
@@ -65,6 +66,7 @@ public class MainController {
         render();scroll.setVvalue(0);
     }
     private void focusCourse(){
+        jumpFrom=-1;
         id=plan.next(progress);
         parameter=lesson().parameter();
         studio.selectCourse(plan.course());
@@ -226,7 +228,8 @@ public class MainController {
         launch.setId("finalChallenge");
         var queue=due();
         var trail=new CourseTrail(app,plan,courseProgress(),resume,launch,
-            queue.isEmpty()?null:recall(queue.getFirst(),true),key->attempt(()->open(key)));
+            queue.isEmpty()?null:recall(queue.getFirst(),true),key->attempt(()->open(key)),jumpFrom);
+        jumpFrom=-1;
         trail.prefHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
             ()->Math.max(1,scroll.getViewportBounds().getHeight()-1),scroll.viewportBoundsProperty()));
         return trail;
@@ -397,6 +400,7 @@ public class MainController {
     }
     private void recordResult(boolean ok)throws Exception{
         var old=at(id);
+        boolean advances=ok&&!old.complete()&&plan.next(progress)==id;
         if(!ok&&old.complete()){
             var tomorrow=new CoursePath.Review(LocalDate.now().plusDays(1),0);
             dao.review(id,tomorrow);reviews.put(id,tomorrow);
@@ -404,7 +408,8 @@ public class MainController {
         update(new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok));
         if(ok&&!old.complete()){
             var unit=lesson();
-            reward.show(app,unit,count(unit.course()));
+            if(advances&&app.motion)jumpFrom=unit.position();
+            reward.show(app,unit,count(unit.course()),advances);
         }else reward.dismiss();
     }
     private VBox practice(Lesson l){

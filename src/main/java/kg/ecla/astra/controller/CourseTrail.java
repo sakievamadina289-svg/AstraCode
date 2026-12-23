@@ -26,7 +26,15 @@ final class CourseTrail extends HBox {
     private final IntConsumer open;
     private final int target,course;
     private final boolean finished;
-    private final VBox road=box("trailRoad");
+    private final Navi navi;
+    private final int jumpFrom;
+    private final Timeline jump=new Timeline();
+    private final VBox road=new VBox(){
+        @Override protected void layoutChildren(){
+            super.layoutChildren();
+            if(current!=null)navi.resizeRelocate(anchor(current).getX(),anchor(current).getY(),106,86);
+        }
+    };
     private final ScrollPane viewport=new ScrollPane(road);
     private final Timeline glide=new Timeline();
     private final ParallelTransition entrance=new ParallelTransition();
@@ -35,9 +43,13 @@ final class CourseTrail extends HBox {
     private double destination;
 
     CourseTrail(App app,StudyPlan plan,Map<Integer,Progress> history,Button resume,Button launch,
-                Node review,IntConsumer open){
+                Node review,IntConsumer open,int jumpFrom){
         this.app=app;this.plan=plan;this.history=history;this.open=open;
         course=plan.course();target=plan.next(history);finished=plan.remaining(history)==0;
+        this.jumpFrom=app.motion?jumpFrom:-1;
+        navi=new Navi(app.mark(),app.motion);navi.setManaged(false);navi.setMouseTransparent(true);
+        navi.setId("trailNavi");
+        road.getStyleClass().add("trailRoad");road.setMinHeight(USE_PREF_SIZE);
         setId("courseTrail");setMaxWidth(1130);setMinHeight(0);setSpacing(18);
         viewport.setId("trailViewport");viewport.setFitToWidth(true);viewport.setMinWidth(0);
         viewport.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -75,9 +87,12 @@ final class CourseTrail extends HBox {
         }
         var endCard=box("card",label(new FinalLab(course,app.english).title(),"sub"),expand(launch));
         road.getChildren().add(endCard);
-        if(finished)current=endCard;
-        var navi=new Navi(app.mark(),app.motion);navi.setPrefSize(86,66);navi.setMaxSize(86,66);
-        var info=box("trailInfo",row(languageIcon(course,32),label(plan.language(),"heading"),gap(),navi),
+        if(finished){
+            current=endCard;
+            endCard.setStyle("-fx-padding:22 22 22 132;");
+        }
+        road.getChildren().add(navi);
+        var info=box("trailInfo",row(languageIcon(course,32),label(plan.language(),"heading"),gap(),label(t("План курса","Course path"),"muted")),
             row(label(t("Уроки","Lessons")+"  "+total+"/"+Lesson.SIZE,"body"),gap(),
                 label(t("Проекты","Projects")+"  "+projects+"/"+Lesson.STAGES,"muted")),
             expand(new ProgressBar(total/(double)Lesson.SIZE)),expand(resume));
@@ -100,7 +115,7 @@ final class CourseTrail extends HBox {
         viewport.setOnMousePressed(e->glide.stop());
         viewport.setOnKeyPressed(e->glide.stop());
         sceneProperty().addListener((o,a,b)->{
-            if(b==null){glide.stop();entrance.stop();pulse.stop();}
+            if(b==null){glide.stop();entrance.stop();pulse.stop();jump.stop();}
             else Platform.runLater(this::start);
         });
     }
@@ -111,6 +126,15 @@ final class CourseTrail extends HBox {
     private double top(Node node){
         return road.sceneToLocal(node.localToScene(node.getLayoutBounds())).getMinY();
     }
+    // Layout coordinates exclude the page slide, hover and entry transforms.
+    private Point2D anchor(Node unit){
+        double x=finished&&unit==current?14:-105;
+        double y=finished&&unit==current?(unit.getLayoutBounds().getHeight()-86)/2:1;
+        for(Node n=unit;n!=road;n=n.getParent()){
+            x+=n.getLayoutX();y+=n.getLayoutY();
+        }
+        return new Point2D(x,y);
+    }
     private void start(){
         if(getScene()==null)return;
         getScene().getRoot().applyCss();getScene().getRoot().layout();
@@ -119,6 +143,26 @@ final class CourseTrail extends HBox {
         if(range()>0)viewport.setVvalue(Math.clamp(offset/range(),0,1));
         if(!app.motion)return;
         if(!finished)pulse.playFromStart();
+        if(jumpFrom>=0){
+            var previous=(Button)road.lookup("#pathUnit"+jumpFrom);
+            var delta=anchor(previous).subtract(anchor(current));
+            var disc=(StackPane)previous.lookup(".trailDisc");
+            TrailJump.light(jump,(StackPane)disc.getParent(),disc,31);
+            TrailJump.hop(jump,navi,delta.getX(),delta.getY(),42);
+            // Keep both endpoints visible when crossing into another chapter.
+            if(range()>0&&top(previous)-offset<48){
+                double from=Math.clamp((top(previous)-66)/range(),0,1);
+                double to=viewport.getVvalue();
+                viewport.setVvalue(from);
+                jump.getKeyFrames().addAll(
+                    new KeyFrame(millis(600),new KeyValue(viewport.vvalueProperty(),from)),
+                    new KeyFrame(millis(1340),new KeyValue(viewport.vvalueProperty(),to,Interpolator.EASE_BOTH)));
+            }
+            navi.setId("jumpingNavi");
+            jump.setOnFinished(e->navi.setId("trailNavi"));
+            jump.playFromStart();
+            return;
+        }
         int sequence=0;
         for(int i=0;i<Lesson.SIZE;i++){
             var unit=road.lookup("#pathUnit"+i);
@@ -153,7 +197,7 @@ final class CourseTrail extends HBox {
         glide.playFromStart();
     }
 
-    private double center(int i){return 122+65*Math.sin(i*Math.PI/2);}
+    private double center(int i){return 175+56*Math.sin(i*Math.PI/2);}
     private StackPane steps(int first,int end){
         var lane=new Pane();lane.setMinWidth(0);lane.setMaxWidth(566);
         StackPane.setAlignment(lane,Pos.CENTER);

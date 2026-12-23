@@ -78,7 +78,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Trail. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Hop. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
@@ -144,7 +144,11 @@ Open Course path from Home or the lesson sidebar. The trail opens at the first u
 
 Use the chapter list to move along the trail, Show current lesson to return to your position and Continue to open the lesson. Profile controls motion for the current marker, scrolling and step transitions. Each of the eight chapters ends with a guided project. The optional final challenge appears at the end of the trail.
 
-![Course trail with completed, current and upcoming lessons](docs/java-trail.png)
+Navi stands beside the current lesson. Completing that lesson for the first time shows a short jump in the reward card. When you return to the map, the last newly completed step lights up and Navi jumps to the first unfinished lesson, or to the final challenge. Replaying a completed lesson does not trigger the jump. With motion disabled, the check mark and Navi appear in their final positions immediately.
+
+![Navi jumping to the next lesson](docs/navi-hop.gif)
+
+[Full course trail](docs/java-trail.png)
 
 | Course | Language practice | Final challenge |
 | --- | --- | --- |

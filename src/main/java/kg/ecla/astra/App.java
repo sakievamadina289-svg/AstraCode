@@ -44,9 +44,13 @@ public class App extends Application {
             db=new Database(folder.resolve("study.db"));
             users=new UserDao(db,Clock.systemUTC());
             stage.setTitle("AstraCode");
-            for(String weight:new String[]{"Regular","SemiBold","Bold"}){
-                var url=getClass().getResource("/fonts/Manrope-"+weight+".ttf");
-                javafx.scene.text.Font.loadFont(url.toExternalForm(),15);
+            for(String face:new String[]{"Inter-Regular","Inter-Medium","Inter-SemiBold","Inter-Bold",
+                    "JetBrainsMono-Regular"}){
+                // Streams work for both packaged resources and file URLs with escaped spaces.
+                try(var font=getClass().getResourceAsStream("/fonts/"+face+".ttf")){
+                    if(font==null||javafx.scene.text.Font.loadFont(font,15)==null)
+                        throw new java.io.IOException("Cannot load bundled font "+face);
+                }
             }
             applyIcon();
             stage.setMinWidth(940);stage.setMinHeight(660);

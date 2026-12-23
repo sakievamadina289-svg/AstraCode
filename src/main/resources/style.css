@@ -3,7 +3,7 @@
     -line: #dde4ee; -soft: #eaf0fc; -accent: #305cca; -bad: #b33937; -ok: #06715d;
     -fx-base: -paper; -fx-background: -canvas; -fx-control-inner-background: -paper;
     -fx-text-background-color: -ink; -fx-background-color: -canvas;
-    -fx-font-family: "Manrope"; -fx-font-size: 15px; -fx-focus-color: -accent;
+    -fx-font-family: "Inter"; -fx-font-size: 15px; -fx-focus-color: -accent;
     -fx-faint-focus-color: transparent; -fx-accent: -accent;
 }
 .root.dark,.dialog-pane.dark {
@@ -33,7 +33,7 @@
 .sidebar .separator {-fx-padding:15 0;}
 .sidebar .button {-fx-padding:10 12;}
 .brand,.button.brand {-fx-font-size:21px;-fx-font-weight:bold;-fx-padding:5 8;}
-.tag {-fx-font-family:Consolas;-fx-text-fill:-accent;-fx-font-size:14px;-fx-font-weight:bold;}
+.tag {-fx-font-family:"JetBrains Mono";-fx-text-fill:-accent;-fx-font-size:14px;-fx-font-weight:bold;}
 .heading {-fx-font-size:23px;-fx-font-weight:bold;}
 .title {-fx-font-size:34px;-fx-font-weight:bold;}
 .heroTitle {-fx-font-size:46px;-fx-font-weight:bold;}
@@ -70,8 +70,8 @@
 .inset {-fx-background-color:-soft;-fx-background-radius:10;-fx-padding:14;-fx-line-spacing:3;}
 .editor {-fx-background-color:#101c32;-fx-border-color:#24334c;-fx-padding:17 14;-fx-spacing:7;}
 .dark .editor {-fx-background-color:#111113;-fx-border-color:-line;}
-.codeHead,.trace {-fx-font-family:Consolas;-fx-font-size:14px;-fx-text-fill:#bec9dd;-fx-padding:5;}
-.keyword,.literal,.normal {-fx-font-family:Consolas;-fx-font-size:16px;-fx-fill:#f5f7ff;}
+.codeHead,.trace {-fx-font-family:"JetBrains Mono";-fx-font-size:14px;-fx-text-fill:#bec9dd;-fx-padding:5;}
+.keyword,.literal,.normal {-fx-font-family:"JetBrains Mono";-fx-font-size:16px;-fx-fill:#f5f7ff;}
 .literal {-fx-fill:#8ce4c6;}
 .keyword {-fx-fill:#c0acff;}
 .codeLine,.activeLine {-fx-padding:2 5;-fx-background-radius:6;}
@@ -80,9 +80,9 @@
 .trace {-fx-text-fill:#94e7d6;-fx-background-color:#ffffff0d;-fx-background-radius:7;-fx-padding:14;}
 .button.step {-fx-text-fill:#f5f6ff;-fx-border-color:#ffffff40;}
 .button.step:hover {-fx-background-color:#ffffff16;}
-.root { -fx-font-family:"Manrope"; -canvas:#f6f7fb;-ink:#151c32;-dim:#59647d;-accent:#415ce3;-soft:#edf0ff; }
+.root { -fx-font-family:"Inter"; -canvas:#f6f7fb;-ink:#151c32;-dim:#59647d;-accent:#415ce3;-soft:#edf0ff; }
 .root.dark { -canvas:black;-paper:#111114;-ink:#f6f6fa;-dim:#a8acba;-accent:#a3b5ff;-line:#292a30;-soft:#212333;}
-.button { -fx-font-family:"Manrope SemiBold";-fx-font-weight:normal;-fx-font-size:14px; }
+.button { -fx-font-family:"Inter Medium";-fx-font-weight:normal;-fx-font-size:14px; }
 .button.primary { -fx-background-color:#4055da;-fx-text-fill:white; -fx-padding:12 20; }
 .button.primary:hover { -fx-background-color:#3044c6;-fx-text-fill:white;}
 .dark .button.primary { -fx-background-color:#d9e2ff;-fx-text-fill:#171e48;}
@@ -93,27 +93,27 @@
 .dark .primary .glyph,.dark .primary:hover .glyph { -fx-stroke:#171e48; }
 .header { -fx-padding:9 24; }
 .header .button { -fx-padding:9 11; }
-.header .brand,.header .button.brand {-fx-font-family:"Manrope";-fx-font-size:21px;-fx-font-weight:bold;-fx-padding:3 5; }
+.header .brand,.header .button.brand {-fx-font-family:"Inter";-fx-font-size:21px;-fx-font-weight:bold;-fx-padding:3 5; }
 .header .brand:focused {-fx-border-color:transparent;}
 .header .button.avatar { -fx-min-width:37; -fx-min-height:37;-fx-padding:7;-fx-background-radius:30; }
 .header .plain {-fx-text-fill:-dim;}
 .header .plain:hover {-fx-text-fill:-ink;}
 .header .selected {-fx-text-fill:-accent;}
 .intro {-fx-spacing:1;}
-.date {-fx-font-size:11px;-fx-text-fill:-dim;-fx-font-family:"Manrope SemiBold";}
-.heading {-fx-font-size:24px;-fx-font-family:"Manrope SemiBold";-fx-font-weight:normal;}
+.date {-fx-font-size:11px;-fx-text-fill:-dim;-fx-font-family:"Inter Medium";}
+.heading {-fx-font-size:24px;-fx-font-family:"Inter Medium";-fx-font-weight:normal;}
 .heroTitle {-fx-font-size:44px;}
 .hero {-fx-background-color:linear-gradient(to right,#ffffff 36%, #e6eeff 76%,#ede8ff 100%);-fx-padding:14 30;-fx-border-radius:21;-fx-background-radius:21;-fx-border-color:#dce2f6;}
 .dark .hero {-fx-background-color:linear-gradient(to right,#101013 31%, #111937 75%, #201c43 100%);-fx-border-color:#2d3046;}
 .heroCopy {-fx-spacing:9;}
-.heroCopy .tag {-fx-font-family:Consolas;-fx-font-weight:bold;-fx-font-size:14;}
+.heroCopy .tag {-fx-font-family:"JetBrains Mono";-fx-font-weight:bold;-fx-font-size:14;}
 .description {-fx-font-size:16px;-fx-text-fill:-dim;-fx-padding:0 0 8 0;}
 .goalRing,.rim {-fx-fill:transparent;-fx-stroke:-line;-fx-stroke-width:3;}
 .goalRing {-fx-stroke:#6078fa;-fx-stroke-line-cap:round;}
-.tile {-fx-spacing:8;-fx-font-family:"Manrope";-fx-font-weight:normal;}
+.tile {-fx-spacing:8;-fx-font-family:"Inter";-fx-font-weight:normal;}
 .tile .courseName {-fx-font-size:19px;-fx-font-weight:bold;}
 .tile .courseNext,.tile .courseCount {-fx-text-fill:-dim;-fx-font-size:13px;}
-.tile .courseCount {-fx-font-family:Consolas;}
+.tile .courseCount {-fx-font-family:"JetBrains Mono";}
 .tile .remaining {-fx-background-color:-line;-fx-background-radius:5;}
 .tile .done {-fx-background-color:-tint;-fx-background-radius:5;}
 .button.course {-fx-padding:16;-fx-background-radius:18;-fx-border-radius:18;-fx-cursor:hand;}
@@ -138,14 +138,14 @@
  .naviPanel {-fx-padding:18 16 45 30;-fx-background-color:radial-gradient(center 50% 55%, radius 49%,#dbe3ff,transparent);}
 .dark .naviPanel {-fx-background-color:radial-gradient(center 50% 56%, radius 50%,#343d99,#181b43 50%,transparent);}
 .signature {-fx-font-size:24px;-fx-font-weight:bold;}
-.sample {-fx-font-family:Consolas;-fx-font-size:18px;}
+.sample {-fx-font-family:"JetBrains Mono";-fx-font-size:18px;}
 .button.runSample {-fx-background-radius:30;-fx-border-radius:30;-fx-border-color:-line;-fx-padding:5 10;}
 .loginTools {-fx-padding:16 22 8 0;}
 .loginTools .button {-fx-background-color:-canvas;-fx-border-color:-line;-fx-padding:7 12;}
 .accountForm {-fx-padding:0 14 8 14;}
 .accountForm .title {-fx-font-size:36px;}
 .accountForm .muted {-fx-font-size:15px;-fx-padding:0 0 9 0;}
-.accountForm .fieldLabel {-fx-font-family:"Manrope SemiBold";-fx-font-size:14px;-fx-padding:5 0 0 0;}
+.accountForm .fieldLabel {-fx-font-family:"Inter Medium";-fx-font-size:14px;-fx-padding:5 0 0 0;}
 .accountForm .text-field {-fx-background-color:-canvas;-fx-padding:12 15;-fx-border-radius:11;-fx-background-radius:11;}
 .accountForm .text-field:focused {-fx-border-color:-accent;-fx-background-color:-paper;}
 .accountForm #password,.accountForm #revealed {-fx-padding:12 55 12 15;}
@@ -162,14 +162,14 @@
 .header .button {-fx-padding:8 7;}
 .studioEditor {-fx-background-color:#10172b;-fx-padding:12 10;}
 #inputExample {-fx-padding:3 7;-fx-text-fill:-accent;}
-#console,#stdin {-fx-font:14px "Consolas";-fx-padding:3;}
+#console,#stdin {-fx-font:14px "JetBrains Mono";-fx-padding:3;}
 #naviMessage {-fx-font-size:14px;}
 
-.studioEditor #source {-fx-background-color:transparent;-fx-font:16px "Consolas";-fx-highlight-fill:#374e85;-fx-padding:5 0;}
+.studioEditor #source {-fx-background-color:transparent;-fx-font:16px "JetBrains Mono";-fx-highlight-fill:#374e85;-fx-padding:5 0;}
 #source .text {-fx-fill:#e0e7f5;}
 #source .caret {-fx-stroke:#e7eeff;-fx-stroke-width:1.6;}
 #source .paragraph-box:has-caret {-fx-background-color:rgba(120,144,209,.10);}
-#source .lineno {-fx-background-color:transparent;-fx-padding:0 16 0 9;-fx-font:15px "Consolas";-fx-text-fill:#7886a6;}
+#source .lineno {-fx-background-color:transparent;-fx-padding:0 16 0 9;-fx-font:15px "JetBrains Mono";-fx-text-fill:#7886a6;}
 #source .lineno .text {-fx-fill:#8190b0;}
 #source .tok-variable {-fx-fill:#a6dafa;}
 #source .tok-type {-fx-fill:#63e0be;}
@@ -183,9 +183,9 @@
 .suggestions .choiceItem,.suggestions .choiceActive {-fx-padding:4 9;-fx-cursor:hand;-fx-background-radius:5;}
 .suggestions .choiceItem:hover {-fx-background-color:#323b52;}
 .suggestions .choiceActive {-fx-background-color:#354f91;}
-.suggestions .completionText {-fx-font:15px "Consolas";-fx-text-fill:#f5f7ff;}
+.suggestions .completionText {-fx-font:15px "JetBrains Mono";-fx-text-fill:#f5f7ff;}
 .suggestions .completionType {-fx-font-size:12px;-fx-text-fill:#c6d3ed;}
-.suggestions .badge {-fx-font: bold 14px "Consolas";-fx-text-fill:#9de4d6;-fx-min-width:20;}
+.suggestions .badge {-fx-font: bold 14px "JetBrains Mono";-fx-text-fill:#9de4d6;-fx-min-width:20;}
 
 .coach {-fx-padding: 10 22 16 22;}
 .coach .scroll-pane,.coach .viewport {-fx-background-color:-canvas;-fx-background-insets:0;}
@@ -194,12 +194,12 @@
 .coach .editor {-fx-padding:12;}
 .coach .intro {-fx-spacing:2;}
 
-.button.writingLine {-fx-text-fill:#dce7fa;-fx-font:15px "Consolas";-fx-padding:5 8;-fx-background-radius:6;}
+.button.writingLine {-fx-text-fill:#dce7fa;-fx-font:15px "JetBrains Mono";-fx-padding:5 8;-fx-background-radius:6;}
 .button.writingLine:hover {-fx-background-color:#203049;}
 .button.writingLine.activeLine {-fx-background-color:#2a4064;-fx-text-fill:white;}
 .dark .button.writingLine.activeLine {-fx-background-color:#333949;}
-#writeLine {-fx-font:16px "Consolas";}
-#writeConsole {-fx-font:14px "Consolas";}
+#writeLine {-fx-font:16px "JetBrains Mono";}
+#writeConsole {-fx-font:14px "JetBrains Mono";}
 
 .card.currentStage {-fx-border-color:-accent;}
 #coursePath {-fx-padding:10 13;}
@@ -244,7 +244,7 @@
 .walkMarker {-fx-background-color:#253d66; -fx-background-radius:7;
     -fx-border-color:transparent transparent transparent #82aaff;-fx-border-width:0 0 0 3;}
 .walkthrough .card {-fx-padding:14 18;}
-.walkthrough .machineValue, .walkName, .walkValue {-fx-font-family:Consolas;-fx-font-size:16px;}
+.walkthrough .machineValue, .walkName, .walkValue {-fx-font-family:"JetBrains Mono";-fx-font-size:16px;}
 .walkthrough .machineValue {-fx-text-fill:-accent;}
 .walkthrough .editor .machineValue {-fx-text-fill:#90eed9; -fx-padding:4;}
 .walkChange,.walkStable {-fx-padding:6 9; -fx-background-radius:8;}
@@ -257,7 +257,7 @@
 #planSetup .planTick {-fx-text-fill:-accent;-fx-font-size:18px;-fx-font-weight:bold;}
 #planSetup .planBar {-fx-background-color:-accent;-fx-background-radius:3;}
 #planSetup .planEmpty {-fx-background-color:-line;-fx-background-radius:3;}
-#planSetup .planCode {-fx-background-color:#101b32;-fx-text-fill:#dbedff;-fx-padding:14 20;-fx-background-radius:14;-fx-font-family:Consolas;-fx-font-size:16px;}
+#planSetup .planCode {-fx-background-color:#101b32;-fx-text-fill:#dbedff;-fx-padding:14 20;-fx-background-radius:14;-fx-font-family:"JetBrains Mono";-fx-font-size:16px;}
 #planSetup .planRight {-fx-text-fill:#148360;-fx-border-color:#32ae87;}
 #planSetup .planWrong {-fx-text-fill:-bad;-fx-border-color:-bad;}
 #planSetup .progress-bar {-fx-pref-height:9;-fx-max-height:9;}
@@ -319,9 +319,9 @@
 .button.landingStart:pressed {-fx-translate-y:2;}
 
 /* One type family for the interface, monospace only for source and values. */
-.root { -fx-font-family:"Manrope";-fx-font-size:15px; }
-.button { -fx-font-family:"Manrope"; -fx-font-weight:bold; }
-.heading,.title,.sub,.brand,.heroTitle {-fx-font-family:"Manrope";-fx-font-weight:bold;}
+.root { -fx-font-family:"Inter";-fx-font-size:15px; }
+.button { -fx-font-family:"Inter"; -fx-font-weight:bold; }
+.heading,.title,.sub,.brand,.heroTitle {-fx-font-family:"Inter";-fx-font-weight:bold;}
 .title {-fx-font-size:30px;}
 .heroTitle {-fx-font-size:39px;}
 .body {-fx-font-size:16px;-fx-line-spacing:4;}
@@ -338,7 +338,7 @@
 .workspace .card {-fx-padding:21;-fx-spacing:16;}
 .workspace .editor {-fx-padding:16;-fx-spacing:6;}
 .guideLine,.dark .guideLine {-fx-background-color:#253960;-fx-border-color:#86acff;-fx-border-width:0 0 0 3;}
-.guideValue {-fx-background-color:-soft;-fx-text-fill:-accent;-fx-font-family:Consolas;-fx-font-size:16px;
+.guideValue {-fx-background-color:-soft;-fx-text-fill:-accent;-fx-font-family:"JetBrains Mono";-fx-font-size:16px;
     -fx-font-weight:bold;-fx-padding:11 14;-fx-background-radius:10;-fx-max-width:infinity;}
 #experimentValue {-fx-min-width:40;-fx-alignment:center;}
 #guideNext,#checkExperiment {-fx-padding:11 14;}
@@ -355,14 +355,14 @@
 /* Shared palette and type scale */
 .root {
     -canvas:#f6f7fb;-paper:#ffffff;-ink:#172039;-line:#e2e6f1;-dim:#56617a;
-    -accent:#4b43d5;-soft:#eeedff;-ok:#087a6e;-fx-font-family:"Manrope";-fx-font-size:15px;
+    -accent:#4b43d5;-soft:#eeedff;-ok:#087a6e;-fx-font-family:"Inter";-fx-font-size:15px;
 }
 .root.dark,.dialog-pane.dark {
     -canvas:#000000;-paper:#111216;-ink:#f4f5fa;-line:#272a35;-dim:#adb2c5;
     -accent:#b4afff;-soft:#222139;-ok:#5cdec2;
 }
 .button,.sub,.heading,.header .button,.trailUnit .sub,.trailName,.button.landingStart,.accountForm .fieldLabel {
-    -fx-font-family:"Manrope SemiBold";-fx-font-weight:normal;
+    -fx-font-family:"Inter Medium";-fx-font-weight:normal;
 }
 .heading {-fx-font-size:23px;}
 .title {-fx-font-size:29px;}
@@ -383,14 +383,14 @@
     -fx-background-radius:10;-fx-border-radius:10;-fx-font-size:17px;-fx-text-fill:-accent;}
 .button.stepper:hover {-fx-background-color:-soft;}
 .button.stepper:pressed {-fx-background-color:-line;}
-#experimentValue {-fx-font-family:"Manrope SemiBold";-fx-font-weight:normal;-fx-font-size:17px;-fx-min-width:30;
+#experimentValue {-fx-font-family:"Inter Medium";-fx-font-weight:normal;-fx-font-size:17px;-fx-min-width:30;
     -fx-max-width:30;-fx-pref-width:30;-fx-alignment:center;}
 .identityCard {
     -fx-padding:26;-fx-spacing:16;-fx-border-radius:21;-fx-background-radius:21;-fx-border-color:#dfdefa;
     -fx-background-color:linear-gradient(to right,#edf2ff,#f1edff 63%,#d9f6f2);
 }
 .dark .identityCard {-fx-background-color:linear-gradient(to right,#19192e,#22204d 65%,#133342);-fx-border-color:#303052;}
-.monogram {-fx-background-radius:100;-fx-text-fill:white;-fx-font-family:"Manrope SemiBold";
+.monogram {-fx-background-radius:100;-fx-text-fill:white;-fx-font-family:"Inter Medium";
     -fx-background-color:linear-gradient(to bottom right,#7769fa,#4039bf);}
 .profileCopy {-fx-spacing:5;}
 .dataMenu,.dataMenu:hover {-fx-background-color:-soft;-fx-background-radius:12;-fx-padding:2 6;}
@@ -407,9 +407,16 @@
 .trailHalo {-fx-stroke:#8376ff;-fx-stroke-width:2;}
 .landingBody {-fx-background-color:linear-gradient(to bottom right,#625aea,#4540c7);}
 .landingPointer {-fx-fill:#4943ce;}
-.landingTitle {-fx-font-family:"Manrope SemiBold";-fx-font-size:15px;-fx-font-weight:normal;}
+.landingTitle {-fx-font-family:"Inter Medium";-fx-font-size:15px;-fx-font-weight:normal;}
 
 .weekEmpty { -fx-background-color: -line; -fx-background-radius: 5; }
 .weekBar { -fx-background-color: -accent; -fx-background-radius: 8 8 3 3; }
 .weekToday { -fx-background-color: #12b999; -fx-background-radius: 8 8 3 3; }
 .weekDay:hover { -fx-background-color: -soft; -fx-background-radius: 12; }
+
+.title,.heroTitle,.heading,.landingTitle {
+    -fx-font-family:"Inter SemiBold";-fx-font-weight:normal;
+}
+.tag,.guideValue {
+    -fx-font-family:"JetBrains Mono";-fx-font-weight:normal;
+}

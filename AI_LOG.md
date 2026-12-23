@@ -220,3 +220,7 @@ All 35 regular tests and the Windows JavaFX scenario passed. Checks included sto
 A corrected task can now lead to a brief rule check and a new output prediction. Difficulties are counted per lesson. Main task success with no prior difficulties still completes the lesson immediately. Pending practice is stored alongside progress in one transaction. The completion reward waits for the final successful prediction. Users can revisit theory without losing the pending task.
 
 All 39 regular tests, the Windows UI scenario and the adaptive execution check passed. The execution check compared the actual output of 320 snippets from five language courses against the expected values, using grouped runs and separate function examples. Storage checks covered backup and restore. The rules and thresholds have not been validated in a learner study.
+
+## 2.12.1 Typography and Windows icon
+
+Bundled Inter and JetBrains Mono and included their licenses. Loading font resources as streams supports development paths containing spaces. Updated the Windows mark with mirrored braces and an angled star on navy. Rebuilt eight native image sizes and checked the packaged executable icon. All 39 regular tests and the JavaFX screen scenario passed. Reviewed light and dark test-account screenshots and verified launch of the portable Windows build.

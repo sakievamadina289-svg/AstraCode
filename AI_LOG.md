@@ -236,3 +236,11 @@ Replaced bitmap scaling for the Java cup with native vector shapes. Switched the
 ## 2.13.0 Navy and sky blue
 
 The two themes use shared accent colors from the statistics chart. Updated the navigation, lesson controls, course path, editor syntax colors, celebrations and profile. Regenerated all eight Navi layers with blue fur, rim light and laptop. Preserved the Pixel icon, Inter, language brand colors and success and error feedback. Checked both themes with disposable data, passed 39 regular tests and ScreenCheck, and launched the Windows build.
+
+## 2026-12-24 · Reasoning feedback and earlier lesson checks
+
+OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Improve the learning experience, Navi, course content, visual design, motivation and verify Capstone requirements.
+
+The 2.14–2.16 work added multi-input execution and separate independent milestones. A test initially relied on a fixed answer and an old message. Corrected the expected interaction and verified 48 tests and a separate screen run. This session adds optional local discussion, a cause-and-effect prompt and recall after a wrong prediction. Kept the student in charge of self-assessment since word overlap cannot establish correctness. Added ExplanationTest for the fallback. No learner prose is logged.

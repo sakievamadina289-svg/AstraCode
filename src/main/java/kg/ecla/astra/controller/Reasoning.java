@@ -1,6 +1,9 @@
 package kg.ecla.astra.controller;
 
 import javafx.scene.control.*;
+import javafx.application.Platform;
+import kg.ecla.astra.model.Explanation;
+import kg.ecla.astra.runner.LocalCoach;
 import javafx.scene.layout.VBox;
 import kg.ecla.astra.App;
 import static kg.ecla.astra.controller.Ui.*;
@@ -35,6 +38,26 @@ final class Reasoning {
             }
             for(var f:fields)f.setEditable(false);
             why.setEditable(false);
+            panel.getChildren().add(label("Navi   ·   "+Explanation.ask(why.getText(),model,app.english),"inset"));
+            if(LocalCoach.ready()){
+                var ask=new Button(app.text("Обсудить моё объяснение с Navi","Discuss my reasoning with Navi"));
+                var reply=label("","muted");
+                ask.setOnAction(event->{
+                    var coach=new LocalCoach();
+                    ask.setDisable(true);reply.setText(app.text("Navi читает объяснение…","Navi is reading…"));
+                    String text=why.getText();boolean en=app.english;
+                    String context=prompt+" "+String.join(" | ",rows)+"\n"+model;
+                    reply.sceneProperty().addListener((o,a,b)->{if(b==null)coach.cancel();});
+                    Thread.startVirtualThread(()->{
+                        try{
+                            String message=coach.answer(en,context,"",(en?"Compare my explanation with the concept. Ask about one possible gap, without giving an answer. My explanation: ":
+                                "Сопоставь мою мысль с правилом. Задай вопрос об одном возможном пробеле без готового решения. Мой текст: ")+text,part->{});
+                            Platform.runLater(()->{reply.setText(message);ask.setDisable(false);});
+                        }catch(Exception ex){Platform.runLater(()->{reply.setText(app.text("Модель недоступна. Сравни объяснение с примером.","Model unavailable. Compare with the example."));ask.setDisable(false);});}
+                    });
+                });
+                panel.getChildren().addAll(ask,reply);
+            }
             answer.setText(app.text("Значения верны. Сравни свою мысль с примером. ","Values match. Compare your reasoning with this example. ")+model);
             Motion.answer(answer,true,app.motion);
             check.setText(app.text("Объяснение совпало","My reasoning matches"));

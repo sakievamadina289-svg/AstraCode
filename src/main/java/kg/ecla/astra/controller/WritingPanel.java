@@ -360,7 +360,7 @@ final class WritingPanel {
                             reflections.getChildren().add(Reasoning.form(app,t("Что выведут две последние строки и почему?","What do the last two lines print, and why?"),
                                 new String[]{"before","coins"},new int[]{4,10},
                                 t("before хранит копию числа 4. Прибавление 6 изменило только coins.","before holds a copy of 4. Adding 6 changed only coins."),
-                                review,()->{draft.passed=true;advance.setVisible(true);record.accept(true);}));
+                                ()->{review.run();record.accept(false);},()->{draft.passed=true;advance.setVisible(true);record.accept(true);}));
                         }
                         return;
                     }
@@ -403,7 +403,7 @@ final class WritingPanel {
                     reflections.getChildren().add(Reasoning.form(app,
                         t("Что выведет твой код для этих данных и почему?","What would your code print for these inputs, and why?"),
                         new String[]{lab.prediction(3),lab.prediction(4)},new String[]{lab.answer(3),lab.answer(4)},
-                        lab.reason(),lab.question(),review,()->{
+                        lab.reason(),lab.question(),()->{review.run();record.accept(false);},()->{
                             draft.passed=true;advance.setVisible(true);record.accept(true);
                         }));
                 });

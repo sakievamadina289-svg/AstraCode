@@ -83,7 +83,6 @@ public class MainController {
 
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
         reward=new LessonCelebration(celebration);
-        scroll.getScene().getRoot().addEventFilter(MouseEvent.MOUSE_PRESSED,e->reward.dismiss());
         this.app=app;this.db=db;this.dao=dao;this.name=name;
         studio=new Studio(app,()->attempt(this::render));
         app.window().setOnCloseRequest(e->{
@@ -408,8 +407,8 @@ public class MainController {
         update(new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok));
         if(ok&&!old.complete()){
             var unit=lesson();
-            if(advances&&app.motion)jumpFrom=unit.position();
-            reward.show(app,unit,count(unit.course()),advances);
+            jumpFrom=advances&&app.motion?unit.position():-1;
+            reward.show(app,unit,count(unit.course()),()->attempt(()->go(7)));
         }else reward.dismiss();
     }
     private VBox practice(Lesson l){

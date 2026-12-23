@@ -67,6 +67,15 @@ class ScreenCheck {
     private void press(CodeArea area,KeyCode key,boolean control){
         area.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED,"","",key,false,control,false,false));
     }
+    private void awaitNode(String selector)throws Exception{
+        for(int i=0;i<100;i++){
+            var found=new java.util.concurrent.atomic.AtomicBoolean();
+            fx(()->found.set(root().lookup(selector)!=null));
+            if(found.get())return;
+            Thread.sleep(50);
+        }
+        fail("Missing automatic transition to "+selector);
+    }
     private void awaitMarker()throws Exception{
         for(int i=0;i<60;i++){
             Thread.sleep(25);
@@ -284,15 +293,16 @@ class ScreenCheck {
                     preview.start();
                 }
             });
-            Thread.sleep(1050);
+            Thread.sleep(830);
             fx(()->{shot("reward");assertEquals("+10 XP",((Label)root().lookup(".winPoints")).getText());});
-            Thread.sleep(1900);
+            awaitNode("#trailViewport");
+            Thread.sleep(650);
             fx(()->{
                 assertNull(root().lookup("#lessonReward"));
                 if(preview!=null){preview.save("reward.gif");preview=null;}
-                shot("project");
-                assertNotNull(root().lookup(".good"));
-                ((Button)root().lookup("#unit2")).fire();
+                assertEquals("pathUnit1",root().lookup(".trailUnit.now").getId());
+                assertNotNull(root().lookup("#trailNavi"));
+                pressId("pathUnit1");
             });
             Thread.sleep(410);
             fx(()->{
@@ -361,7 +371,35 @@ class ScreenCheck {
             fx(()->{
                 assertNotNull(root().lookup("#lessonReward"));
                 shot("exercise");
-                click("Теория");click("Практика");
+            });
+            // No click after the correct answer. Wait for the automatic course view.
+            awaitNode("#trailViewport");
+            Thread.sleep(340);
+            fx(()->{
+                if(Boolean.getBoolean("demo.hop")){
+                    preview=new MotionPreview(root().lookup("#trailViewport"),.78);
+                    preview.start();
+                }
+            });
+            Thread.sleep(425);
+            fx(()->{
+                assertNotNull(root().lookup("#jumpingNavi"));
+                shot("trail-hop");
+            });
+            Thread.sleep(1350);
+            fx(()->{
+                assertEquals(3,root().lookupAll(".trailUnit.solved").size());
+                assertEquals(1,root().lookupAll(".trailUnit.now").size());
+                assertTrue(root().lookup("#jumpStage0").getLayoutBounds().getHeight()<=40);
+                var cat=root().lookup("#trailNavi");
+                assertNotNull(cat);
+                var now=root().lookup(".trailUnit.now");
+                assertEquals(now.localToScene(now.getLayoutBounds()).getCenterY(),
+                    cat.localToScene(cat.getLayoutBounds()).getCenterY(),3);
+                if(preview!=null){preview.save("navi-hop.gif");preview=null;}
+                shot("java-trail");
+                pressId("pathUnit1");
+                click("Практика");
                 assertNull(root().lookup("#lessonReward"));
                 click("8");click("Проверить");
                 assertNull(root().lookup("#lessonReward"));
@@ -431,30 +469,10 @@ class ScreenCheck {
             fx(()->{shot("stats");click("Главная");});
             Thread.sleep(550);
             fx(()->click("План курса"));
-            Thread.sleep(340);
+            Thread.sleep(900);
             fx(()->{
-                if(Boolean.getBoolean("demo.hop")){
-                    preview=new MotionPreview(root().lookup("#trailViewport"),.78);
-                    preview.start();
-                }
-            });
-            Thread.sleep(425);
-            fx(()->{
-                assertNotNull(root().lookup("#jumpingNavi"));
-                shot("trail-hop");
-            });
-            Thread.sleep(1350);
-            fx(()->{
-                assertEquals(3,root().lookupAll(".trailUnit.solved").size());
-                assertEquals(1,root().lookupAll(".trailUnit.now").size());
-                assertTrue(root().lookup("#jumpStage0").getLayoutBounds().getHeight()<=40);
-                var cat=root().lookup("#trailNavi");
-                assertNotNull(cat);
-                var now=root().lookup(".trailUnit.now");
-                assertEquals(now.localToScene(now.getLayoutBounds()).getCenterY(),
-                    cat.localToScene(cat.getLayoutBounds()).getCenterY(),3);
-                if(preview!=null){preview.save("navi-hop.gif");preview=null;}
-                shot("java-trail");
+                assertNull(root().lookup("#jumpingNavi"));
+                assertNotNull(root().lookup("#trailNavi"));
                 click("M");
             });
             fx(()->{for(int i=0;i<App.MARKS.size();i++){click(App.MARKS.get(i));assertEquals(i,app.mark());}click("Navi Terminal");

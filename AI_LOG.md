@@ -173,3 +173,11 @@ The student asked for Navi beside the active lesson and a green check with a jum
 The JavaFX scenario checks the jump and compares the mascot's landing height with the current lesson. Local previews used temporary histories across all five courses, including a chapter boundary and a completed course. The first full UI run passed the landing check but lost focus during the unrelated editor autocomplete check. The test now waits briefly for the editor window to receive focus.
 
 The rerun passed, including editor autocomplete and the landing assertion. The optional demo.hop setting captures a GIF from the course viewport.
+
+## 2026-12-23 — Automatic return to the trail
+
+The student wanted to see the next jump without opening the course plan manually. After a first successful save the XP card now opens the trail when it finishes. Explicit navigation cancels the pending transition. The jump waits for the incoming page to finish sliding into position. The duplicate miniature jump was removed from the card. With motion disabled the transition still takes place and the map shows the final state.
+
+ScreenCheck waits for the trail without clicking after a new project and a regular lesson. The first run uncovered a stale jump after a project completed out of sequence. Every new completion now replaces the previous jump origin, clearing it for out-of-order work.
+
+The rerun passed. The project kept the current position, the next on-plan solution triggered a jump and reopening the trail did not replay it. The Windows package passed the regular test suite.

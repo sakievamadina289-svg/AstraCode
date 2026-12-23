@@ -8,7 +8,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.*;
 import static javafx.util.Duration.millis;
 
-/** Shared takeoff, arc and landing for the small reward and the full course map.
+/** Takeoff, arc and landing on the course map.
  * The cat's resting layout is always the destination, even during a resize. */
 final class TrailJump {
     private static final Interpolator SOFT=Interpolator.EASE_BOTH;

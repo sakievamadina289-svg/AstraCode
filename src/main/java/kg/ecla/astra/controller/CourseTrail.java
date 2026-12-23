@@ -160,7 +160,14 @@ final class CourseTrail extends HBox {
             }
             navi.setId("jumpingNavi");
             jump.setOnFinished(e->navi.setId("trailNavi"));
+            // Hold the takeoff pose until the page slide finishes, even on slow frames.
             jump.playFromStart();
+            if(getTranslateX()!=0){
+                jump.pause();
+                translateXProperty().addListener((o,old,x)->{
+                    if(x.doubleValue()==0&&jump.getStatus()==Animation.Status.PAUSED)jump.play();
+                });
+            }
             return;
         }
         int sequence=0;

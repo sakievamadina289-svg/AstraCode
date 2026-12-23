@@ -301,6 +301,7 @@ class ScreenCheck {
                 assertNull(root().lookup("#lessonReward"));
                 if(preview!=null){preview.save("reward.gif");preview=null;}
                 assertEquals("pathUnit1",root().lookup(".trailUnit.now").getId());
+                assertNull(root().lookup("#landingPrompt"));
                 assertNotNull(root().lookup("#trailNavi"));
                 pressId("pathUnit1");
             });
@@ -386,7 +387,7 @@ class ScreenCheck {
                 assertNotNull(root().lookup("#jumpingNavi"));
                 shot("trail-hop");
             });
-            Thread.sleep(1350);
+            awaitNode("#trailNavi");
             fx(()->{
                 assertEquals(3,root().lookupAll(".trailUnit.solved").size());
                 assertEquals(1,root().lookupAll(".trailUnit.now").size());
@@ -397,8 +398,15 @@ class ScreenCheck {
                 assertEquals(now.localToScene(now.getLayoutBounds()).getCenterY(),
                     cat.localToScene(cat.getLayoutBounds()).getCenterY(),3);
                 if(preview!=null){preview.save("navi-hop.gif");preview=null;}
+                var prompt=root().lookup("#landingPrompt");
+                assertEquals(1,prompt.getOpacity(),.001);
+                assertEquals("Вычисления",((Label)root().lookup("#landingTitle")).getText());
+                assertTrue(prompt.localToScene(prompt.getLayoutBounds()).getMaxY()<=
+                    cat.localToScene(cat.getLayoutBounds()).getMinY());
                 shot("java-trail");
-                pressId("pathUnit1");
+                pressId("startLanding");
+                assertTrue(root().lookup("#unit3").getStyleClass().contains("selected"));
+                pressId("unit2");
                 click("Практика");
                 assertNull(root().lookup("#lessonReward"));
                 click("8");click("Проверить");
@@ -472,6 +480,7 @@ class ScreenCheck {
             Thread.sleep(900);
             fx(()->{
                 assertNull(root().lookup("#jumpingNavi"));
+                assertNull(root().lookup("#landingPrompt"));
                 assertNotNull(root().lookup("#trailNavi"));
                 click("M");
             });

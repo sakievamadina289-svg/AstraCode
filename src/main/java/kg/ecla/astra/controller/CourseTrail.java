@@ -29,10 +29,22 @@ final class CourseTrail extends HBox {
     private final Navi navi;
     private final int jumpFrom;
     private final Timeline jump=new Timeline();
+    private static final double PROMPT_WIDTH=210, PROMPT_HEIGHT=110, PROMPT_SPACE=124;
+    private final int landing;
+    private final Pane prompt=new Pane();
+    private final Polygon pointer=new Polygon(0,0,22,0,11,12);
     private final VBox road=new VBox(){
         @Override protected void layoutChildren(){
             super.layoutChildren();
-            if(current!=null)navi.resizeRelocate(anchor(current).getX(),anchor(current).getY(),106,86);
+            if(current==null)return;
+            var point=anchor(current);
+            navi.resizeRelocate(point.getX(),point.getY(),106,86);
+            if(landing>=0){
+                double tip=point.getX()+53;
+                double x=Math.clamp(tip-PROMPT_WIDTH/2,12,Math.max(12,getWidth()-PROMPT_WIDTH-12));
+                prompt.resizeRelocate(x,point.getY()-PROMPT_HEIGHT-4,PROMPT_WIDTH,PROMPT_HEIGHT);
+                pointer.relocate(tip-x-11,PROMPT_HEIGHT-13);
+            }
         }
     };
     private final ScrollPane viewport=new ScrollPane(road);
@@ -47,6 +59,7 @@ final class CourseTrail extends HBox {
         this.app=app;this.plan=plan;this.history=history;this.open=open;
         course=plan.course();target=plan.next(history);finished=plan.remaining(history)==0;
         this.jumpFrom=app.motion?jumpFrom:-1;
+        landing=jumpFrom<0?-1:finished?Lesson.SIZE:new Lesson(target,true).position();
         navi=new Navi(app.mark(),app.motion);navi.setManaged(false);navi.setMouseTransparent(true);
         navi.setId("trailNavi");
         road.getStyleClass().add("trailRoad");road.setMinHeight(USE_PREF_SIZE);
@@ -92,6 +105,11 @@ final class CourseTrail extends HBox {
             endCard.setStyle("-fx-padding:22 22 22 132;");
         }
         road.getChildren().add(navi);
+        if(landing>=0){
+            if(finished)VBox.setMargin(endCard,new Insets(PROMPT_SPACE,0,0,0));
+            buildPrompt(launch);
+            road.getChildren().add(prompt);
+        }
         var info=box("trailInfo",row(languageIcon(course,32),label(plan.language(),"heading"),gap(),label(t("План курса","Course path"),"muted")),
             row(label(t("Уроки","Lessons")+"  "+total+"/"+Lesson.SIZE,"body"),gap(),
                 label(t("Проекты","Projects")+"  "+projects+"/"+Lesson.STAGES,"muted")),
@@ -118,6 +136,40 @@ final class CourseTrail extends HBox {
             if(b==null){glide.stop();entrance.stop();pulse.stop();jump.stop();}
             else Platform.runLater(this::start);
         });
+    }
+
+    private void buildPrompt(Button launch){
+        String title=finished?new FinalLab(course,app.english).title():new Lesson(target,app.english).title();
+        var heading=label(title,"landingTitle");
+        heading.setId("landingTitle");
+        heading.setMaxWidth(PROMPT_WIDTH-24);heading.setAlignment(Pos.CENTER);
+        heading.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        var start=new Button(t("Начать","Start"));
+        start.setId("startLanding");start.getStyleClass().add("landingStart");
+        start.setAccessibleText(start.getText()+" · "+title);
+        var play=new SVGPath();play.setContent("M0 0 L10 6 L0 12 Z");
+        start.setGraphic(play);start.setGraphicTextGap(9);
+        start.setOnAction(e->{if(finished)launch.fire();else open.accept(target);});
+        var body=new VBox(7,heading,expand(start));
+        body.setAlignment(Pos.CENTER);body.getStyleClass().add("landingBody");
+        body.setPrefSize(PROMPT_WIDTH,PROMPT_HEIGHT-12);
+        pointer.getStyleClass().add("landingPointer");
+        prompt.getChildren().addAll(pointer,body);
+        prompt.setManaged(false);prompt.setId("landingPrompt");
+        if(!app.motion)return;
+        prompt.setOpacity(0);prompt.setTranslateY(12);prompt.setScaleX(.88);prompt.setScaleY(.88);
+        prompt.disableProperty().bind(prompt.opacityProperty().lessThan(.8));
+        // Use the same clock as the jump so the pointer appears on touchdown.
+        jump.getKeyFrames().addAll(
+            new KeyFrame(millis(1120),new KeyValue(prompt.opacityProperty(),0),
+                new KeyValue(prompt.translateYProperty(),12),new KeyValue(prompt.scaleXProperty(),.88),
+                new KeyValue(prompt.scaleYProperty(),.88)),
+            new KeyFrame(millis(1370),new KeyValue(prompt.opacityProperty(),1,EASE),
+                new KeyValue(prompt.translateYProperty(),-3,EASE),new KeyValue(prompt.scaleXProperty(),1.025,EASE),
+                new KeyValue(prompt.scaleYProperty(),1.025,EASE)),
+            new KeyFrame(millis(1550),new KeyValue(prompt.translateYProperty(),0,Interpolator.EASE_BOTH),
+                new KeyValue(prompt.scaleXProperty(),1,Interpolator.EASE_BOTH),
+                new KeyValue(prompt.scaleYProperty(),1,Interpolator.EASE_BOTH)));
     }
 
     private String t(String ru,String en){return app.text(ru,en);}
@@ -187,7 +239,9 @@ final class CourseTrail extends HBox {
     }
     private double focusOffset(){
         double height=viewport.getViewportBounds().getHeight();
-        double offset=Math.max(0,top(current)-height*.36);
+        double margin=height*.36;
+        if(landing>=0)margin=Math.max(margin,Math.min(STEP+PROMPT_SPACE+20,height*.56));
+        double offset=Math.max(0,top(current)-margin);
         if(!finished){
             double start=top(currentChapter)-12;
             if(top(current)-start<height*.62)return Math.max(0,start<20?0:start);
@@ -205,21 +259,24 @@ final class CourseTrail extends HBox {
     }
 
     private double center(int i){return 175+56*Math.sin(i*Math.PI/2);}
+    private double stepTop(int i,int first){
+        return (i-first)*STEP+(landing>=first&&i>=landing?PROMPT_SPACE:0);
+    }
     private StackPane steps(int first,int end){
         var lane=new Pane();lane.setMinWidth(0);lane.setMaxWidth(566);
         StackPane.setAlignment(lane,Pos.CENTER);
-        double height=(end-first)*STEP;
+        double height=(end-first)*STEP+(landing>=first&&landing<end?PROMPT_SPACE:0);
         lane.setMinHeight(height);lane.setPrefHeight(height);lane.setMaxHeight(height);
         for(int i=first;i<end-1;i++){
-            double y=(i-first+.5)*STEP;
-            var curve=new CubicCurve(center(i),y,center(i),y+STEP*.48,center(i+1),y+STEP*.52,center(i+1),y+STEP);
+            double y=stepTop(i,first)+STEP/2, next=stepTop(i+1,first)+STEP/2;
+            var curve=new CubicCurve(center(i),y,center(i),y+(next-y)*.48,center(i+1),y+(next-y)*.52,center(i+1),next);
             curve.getStyleClass().add("trailCurve");
             if(at(i).complete())curve.getStyleClass().add("traced");
             curve.setMouseTransparent(true);lane.getChildren().add(curve);
         }
         for(int i=first;i<end;i++){
             var button=step(i);
-            button.setLayoutX(center(i)-44);button.setLayoutY((i-first)*STEP+5);
+            button.setLayoutX(center(i)-44);button.setLayoutY(stepTop(i,first)+5);
             button.prefWidthProperty().bind(lane.widthProperty().subtract(center(i)-44));
             lane.getChildren().add(button);
         }

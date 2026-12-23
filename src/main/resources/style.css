@@ -300,3 +300,20 @@
 .trailHalo {-fx-fill:-canvas;-fx-stroke:#718dff;-fx-stroke-width:3;}
 .trailIcon {-fx-fill:white;}
 .ahead .trailIcon {-fx-fill:-dim;}
+
+/* Navi's next lesson */
+#landingPrompt {-fx-effect:dropshadow(gaussian,rgba(16,38,128,.24),18,.08,0,6);}
+.landingBody {
+    -fx-background-color:linear-gradient(to bottom right,#5576f5,#3957d8);
+    -fx-background-radius:17;-fx-padding:9 13 11;
+}
+.landingPointer {-fx-fill:#405ede;}
+.landingTitle {-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:white;-fx-line-spacing:0;}
+.button.landingStart {
+    -fx-padding:6 14;-fx-background-color:#cbd6ff,white;-fx-background-insets:0,0 0 3 0;
+    -fx-background-radius:10;-fx-text-fill:#2846bd;-fx-font-size:14px;
+}
+.button.landingStart SVGPath {-fx-fill:#3957d8;}
+.button.landingStart:hover {-fx-background-color:#cbd6ff,#eff3ff;}
+.button.landingStart:focused {-fx-border-color:#192c87;}
+.button.landingStart:pressed {-fx-translate-y:2;}

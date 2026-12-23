@@ -181,3 +181,9 @@ The student wanted to see the next jump without opening the course plan manually
 ScreenCheck waits for the trail without clicking after a new project and a regular lesson. The first run uncovered a stale jump after a project completed out of sequence. Every new completion now replaces the previous jump origin, clearing it for out-of-order work.
 
 The rerun passed. The project kept the current position, the next on-plan solution triggered a jump and reopening the trail did not replay it. The Windows package passed the regular test suite.
+
+## 2026-12-23 — Next lesson above Navi
+
+The student asked for a smooth prompt above Navi with the next lesson title and a Start button. The prompt shares the jump timeline, follows the mascot when the viewport changes and opens the planned lesson through the usual navigation. The last step offers the final challenge. Disabling animations preserves the Start action. An ordinary visit to the course map does not replay the prompt.
+
+ScreenCheck verifies the next Java lesson title, position above Navi and the lesson selected by Start. It also checks that an out-of-order project and an ordinary return to the map do not show the prompt. Local 920 × 540 layout checks covered five courses, both themes, a chapter transition and the last step with motion disabled. The scroll margin was adjusted so the previous check mark remains visible at this size.

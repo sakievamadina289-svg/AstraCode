@@ -407,7 +407,7 @@ public class MainController {
         update(new Progress(old.attempts()+1,old.hits()+(ok?1:0),ok&&!old.complete()?LocalDate.now().toString():old.solved(),old.bookmark(),!ok));
         if(ok&&!old.complete()){
             var unit=lesson();
-            jumpFrom=advances&&app.motion?unit.position():-1;
+            jumpFrom=advances?unit.position():-1;
             reward.show(app,unit,count(unit.course()),()->attempt(()->go(7)));
         }else reward.dismiss();
     }

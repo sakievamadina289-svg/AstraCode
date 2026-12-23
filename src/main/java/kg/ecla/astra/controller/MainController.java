@@ -74,11 +74,7 @@ public class MainController {
         page=plan.remaining(progress)==0?8:1;
     }
     private String planStatus(){
-        String dates=plan.deadline().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
-        String tempo=plan.remaining(progress)==0?t("План выполнен","Plan complete"):
-            plan.daysLeft(LocalDate.now())==0?t("Срок прошёл. Выбери новый темп","Choose a new deadline"):
-            t("До ","Through ")+dates;
-        return plan.language()+"   ·   "+(plan.minutes()==0?plan.levelName(app.english):plan.minutes()+t(" мин/день"," min/day"))+"   ·   "+tempo;
+        return plan.language()+"   ·   "+plan.minutes()+t(" мин в день"," min a day");
     }
 
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
@@ -120,7 +116,6 @@ public class MainController {
         scroll.setVvalue(0);
     }
     private Button brand,languageButton,themeButton;
-    private int shownMark=-1;
     private final Motion.Pages pages=new Motion.Pages();
 
     private void updateHeader(){
@@ -135,15 +130,15 @@ public class MainController {
             });
             languageButton=button("","plain",()->{app.english=!app.english;app.preferences();render();});
             themeButton=button("","plain",()->{app.dark=!app.dark;app.preferences();render();});
-            header.getChildren().setAll(brand,gap(),navigation,gap(),languageButton,themeButton,
-                button(name.substring(0,name.offsetByCodePoints(0,1)).toUpperCase(Locale.ROOT),"avatar",()->go(4)));
+            var profile=button("","plain",()->go(4));
+            profile.setId("openProfile");
+            profile.setGraphic(glyph("M14 6A4 4 0 1 1 6 6A4 4 0 1 1 14 6 M2 19C2 11 18 11 18 19"));
+            brand.setGraphic(picture("brand-128",34));
+            header.getChildren().setAll(brand,gap(),navigation,gap(),languageButton,themeButton,profile);
         }
-        if(shownMark!=app.mark()){
-            shownMark=app.mark();
-            brand.setGraphic(picture("concept-"+shownMark,35));
-        }
+        header.getChildren().getLast().setAccessibleText(t("Профиль","Profile"));
         languageButton.setText(app.english?"RU":"EN");
-        themeButton.setText(app.dark?"☀":"☾");
+        themeIcon(themeButton,app);
         navigation.select(page,app.motion,t("Главная","Home"),t("Уроки","Lessons"),
             t("Редактор","Editor"),t("Заметки","Notes"),t("Статистика","Progress"));
     }
@@ -192,8 +187,15 @@ public class MainController {
         panel.setSpacing(10);
         var items=new ArrayList<>(List.of(question.answer(),question.other()));
         Collections.shuffle(items);
+        var confirm=button(t("Проверить","Check"),"primary",()->{});
+        confirm.setDisable(true);panel.getChildren().add(expand(confirm));
         for(String answer:items){
-            var option=button(answer,"outline",()->{
+            var option=button(answer,"outline",()->{});
+            option.setOnAction(e->{
+                for(Node other:choices.getChildren())other.getStyleClass().remove("selected");
+                option.getStyleClass().add("selected");
+                confirm.setDisable(false);
+                confirm.setOnAction(event->attempt(()->{
                 boolean ok=answer.equals(question.answer());
                 String message=(ok?t("Верно. ","Correct. "):t("Ответ — ","Answer — ")+question.answer()+". ")+question.reason();
                 if(scheduled){
@@ -201,13 +203,14 @@ public class MainController {
                     dao.review(key,review);reviews.put(key,review);
                     message+="\n"+t("Следующее повторение  ","Next review  ")+review.due();
                 }
-                choices.getChildren().clear();
+                choices.getChildren().clear();panel.getChildren().remove(confirm);
                 result.setText(message);result.setManaged(true);
-                Motion.withNavi(result,ok,app.motion,app.mark());
+                Motion.withNavi(result,ok,app.motion);
                 if(scheduled){
                     panel.getChildren().add(row(button(t("Открыть урок","Open lesson"),"outline",()->open(key)),gap(),
                         button(due().isEmpty()?t("К плану","Back to path"):t("Далее →","Next →"),"primary",()->go(7))));
                 }else panel.getChildren().add(button(t("К практике →","Practice →"),"selected",()->mode(2)));
+                }));
             });
             option.setWrapText(true);option.setMinWidth(0);
             choices.getChildren().add(expand(option));
@@ -237,18 +240,14 @@ public class MainController {
         int key=plan.next(progress);
         var milestones=Milestones.from(courseProgress(),LocalDate.now());
         var current=new Lesson(key,app.english);
-        var date=LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern(
-            app.english?"EEEE, MMMM d":"EEEE, d MMMM",app.english?Locale.ENGLISH:Locale.forLanguageTag("ru")));
-        var intro=box("intro",label(date.toUpperCase(Locale.ROOT),"date"),label(t("Привет, ","Hi, ")+name,"heading"));
+        var intro=label(t("Привет, ","Hi, ")+name,"heading");
         var daily=button(t("Цель на день    ","Daily goal    ")+today()+" / "+target(),"outline",()->go(3));
         daily.setId("dailyGoal");
         daily.setGraphic(new GoalRing(today(),Math.max(1,target()),app.motion));
         daily.setGraphicTextGap(10);
         if(plan.remaining(progress)==0)daily.setText(t("План выполнен","Plan complete"));
         else if(target()==0)daily.setText(t("День повторения","Review day"));
-        daily.setTooltip(new Tooltip(planStatus()));
-        var change=label(planStatus(),"muted");
-        var hello=row(intro,gap(),change,label(milestones.xp()+" XP","muted"),daily);
+        var hello=row(intro,gap(),label(milestones.xp()+" XP","muted"),daily);
         boolean finished=plan.course()==current.course()&&plan.remaining(progress)==0;
         var start=button(finished?t("Финальное испытание","Final challenge"):at(key).wrong()?t("Разобрать ошибку","Review mistake"):
             progress.isEmpty()?t("Начать урок","Start lesson"):t("Продолжить","Continue"),"primary",()->{
@@ -262,7 +261,7 @@ public class MainController {
         var copy=box("heroCopy",row(languageIcon(current.course(),25),label(tag(current),"tag")),
                 label(current.title(),"heroTitle"),label(current.question(),"description"),row(start,pathButton));
         copy.setAlignment(Pos.CENTER_LEFT);copy.setPrefWidth(480);copy.setMinWidth(335);
-        var hero=row(copy,gap(),new Navi(app.mark(),app.motion));hero.getStyleClass().add("hero");
+        var hero=row(copy,gap(),new Navi(app.motion));hero.getStyleClass().add("hero");
         var corners=new javafx.scene.shape.Rectangle();
         corners.widthProperty().bind(hero.widthProperty());
         corners.heightProperty().bind(hero.heightProperty());
@@ -303,13 +302,12 @@ public class MainController {
         module.getSelectionModel().select(l.stage());
         module.setMaxWidth(Double.MAX_VALUE);module.setTooltip(new Tooltip(module.getValue()));module.setVisibleRowCount(8);
         module.setOnAction(e->attempt(()->open(Lesson.key(l.course(),Lesson.start(module.getSelectionModel().getSelectedIndex())))));
-        side.getChildren().addAll(new Separator(),label(t("ЭТАП","STAGE"),"tag"),module);
+        side.getChildren().addAll(new Separator(),module);
         int start=Lesson.start(l.stage());
         var completed=java.util.stream.IntStream.range(start,Lesson.start(l.stage()+1))
             .filter(pos->at(Lesson.key(l.course(),pos)).complete()).count();
         var progressBar=expand(new ProgressBar(completed/(double)(Lesson.start(l.stage()+1)-start)));
-        side.getChildren().addAll(progressBar,label(CoursePath.purpose(l.course(),l.stage(),app.english),"muted"),
-            new Separator(),label(t("В ЭТОЙ ГЛАВЕ","IN THIS CHAPTER"),"tag"));
+        side.getChildren().addAll(progressBar,new Separator());
         for(int j=start;j<Lesson.start(l.stage()+1);j++){
             int key=Lesson.key(l.course(),j);
             var unit=new Lesson(key,app.english);
@@ -318,10 +316,22 @@ public class MainController {
             b.setMinWidth(0);b.setWrapText(true);
             b.setAlignment(Pos.CENTER_LEFT);side.getChildren().add(expand(b));
         }
-        var top=row(label(t("ГЛАВА ","CHAPTER ")+(l.stage()+1)+"   /   "+t("УРОК ","LESSON ")+(l.position()-start+1)+" "+t("ИЗ ","OF ")+(Lesson.start(l.stage()+1)-start),"tag"),gap(),button("+ "+t("Заметка","Note"),"outline",()->edit(null)),
-                button(at(id).bookmark()?"★":"☆","selected",()->{
-                    var p=at(id);update(new Progress(p.attempts(),p.hits(),p.solved(),!p.bookmark(),p.wrong()));render();
-                }));
+        var previous=button("","plain",()->open(Lesson.key(l.course(),l.position()-1)));
+        previous.setDisable(l.position()==0);
+        previous.setGraphic(glyph("M12 2L5 9L12 16"));
+        previous.setAccessibleText(t("Предыдущий урок","Previous lesson"));
+        var next=button("","plain",()->advance(l));
+        next.setGraphic(glyph("M5 2L12 9L5 16"));
+        next.setAccessibleText(l.position()==Lesson.SIZE-1?t("Испытание","Challenge"):t("Следующий урок","Next lesson"));
+        var bookmark=button("",at(id).bookmark()?"selected":"plain",()->{
+            var p=at(id);update(new Progress(p.attempts(),p.hits(),p.solved(),!p.bookmark(),p.wrong()));render();
+        });
+        bookmark.setGraphic(glyph("M3 2H16V19L9.5 14L3 19Z"));
+        bookmark.setAccessibleText(at(id).bookmark()?t("Убрать закладку","Remove bookmark"):t("В закладки","Bookmark"));
+        for(var control:List.of(previous,next,bookmark))control.setTooltip(new Tooltip(control.getAccessibleText()));
+        var top=row(previous,label(t("Урок ","Lesson ")+(l.position()+1)+" / "+Lesson.SIZE,"muted"),next,
+            gap(),button("+ "+t("Заметка","Note"),"outline",()->edit(null)),bookmark);
+        top.setSpacing(4);
         var tabs=row();tabs.setSpacing(6);
         String[] titles={t("Теория","Theory"),t("Эксперимент","Experiment"),l.project()?t("Проект","Project"):t("Практика","Practice")};
         for(int i=0;i<3;i++){
@@ -342,49 +352,76 @@ public class MainController {
             if(studio.example(l.course(),program))go(5);
         });
         launch.setId("lessonEditor");
-        var right=l.workshop()?lab.panel(l,tab,app.motion,app.mark(),reward.visible(),()->attempt(this::render),m->attempt(()->mode(m)),
-            ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l)),()->coach(l),()->attempt(()->go(6))):switch(tab){case 0->theory(l);case 1->experiment(l);default->practice(l);};
+        VBox right;
+        if(tab==0){
+            if(l.workshop())lab.load(l,0);
+            right=box("card");
+        }else if(l.workshop()){
+            right=lab.panel(l,tab,app.motion,reward.visible(),()->attempt(this::render),m->attempt(()->mode(m)),
+                ok->attempt(()->recordResult(ok)),()->attempt(()->advance(l)),()->coach(l),()->attempt(()->go(6)));
+        }else right=tab==1?experiment(l):practice(l);
+        var editor=l.workshop()?lab.editor(l,tab):code(l);
         if(tab==0){
             var quiz=recall(id,false);
             quiz.getStyleClass().remove("card");
-            var expandQuiz=button(t("Проверить понимание","Quick check"),"outline",()->{});
-            expandQuiz.setOnAction(e->{
-                right.getChildren().set(right.getChildren().indexOf(expandQuiz),quiz);
-                Motion.reveal(quiz,app.motion);
-            });
-            right.getChildren().add(expand(expandQuiz));
+            var guide=new LessonGuide(walkthrough(l),editor,right,quiz,()->attempt(()->mode(1)));
+            guide.show(0);
         }
-        var editor=l.workshop()?lab.editor(l,tab):code(l);editor.setPrefWidth(480);editor.setMinWidth(300);right.setPrefWidth(440);right.setMinWidth(300);
+        editor.setPrefWidth(480);editor.setMinWidth(295);right.setPrefWidth(440);right.setMinWidth(295);
         var traceButton=button(tab==2?t("▶  Разобрать решение","▶  Trace solution"):t("▶  По строкам","▶  Trace code"),
             "step",()->new TracePlayer(app,walkthrough(l)).show());
         traceButton.setId("openTrace");
-        ((HBox)editor.getChildren().getFirst()).getChildren().add(traceButton);
+        var tools=(HBox)editor.getChildren().getFirst();
+        tools.getChildren().removeLast();
+        launch.getStyleClass().remove("outline");launch.getStyleClass().add("step");
+        launch.setGraphic(glyph("M4 3H1V18H16V14 M9 1H18V10 M7 12L18 1"));
+        launch.setTooltip(new Tooltip(launch.getText()));
+        launch.contentDisplayProperty().bind(javafx.beans.binding.Bindings.when(editor.widthProperty().lessThan(450))
+            .then(ContentDisplay.GRAPHIC_ONLY).otherwise(ContentDisplay.LEFT));
+        tools.getChildren().addAll(traceButton,launch);
         var split=row(expand(editor),expand(right));split.setId("lessonBody");split.setFillHeight(false);split.setAlignment(Pos.TOP_LEFT);split.setSpacing(18);
-        var v=box("workspace",top,label(l.title(),"title"),label(l.workshop()?lab.goal():l.question(),"muted"),tabs,split,
-            row(button(l.position()==0?t("‹  План курса","‹  Course path"):t("‹  Предыдущий урок","‹  Previous lesson"),"plain",()->{
-                if(l.position()==0)go(7);else open(Lesson.key(l.course(),l.position()-1));
-            }),gap(),launch,gap(),
-            button(l.position()==Lesson.SIZE-1?t("Испытание  →","Challenge  →"):l.project()?t("Следующая глава  →","Next chapter  →"):t("Следующий урок  →","Next lesson  →"),"plain",()->advance(l))));
+        var v=box("workspace",top,label(l.title(),"title"),label(l.workshop()?lab.goal():l.question(),"muted"),tabs,split);
         v.setMinWidth(0);
         var layout=new HBox(side,expand(v));layout.setAlignment(Pos.TOP_LEFT);layout.setMaxWidth(1450);
         side.minHeightProperty().bind(scroll.heightProperty().subtract(3));return layout;
     }
-    private VBox theory(Lesson l){
-        return box("card",label(t("Как это работает","How it works"),"sub"),label(l.theory(),"body"),
-            label(l.language()+"  ·  "+l.syntax(),"inset"),
-            row(button(t("Попробовать  →","Try it  →"),"primary",()->mode(1)),button(t("К практике","Practice"),"plain",()->mode(2))));
+    private void adjust(int value)throws Exception{
+        int direction=Integer.compare(value,parameter);
+        parameter=value;
+        render();
+        Motion.number(content.lookup("#experimentValue"),direction);
     }
     private VBox experiment(Lesson l){
-        var minus=button("−","selected",()->{parameter--;render();Motion.reveal(content.lookup(".trace"),app.motion);});minus.setDisable(parameter==0);
-        var plus=button("+","selected",()->{parameter++;render();Motion.reveal(content.lookup(".trace"),app.motion);});plus.setDisable(parameter==8);
+        var minus=button("−","selected",()->adjust(parameter-1));
+        var plus=button("+","selected",()->adjust(parameter+1));
+        minus.setDisable(parameter==0);plus.setDisable(parameter==8);
+        minus.setId("decrease");plus.setId("increase");
         String field=switch(l.topic()){case 0->t("Бонус","Bonus");case 1->t("Порог","Threshold");default->t("Шаги","Steps");};
-        var text=l.reached(parameter)?t("Верно! Цель достигнута.","Correct! Target reached."):
-            l.topic()==1&&parameter>5?t("А можно уменьшить порог?","Can you lower the threshold?"):t("Поменяй значение и проверь вывод.","Change the value and check the output.");
-        return box("card",label(t("Эксперимент","Experiment"),"sub"),label(l.challenge(),"body"),
-            row(label(field,"body"),gap(),minus,label(""+parameter,"sub"),plus),
-            expand(new ProgressBar(l.result(false,parameter)/(double)new int[]{11,5,17}[l.topic()])),
-            label(text,l.reached(parameter)?"good":"muted"),row(button(t("К практике","Practice"),"primary",()->mode(2)),
-            button(t("Сбросить","Reset"),"plain",()->{parameter=l.parameter();render();})));
+        var value=label(""+parameter,"heading");value.setId("experimentValue");
+        var panel=box("card",label(l.challenge(),"sub"),row(label(field,"body"),gap(),minus,value,plus));
+        var check=button(t("Проверить","Check"),"primary",()->{});
+        check.setId("checkExperiment");
+        check.setOnAction(e->{
+            boolean ok=l.reached(parameter);
+            String hint=ok?t("Верно!","Correct!"):
+                l.topic()==1&&parameter>5?t("Цена не изменилась. Попробуй меньший порог.","The price stayed the same. Try a lower threshold."):
+                l.topic()==1?t("Скидка сработала. Увеличь порог.","The discount applied. Raise the threshold."):
+                l.result(false,parameter)<(l.topic()==0?10:11)?t("Пока меньше цели. Увеличь значение.","Below the target. Try a larger value."):
+                t("Получилось больше цели. Уменьши значение.","Above the target. Try a smaller value.");
+            var result=label(hint,"body");result.setId("experimentResult");
+            panel.getChildren().add(result);
+            Motion.withNavi(result,ok,app.motion);
+            var calculation=label(l.calculation(false,parameter),"trace");
+            calculation.setId("experimentOutput");
+            ((VBox)content.lookup("#exampleCode")).getChildren().add(calculation);
+            Motion.reveal(calculation,app.motion);
+            if(ok){
+                check.setText(t("К практике  →","Practice  →"));
+                check.setOnAction(event->attempt(()->mode(2)));
+            }else check.setDisable(true);
+        });
+        panel.getChildren().add(row(expand(check),button(t("Сбросить","Reset"),"plain",()->adjust(l.parameter()))));
+        return panel;
     }
     private boolean correct(){return choice>=0&&lesson().choices().get(choice)==lesson().answer();}
     private void pick(int n)throws Exception{if(checked&&correct())return;choice=n;checked=false;render();}
@@ -428,11 +465,11 @@ public class MainController {
                 var result=label(t("Верно! ","Correct! ")+explanation,"good");
                 v.getChildren().add(result);
                 if(reward.visible())Motion.answer(result,true,app.motion);
-                else Motion.withNavi(result,true,app.motion,app.mark());
+                else Motion.withNavi(result,true,app.motion);
             }
             else{
                 var feedback=label(explanation,"inset");
-                feedback.setId("feedback");Motion.withNavi(feedback,false,app.motion,app.mark());
+                feedback.setId("feedback");Motion.withNavi(feedback,false,app.motion);
                 v.getChildren().addAll(feedback,button(t("Разобрать с Navi","Trace with Navi"),"selected",()->{
                     new TracePlayer(app,walkthrough(l)).show();
                 }));
@@ -476,10 +513,10 @@ public class MainController {
                 flow.getChildren().add(text);
             }
             flow.setMinWidth(0);
-            var line=row(label(" "+(i+1),"codeHead"),expand(flow));
+            var line=row(label(" "+(i+1),"codeHead"),expand(flow));line.setId("sourceRow"+i);
             line.getStyleClass().add(active?"activeLine":"codeLine");box.getChildren().add(line);
         }
-        if(tab==1)box.getChildren().add(label(l.calculation(false,value),"trace"));
+        box.setId("exampleCode");
         return box;
     }
     private TableColumn<Note,String> column(String title,Function<Note,String> f){
@@ -583,24 +620,9 @@ public class MainController {
             row(languageIcon(plan.course(),30),label(planStatus(),"sub"),gap(),revise),
             label(plan.levelName(app.english)+"   ·   "+t("Уроков по плану: ","Plan progress: ")+(plan.length()-plan.remaining(progress))+" / "+plan.length()
                 +t("   ·   Дней по плану: ","   ·   Planned days: ")+plan.days(),"muted"));
-        var motion=new CheckBox(t("Анимации и переходы","Animations and transitions"));
-        motion.setSelected(app.motion);motion.setId("motionPreference");
-        motion.setOnAction(e->attempt(()->app.setMotion(motion.isSelected())));
         var reminders=button(t("Настроить Gmail","Set up Gmail"),"outline",()->new MailSettings(app).show());
         reminders.setId("openMail");
-        settings.getChildren().addAll(row(label(t("Напоминания об уроках","Lesson reminders"),"body"),gap(),reminders),motion);
-        var marks=new FlowPane(8,8);
-        for(int i=0;i<App.MARKS.size();i++){
-            int variant=i;
-            var option=button(App.MARKS.get(i),app.mark()==i?"selected":"outline",()->{
-                app.setMark(variant);
-                render();
-            });
-            option.setGraphic(picture("concept-"+i,36));
-            option.setGraphicTextGap(10);
-            marks.getChildren().add(option);
-        }
-        settings.getChildren().addAll(new Separator(),label(t("Знак в приложении","App symbol"),"sub"),marks);
+        settings.getChildren().addAll(row(label(t("Напоминания об уроках","Lesson reminders"),"body"),gap(),reminders));
         var backup=button(t("Создать копию","Back up"),"outline",()->{
             var picker=chooser();picker.setInitialFileName("AstraCode-"+LocalDate.now()+".db");
             var file=picker.showSaveDialog(app.window());

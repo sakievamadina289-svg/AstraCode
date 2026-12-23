@@ -103,7 +103,7 @@ final class Studio {
         location=btn("","selected",this::jump);
         location.setId("errorLine");
         note=label("","body");note.setId("naviMessage");
-        navi=new Navi(app.mark(),app.motion);navi.setPrefSize(90,75);navi.setMaxSize(90,75);
+        navi=new Navi(app.motion);navi.setPrefSize(90,75);navi.setMaxSize(90,75);
         var ask=btn(t("Спросить","Ask"),"selected",()->Coach.editor(app,language,source.getText(),note.getText()));
         ask.setId("studioCoach");
         var mentor=box("inset",row(navi,label("Navi","sub"),gap(),ask),location,note);

@@ -46,6 +46,18 @@ final class Ui {
         return shape;
     }
 
+    static void themeIcon(Button button,App app){
+        button.setId("themeToggle");
+        button.setText("");
+        var icon=glyph(app.dark?
+            "M15 10A5 5 0 1 0 5 10A5 5 0 1 0 15 10 M10 0V2 M10 18V20 M0 10H2 M18 10H20 M3 3L4.5 4.5 M15.5 15.5L17 17 M3 17L4.5 15.5 M15.5 4.5L17 3":
+            "M18.8 12.5A8.9 8.9 0 1 1 7.5 1.2A7.9 7.9 0 0 0 18.8 12.5Z");
+        button.setGraphic(icon);
+        String name=app.dark?app.text("Светлая тема","Light theme"):app.text("Тёмная тема","Dark theme");
+        button.setAccessibleText(name);
+        button.setTooltip(new Tooltip(name));
+    }
+
     static Node navigationIcon(int index){
         return glyph(switch(index){
             case 5 -> "M6 5L1 10L6 15M14 5L19 10L14 15M12 2L8 18";

@@ -10,7 +10,7 @@ Choose **Trace code** in a lesson or experiment to follow the active example. In
 
 Choose one language, a starting level, a 7, 14 or 30-day plan and 5, 10 or 15 minutes per day. Each answer advances automatically. Use the back arrow to revise an answer before saving. The optional three-question check uses code from your selected course and recommends a starting point. The result is a suggestion. Beginner starts at chapter 1, Intermediate at chapter 3, Advanced at chapter 7. Skipped lessons stay available and earn no credit. Existing accounts see setup once if no plan is saved.
 
-The daily target counts new solutions from the selected track. Course path shows chapter target dates. Longer plans can include review days. An expired plan remains usable. Saving a plan or signing in opens the next unfinished lesson, or the final challenge when the plan is complete. Home shows the current chapter. To change the course or pace, open Profile → Change programming language. Select the same language to adjust the pace. Notes, bookmarks, solutions and statistics stay with each course. RU/EN only changes the interface language.
+The daily target counts new solutions from the selected track. Course path shows chapter progress. Longer plans can include review days. An expired plan remains usable. Saving a plan or signing in opens the next unfinished lesson, or the final challenge when the plan is complete. Home shows the current chapter. To change the course or pace, open Profile → Change programming language. Select the same language to adjust the pace. Notes, bookmarks, solutions and statistics stay with each course. RU/EN only changes the interface language.
 
 ### Optional email reminders on Windows
 
@@ -30,7 +30,7 @@ Mail is sent through Gmail SMTP from your address to itself. It includes the cou
 
 ![AstraCode home](docs/english-home.png)
 
-Navi reacts to answers and line checks. The first successful completion of a lesson or project shows a short overlay with course progress and the existing 10 XP award. Replaying a solved lesson does not grant a second reward. Turn off animations in Profile for still feedback.
+Navi reacts to answers and line checks. The first successful completion of a lesson or project shows a short overlay with course progress and the existing 10 XP award. Replaying a solved lesson does not grant a second reward.
 
 ![First project completion](docs/reward.gif)
 
@@ -78,11 +78,11 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Landing. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Clarity. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
-Navi and the original six symbols use tools/navi.cjs. Run node tools/identity.cjs afterwards to generate the three new symbols and Windows icon layers. The app animates these layers directly with JavaFX. On the login screen, click the play button to preview the output of a greeting. No user code is executed. Select a logo in Profile. The executable and Windows shortcut keep the Navi mark. Language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs followed by tools/navi.cjs with Node, playwright-core and Edge. The second step replaces legacy branding.
+The single AstraCode symbol is shared by the application, Navi’s laptop and the Windows executable. Run `java tools/Brand.java` to regenerate its PNG layers. The Windows package assembles them into an ICO. Golos Text is bundled under the [SIL Open Font License](src/main/resources/fonts/OFL.txt). Language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs followed by tools/navi.cjs with Node, playwright-core and Edge. Run tools/Brand.java last to refresh the app icon.
 
 ## Data and features
 
@@ -142,9 +142,9 @@ WritingLessonTest checks both languages of instruction. Run .\mvnw.cmd "-Dtest=W
 
 Open Course path from Home or the lesson sidebar. The trail opens at the first unfinished lesson in the saved plan. Check marks show completed lessons, a blue ring marks the current step and stars mark upcoming mini-projects. Skipped chapters remain available for review. Every step opens directly, including later lessons.
 
-Use the chapter list to move along the trail, Show current lesson to return to your position and Continue to open the lesson. Profile controls motion for the current marker, scrolling and step transitions. Each of the eight chapters ends with a guided project. The optional final challenge appears at the end of the trail.
+Use the chapter list to move along the trail, Show current lesson to return to your position and Continue to open the lesson. Each of the eight chapters ends with a guided project. The optional final challenge appears at the end of the trail.
 
-Navi stands beside the current lesson. The first time you complete a lesson, a brief XP card appears and the course trail opens automatically. Once the map is visible, Navi jumps from the newly completed step to the first unfinished lesson or to the final challenge. As Navi lands, a speech bubble shows the next lesson title. Choose Start to open that lesson or, when the plan is complete, the final challenge. With animations off, the same button is available immediately. Completing a later lesson early leaves Navi beside your current goal. Replaying a completed lesson does not trigger the jump. With motion disabled, the check mark and Navi appear in their final positions immediately.
+Navi stands beside the current lesson. The first time you complete a lesson, a brief XP card appears and the course trail opens automatically. Once the map is visible, Navi jumps from the newly completed step to the first unfinished lesson or to the final challenge. As Navi lands, a speech bubble shows the next lesson title. Choose Start to open that lesson or, when the plan is complete, the final challenge. Completing a later lesson early leaves Navi beside your current goal. Replaying a completed lesson does not trigger the jump.
 
 ![Navi jumping to the next lesson](docs/navi-hop.gif)
 
@@ -168,6 +168,6 @@ Final challenges supply a starter function. Replace its return statement and pre
 
 The first chapters group arithmetic with remainder, then conditions, loops and lists, functions and filtering, and text processing. Titles and positions can change while stored lesson IDs stay stable. In Lessons choose a chapter in the sidebar or return to Course path to switch languages. Follow Theory → Experiment → Practice or Project → From scratch. Open Quick check from Theory for a concept question. In Experiment, predict an output before revealing the reasoning.
 
-Profile → Animations and transitions controls instructional motion. A drawn check and short burst mark a correct answer. Incorrect entries receive local feedback. Turning off motion retains the text and status icons. The Windows executable uses Navi Terminal. Profile also offers A / Run, Pointer and six previous symbols for the app header and window. The setting is local to this Windows account.
+Transitions are always enabled. The theory card highlights the active line and shows one explanation at a time. Use the step arrows to move forward or back. Numeric experiments, placement questions and review questions wait for Check before evaluating an answer. Adjusting the number clears the previous result without counting an attempt.
 
 Run .\mvnw.cmd "-Dtest=ScreenCheck" "-Ddemo.motion=true" test on a graphical Windows desktop to capture a feedback animation in target/answer.gif using the temporary test account.

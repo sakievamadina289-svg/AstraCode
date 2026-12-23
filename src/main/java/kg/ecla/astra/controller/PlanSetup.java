@@ -5,7 +5,6 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.BiConsumer;
 import javafx.animation.*;
@@ -45,8 +44,8 @@ final class PlanSetup extends VBox {
         this.app=app;this.history=history;this.save=save;this.existing=existing;
         if(existing!=null){course=existing.course();level=existing.level();days=existing.days();minutes=existing.minutes();if(minutes==0)page=3;}
         setId("planSetup");setMaxWidth(820);setPadding(new Insets(25,32,25,32));
-        cat=new Navi(app.mark(),app.motion);cat.setMinSize(135,114);cat.setMaxSize(135,114);cat.setPrefSize(135,114);
-        var brand=row(picture("concept-"+app.mark(),30),label("AstraCode","heading"),gap(),number);
+        cat=new Navi(app.motion);cat.setMinSize(135,114);cat.setMaxSize(135,114);cat.setPrefSize(135,114);
+        var brand=row(picture("brand-128",30),label("AstraCode","heading"),gap(),number);
         if(cancel!=null)brand.getChildren().add(button("cancelPlan",t("Отмена","Cancel"),"plain",cancel));
         copy=new VBox(6,headline,hint);copy.setMinWidth(0);
         var intro=row(cat,expand(copy));intro.setSpacing(20);
@@ -214,25 +213,38 @@ final class PlanSetup extends VBox {
         var code=label(l.code(true,l.parameter()),"normal");code.getStyleClass().add("planCode");
         var result=label("","muted");result.setMinHeight(42);
         var row=row();
+        var selection=new javafx.beans.property.SimpleIntegerProperty(-1);
+        var check=button("checkPlacement",t("Проверить","Check"),"primary",()->{
+            if(answered||moving||selection.get()<0)return;
+            answered=true;
+            int answer=selection.get();
+            boolean ok=answer==l.answer();
+            answers[question]=answer;
+            for(var item:row.getChildren()){
+                if(item.getStyleClass().contains("selected")){
+                    item.getStyleClass().remove("selected");
+                    item.getStyleClass().add(ok?"planRight":"planWrong");
+                }else item.setDisable(true);
+            }
+            cat.react(ok);
+            result.setText((ok?t("Верно! ","Correct! "):t("Ответ — ","Answer — ")+l.answer()+". ")+l.feedback(answer));
+            advance(ok?1900:4200);
+            Motion.reveal(result,app.motion);
+        });
+        check.disableProperty().bind(selection.lessThan(0));
         for(int i=0;i<3;i++){
             int answer=l.choices().get(i);
             var b=button("planAnswer"+i,""+answer,"outline",()->{});
             b.setOnAction(e->{
                 if(answered||moving)return;
-                answered=true;
-                row.getChildren().forEach(item->item.setDisable(item!=b));
-                boolean ok=answer==l.answer();
-                answers[question]=answer;
-                cat.react(ok);
-                b.getStyleClass().add(ok?"planRight":"planWrong");
-                result.setText((ok?t("Верно! ","Correct! "):t("Ответ: ","Answer: ")+l.answer()+". ")+l.feedback(answer));
-                advance(ok?1900:4200);
-                Motion.reveal(result,app.motion);
+                row.getChildren().forEach(item->item.getStyleClass().remove("selected"));
+                b.getStyleClass().add("selected");
+                selection.set(answer);
             });
-            if(answers[question]==answer)b.getStyleClass().add("selected");
+            if(answers[question]==answer){b.getStyleClass().add("selected");selection.set(answer);}
             row.getChildren().add(expand(b));
         }
-        choices.getChildren().addAll(expand(code),row,result);
+        choices.getChildren().addAll(expand(code),row,expand(check),result);
     }
     private void duration(){
         headline.setText(t("За сколько дней пройдём курс?","How long should your plan run?"));
@@ -271,8 +283,7 @@ final class PlanSetup extends VBox {
         headline.setText(t("Твой план готов!","Your plan is ready!"));
         hint.setText(plan.language()+"    ·    "+plan.levelName(app.english)+"    ·    "+days+t(" дней"," days")+"    ·    "+minutes+t(" мин в день"," min/day"));
         var first=new Lesson(plan.next(history),app.english);
-        var card=box("card",row(languageIcon(course,38),label(plan.language(),"heading"),gap(),
-            label(t("До ","Through ")+plan.deadline().format(DateTimeFormatter.ofPattern("dd.MM.yyyy")),"sub")),
+        var card=box("card",row(languageIcon(course,38),label(plan.language(),"heading")),
             label(plan.remaining(history)==0?t("Можно перейти к финальному испытанию.","Ready for the final challenge."):
                 t("Начнём с урока «","First lesson: “")+first.title()+t("».","”."),"sub"),
             label(t("Стартовая глава: ","Starting chapter: ")+CoursePath.stage(course,plan.chapter(),app.english),"body"),

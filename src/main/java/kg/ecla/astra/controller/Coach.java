@@ -33,7 +33,7 @@ final class Coach {
     }
     private Coach(App app,String title,String context){
         this.app=app;this.context=context;
-        cat=new Navi(app.mark(),app.motion);cat.setPrefSize(100,80);cat.setMaxSize(100,80);
+        cat=new Navi(app.motion);cat.setPrefSize(100,80);cat.setMaxSize(100,80);
         stage.initOwner(app.window());stage.initModality(Modality.WINDOW_MODAL);
         stage.getIcons().setAll(app.window().getIcons());stage.setTitle("Navi  ·  AstraCode");
         stage.setOnHidden(e->cancel());

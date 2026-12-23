@@ -104,6 +104,14 @@ final class Motion {
             play(panel,slide);
         }
     }
+    static void number(Node node,int direction){
+        if(node==null)return;
+        double step=Math.signum(direction);
+        play(node,new Timeline(
+            new KeyFrame(millis(0),new KeyValue(node.translateYProperty(),9*step),new KeyValue(node.opacityProperty(),.3)),
+            new KeyFrame(millis(140),new KeyValue(node.translateYProperty(),-1.4*step,OUT),new KeyValue(node.opacityProperty(),1,OUT)),
+            new KeyFrame(millis(250),new KeyValue(node.translateYProperty(),0,Interpolator.EASE_BOTH))));
+    }
     static void reveal(Node node,boolean enabled){
         if(node==null||!enabled)return;
         node.setOpacity(.12);
@@ -120,13 +128,13 @@ final class Motion {
             new KeyValue(node.translateXProperty(),shake[i],Interpolator.EASE_BOTH)));
         play(node,sequence);
     }
-    static void withNavi(Label message,boolean ok,boolean enabled,int mark){
+    static void withNavi(Label message,boolean ok,boolean enabled){
         answer(message,ok,enabled);
         var badge=message.getGraphic();
         message.setGraphic(null);
         badge.setScaleX(.62);badge.setScaleY(.62);
         badge.setTranslateX(10);badge.setTranslateY(5);
-        var mascot=new Navi(mark,enabled);
+        var mascot=new Navi(enabled);
         mascot.setPrefSize(91,74);
         mascot.react(ok);
         var portrait=new javafx.scene.layout.StackPane(mascot,badge);

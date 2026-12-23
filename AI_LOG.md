@@ -187,3 +187,11 @@ The rerun passed. The project kept the current position, the next on-plan soluti
 The student asked for a smooth prompt above Navi with the next lesson title and a Start button. The prompt shares the jump timeline, follows the mascot when the viewport changes and opens the planned lesson through the usual navigation. The last step offers the final challenge. Disabling animations preserves the Start action. An ordinary visit to the course map does not replay the prompt.
 
 ScreenCheck verifies the next Java lesson title, position above Navi and the lesson selected by Start. It also checks that an out-of-order project and an ordinary return to the map do not show the prompt. Local 920 × 540 layout checks covered five courses, both themes, a chapter transition and the last step with motion disabled. The scroll margin was adjusted so the previous check mark remains visible at this size.
+
+## 2026-12-23 — Explicit checks and step-by-step lessons
+
+The student identified a numeric experiment that revealed the answer as soon as the value changed. Experiment controls now update the proposed code only. Check reveals the calculation and feedback, and any edit clears both. Review and placement questions also wait for confirmation. Selecting an answer in a regular graded exercise remains separate from recording the result.
+
+The lesson guide uses the existing walkthrough for the active example, highlights the current source line and explains one operation at a time. The score example explains the initial value, the += update and printing. The lesson navigation arrows and editor action moved beside their context. Profile no longer offers a symbol gallery or motion switch. A single generated mark, bundled Golos Text, vector theme controls and a simplified Home view replace the previous presentation. Plan data still drives goals without showing dates on the course cards.
+
+The Windows scenario checks the 3 + 7 experiment before and after Check, clears feedback after editing, checks a placement selection, navigates the score explanation, verifies the profile controls and exercises both themes. All 31 regular tests and the JavaFX scenario passed. The checks cover rendered examples and the existing course-wide walkthrough tests, not a manual pedagogical review of every lesson.

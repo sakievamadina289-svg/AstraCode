@@ -26,8 +26,8 @@ final class Navi extends Region {
     private final Timeline look=new Timeline();
     private boolean hidden, motion;
 
-    Navi(int mark,boolean enabled){
-        var sign=Ui.picture("sign-"+mark,49);
+    Navi(boolean enabled){
+        var sign=Ui.picture("brand-64",49);
         sign.setX(335);sign.setY(360);
         art=new Group(syntax,cat,part("laptop"),sign);
         art.setManaged(false);

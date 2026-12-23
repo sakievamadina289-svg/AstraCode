@@ -54,7 +54,7 @@ final class WritingPanel {
             var b=btn(names.get(i),i==draft.phase?"selected":"plain",()->phase(n));
             b.setId("writePhase"+i);tabs.getChildren().add(expand(b));
         }
-        cat=new Navi(app.mark(),app.motion);cat.setPrefSize(82,66);cat.setMaxSize(82,66);
+        cat=new Navi(app.motion);cat.setPrefSize(82,66);cat.setMaxSize(82,66);
         var left=box("editor",row(label(LocalRunner.FILES.get(lesson.course()),"codeHead"),gap(),
             label(draft.phase==2?t("Твой код","Your code"):t("Пример","Example"),"codeHead")));
         left.setPrefWidth(550);left.setMinWidth(350);
@@ -199,7 +199,7 @@ final class WritingPanel {
             var d=new Draft();d.program=challenge.starter();return d;
         });
         var left=box("editor",new Label());left.setMinWidth(370);left.setPrefWidth(540);
-        cat=new Navi(app.mark(),app.motion);cat.setPrefSize(82,66);cat.setMaxSize(82,66);
+        cat=new Navi(app.motion);cat.setPrefSize(82,66);cat.setMaxSize(82,66);
         var right=box("card",row(cat,label("Navi","sub"),gap(),btn(t("Спросить","Ask"),"selected",()->
             Coach.editor(app,lesson.course(),draft.program,challenge.goal()))));
         right.setMinWidth(310);right.setPrefWidth(400);

@@ -3,7 +3,7 @@
     -line: #dde4ee; -soft: #eaf0fc; -accent: #305cca; -bad: #b33937; -ok: #06715d;
     -fx-base: -paper; -fx-background: -canvas; -fx-control-inner-background: -paper;
     -fx-text-background-color: -ink; -fx-background-color: -canvas;
-    -fx-font-family: "Segoe UI"; -fx-font-size: 15px; -fx-focus-color: -accent;
+    -fx-font-family: "Golos Text"; -fx-font-size: 15px; -fx-focus-color: -accent;
     -fx-faint-focus-color: transparent; -fx-accent: -accent;
 }
 .root.dark,.dialog-pane.dark {
@@ -80,9 +80,9 @@
 .trace {-fx-text-fill:#94e7d6;-fx-background-color:#ffffff0d;-fx-background-radius:7;-fx-padding:14;}
 .button.step {-fx-text-fill:#f5f6ff;-fx-border-color:#ffffff40;}
 .button.step:hover {-fx-background-color:#ffffff16;}
-.root { -fx-font-family:"Segoe UI"; -canvas:#f6f7fb;-ink:#151c32;-dim:#59647d;-accent:#415ce3;-soft:#edf0ff; }
+.root { -fx-font-family:"Golos Text"; -canvas:#f6f7fb;-ink:#151c32;-dim:#59647d;-accent:#415ce3;-soft:#edf0ff; }
 .root.dark { -canvas:black;-paper:#111114;-ink:#f6f6fa;-dim:#a8acba;-accent:#a3b5ff;-line:#292a30;-soft:#212333;}
-.button { -fx-font-family:"Segoe UI Semibold";-fx-font-weight:normal;-fx-font-size:14px; }
+.button { -fx-font-family:"Golos Text Semibold";-fx-font-weight:normal;-fx-font-size:14px; }
 .button.primary { -fx-background-color:#4055da;-fx-text-fill:white; -fx-padding:12 20; }
 .button.primary:hover { -fx-background-color:#3044c6;-fx-text-fill:white;}
 .dark .button.primary { -fx-background-color:#d9e2ff;-fx-text-fill:#171e48;}
@@ -93,15 +93,15 @@
 .dark .primary .glyph,.dark .primary:hover .glyph { -fx-stroke:#171e48; }
 .header { -fx-padding:9 24; }
 .header .button { -fx-padding:9 11; }
-.header .brand,.header .button.brand {-fx-font-family:"Segoe UI";-fx-font-size:21px;-fx-font-weight:bold;-fx-padding:3 5; }
+.header .brand,.header .button.brand {-fx-font-family:"Golos Text";-fx-font-size:21px;-fx-font-weight:bold;-fx-padding:3 5; }
 .header .brand:focused {-fx-border-color:transparent;}
 .header .button.avatar { -fx-min-width:37; -fx-min-height:37;-fx-padding:7;-fx-background-radius:30; }
 .header .plain {-fx-text-fill:-dim;}
 .header .plain:hover {-fx-text-fill:-ink;}
 .header .selected {-fx-text-fill:-accent;}
 .intro {-fx-spacing:1;}
-.date {-fx-font-size:11px;-fx-text-fill:-dim;-fx-font-family:"Segoe UI Semibold";}
-.heading {-fx-font-size:24px;-fx-font-family:"Segoe UI Semibold";-fx-font-weight:normal;}
+.date {-fx-font-size:11px;-fx-text-fill:-dim;-fx-font-family:"Golos Text Semibold";}
+.heading {-fx-font-size:24px;-fx-font-family:"Golos Text Semibold";-fx-font-weight:normal;}
 .heroTitle {-fx-font-size:44px;}
 .hero {-fx-background-color:linear-gradient(to right,#ffffff 36%, #e6eeff 76%,#ede8ff 100%);-fx-padding:14 30;-fx-border-radius:21;-fx-background-radius:21;-fx-border-color:#dce2f6;}
 .dark .hero {-fx-background-color:linear-gradient(to right,#101013 31%, #111937 75%, #201c43 100%);-fx-border-color:#2d3046;}
@@ -110,7 +110,7 @@
 .description {-fx-font-size:16px;-fx-text-fill:-dim;-fx-padding:0 0 8 0;}
 .goalRing,.rim {-fx-fill:transparent;-fx-stroke:-line;-fx-stroke-width:3;}
 .goalRing {-fx-stroke:#6078fa;-fx-stroke-line-cap:round;}
-.tile {-fx-spacing:8;-fx-font-family:"Segoe UI";-fx-font-weight:normal;}
+.tile {-fx-spacing:8;-fx-font-family:"Golos Text";-fx-font-weight:normal;}
 .tile .courseName {-fx-font-size:19px;-fx-font-weight:bold;}
 .tile .courseNext,.tile .courseCount {-fx-text-fill:-dim;-fx-font-size:13px;}
 .tile .courseCount {-fx-font-family:Consolas;}
@@ -145,7 +145,7 @@
 .accountForm {-fx-padding:0 14 8 14;}
 .accountForm .title {-fx-font-size:36px;}
 .accountForm .muted {-fx-font-size:15px;-fx-padding:0 0 9 0;}
-.accountForm .fieldLabel {-fx-font-family:"Segoe UI Semibold";-fx-font-size:14px;-fx-padding:5 0 0 0;}
+.accountForm .fieldLabel {-fx-font-family:"Golos Text Semibold";-fx-font-size:14px;-fx-padding:5 0 0 0;}
 .accountForm .text-field {-fx-background-color:-canvas;-fx-padding:12 15;-fx-border-radius:11;-fx-background-radius:11;}
 .accountForm .text-field:focused {-fx-border-color:-accent;-fx-background-color:-paper;}
 .accountForm #password,.accountForm #revealed {-fx-padding:12 55 12 15;}
@@ -317,3 +317,37 @@
 .button.landingStart:hover {-fx-background-color:#cbd6ff,#eff3ff;}
 .button.landingStart:focused {-fx-border-color:#192c87;}
 .button.landingStart:pressed {-fx-translate-y:2;}
+
+/* One type family for the interface, monospace only for source and values. */
+.root { -fx-font-family:"Golos Text";-fx-font-size:15px; }
+.button { -fx-font-family:"Golos Text"; -fx-font-weight:bold; }
+.heading,.title,.sub,.brand,.heroTitle {-fx-font-family:"Golos Text";-fx-font-weight:bold;}
+.title {-fx-font-size:30px;}
+.heroTitle {-fx-font-size:39px;}
+.body {-fx-font-size:16px;-fx-line-spacing:4;}
+.header {-fx-padding:11 20;}
+.header .button {-fx-padding:9 10;}
+.header .button.brand {-fx-font-size:20px;}
+#themeToggle,#openProfile {-fx-min-width:38;-fx-min-height:38;-fx-padding:8;-fx-background-radius:12;}
+#themeToggle .glyph,#openProfile .glyph {-fx-stroke:-ink;-fx-stroke-width:1.8;}
+#themeToggle:hover .glyph {-fx-stroke:-accent;-fx-rotate:-14;}
+#themeToggle .glyph {transition:-fx-rotate 290ms ease-out;}
+.workspace {-fx-padding:22 24;-fx-spacing:12;}
+.workspace .lessonTab {-fx-padding:8 7;}
+.workspace .lessonTab .stepDot {-fx-padding:2 5;}
+.workspace .card {-fx-padding:21;-fx-spacing:16;}
+.workspace .editor {-fx-padding:16;-fx-spacing:6;}
+.guideLine,.dark .guideLine {-fx-background-color:#253960;-fx-border-color:#86acff;-fx-border-width:0 0 0 3;}
+.guideValue {-fx-background-color:-soft;-fx-text-fill:-accent;-fx-font-family:Consolas;-fx-font-size:16px;
+    -fx-font-weight:bold;-fx-padding:11 14;-fx-background-radius:10;-fx-max-width:infinity;}
+#experimentValue {-fx-min-width:40;-fx-alignment:center;}
+#guideNext,#checkExperiment {-fx-padding:11 14;}
+#guideBack {-fx-padding:11 15;}
+
+.editor .button.step { -fx-padding:8 10; -fx-font-size:13px; }
+.editor .button.step .glyph { -fx-stroke:#ebefff; }
+.editor .button.step:hover { -fx-background-color:#284067; }
+.sidebar .button,.header .button.plain,.button .muted { -fx-font-weight:normal; }
+.header .button.selected,.sidebar .button.selected { -fx-font-weight:bold; }
+.workspace .titled-pane>.title { -fx-background-color:-soft;-fx-background-radius:9;-fx-font-size:14px;-fx-padding:9; }
+.workspace .titled-pane>.content { -fx-border-color:transparent;-fx-background-color:-paper; }

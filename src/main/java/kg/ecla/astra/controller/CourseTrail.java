@@ -1,6 +1,5 @@
 package kg.ecla.astra.controller;
 
-import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.function.IntConsumer;
 import javafx.animation.*;
@@ -60,7 +59,7 @@ final class CourseTrail extends HBox {
         course=plan.course();target=plan.next(history);finished=plan.remaining(history)==0;
         this.jumpFrom=app.motion?jumpFrom:-1;
         landing=jumpFrom<0?-1:finished?Lesson.SIZE:new Lesson(target,true).position();
-        navi=new Navi(app.mark(),app.motion);navi.setManaged(false);navi.setMouseTransparent(true);
+        navi=new Navi(app.motion);navi.setManaged(false);navi.setMouseTransparent(true);
         navi.setId("trailNavi");
         road.getStyleClass().add("trailRoad");road.setMinHeight(USE_PREF_SIZE);
         setId("courseTrail");setMaxWidth(1130);setMinHeight(0);setSpacing(18);
@@ -75,10 +74,9 @@ final class CourseTrail extends HBox {
             total+=done;
             if(at(end-1).complete())projects++;
             String name=CoursePath.stage(course,stage,app.english);
-            var due=plan.chapterDate(stage,history);
-            String date=done==end-first?t("Завершено","Completed"):stage<plan.chapter()?t("Для повторения","Optional review"):
-                due==null?"":t("До ","By ")+due.format(DateTimeFormatter.ofPattern("dd.MM"));
-            var banner=row(label(name,"sub"),gap(),label(date,"muted"));
+            String progress=done==end-first?t("Завершено","Completed"):stage<plan.chapter()?t("Для повторения","Optional review"):
+                done+" / "+(end-first);
+            var banner=row(label(name,"sub"),gap(),label(progress,"muted"));
             banner.getStyleClass().add("trailBanner");
             boolean active=!finished&&new Lesson(target,true).stage()==stage;
             if(active)banner.getStyleClass().add("live");

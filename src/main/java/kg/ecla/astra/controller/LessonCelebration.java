@@ -35,7 +35,7 @@ final class LessonCelebration {
         var stage=new Pane();
         stage.setId("lessonReward");
         stage.setMinSize(680,260);stage.setPrefSize(680,260);stage.setMaxSize(680,260);
-        var cat=new Navi(app.mark(),app.motion);
+        var cat=new Navi(app.motion);
         cat.setMinSize(146,124);cat.setMaxSize(146,124);cat.setPrefSize(146,124);
         var heading=new Label(unit.project()?app.text("Проект готов!","Project complete!")
             :app.text("Урок пройден!","Lesson complete!"));

@@ -40,7 +40,7 @@ final class TracePlayer {
     }
     TracePlayer(App app,Walkthrough trace){
         this.app=app;this.trace=trace;
-        cat=new Navi(app.mark(),app.motion);
+        cat=new Navi(app.motion);
         cat.setMinSize(92,74);cat.setPrefSize(92,74);cat.setMaxSize(92,74);
         stage.initOwner(app.window());stage.initModality(Modality.WINDOW_MODAL);
         stage.getIcons().setAll(app.window().getIcons());

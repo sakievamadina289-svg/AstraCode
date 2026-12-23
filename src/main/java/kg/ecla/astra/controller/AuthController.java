@@ -25,8 +25,8 @@ public class AuthController {
 
     public void init(App app,UserDao users,boolean create){
         this.app=app;this.users=users;this.create=create;
-        brand.setGraphic(Ui.picture("concept-"+app.mark(),35));
-        navi=new Navi(app.mark(),app.motion);
+        brand.setGraphic(Ui.picture("brand-128",35));
+        navi=new Navi(app.motion);
         stageArt.getChildren().add(navi);
         var root=app.window().getScene().getRoot();
         root.setOnMouseMoved(e->navi.watch(2*e.getSceneX()/root.getLayoutBounds().getWidth()-1,
@@ -77,7 +77,7 @@ public class AuthController {
         revealed.setPromptText(password.getPromptText());confirm.setPromptText(t("Повтори пароль","Repeat the password"));
         submit.setText(create?t("Создать аккаунт","Create account"):t("Войти","Sign in"));
         restore.setText(t("У меня есть резервная копия","Restore an existing backup"));
-        language.setText(app.english?"RU":"EN");theme.setText(app.dark?"☀":"☾");message.setText("");
+        language.setText(app.english?"RU":"EN");Ui.themeIcon(theme,app);message.setText("");
     }
     private String greeting(){
         String name=username.getText().strip();

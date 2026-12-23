@@ -30,7 +30,7 @@ final class MailSettings {
         this.app=app;service=app.reminders();
         stage.initOwner(app.window());stage.initModality(Modality.WINDOW_MODAL);
         stage.getIcons().setAll(app.window().getIcons());stage.setTitle("Navi · Gmail");
-        var cat=new Navi(app.mark(),app.motion);cat.setMinSize(90,72);cat.setMaxSize(90,72);
+        var cat=new Navi(app.motion);cat.setMinSize(90,72);cat.setMaxSize(90,72);
         email.setPromptText("name@gmail.com");email.setId("reminderEmail");
         secret.setId("reminderPassword");
         var help=new Hyperlink(t("Создать пароль приложения в Google","Create a Google app password"));

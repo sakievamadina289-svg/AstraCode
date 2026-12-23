@@ -9,15 +9,17 @@ public final class CoursePath {
         public Review{
             if(level<0||level>3)throw new IllegalArgumentException();
         }
+        private static final int[] INTERVALS={1,3,7,14};
+        public boolean passedOn(LocalDate date){return level>0&&due.equals(date.plusDays(INTERVALS[level]));}
         public Review answer(boolean correct,LocalDate now){
             int step=correct?Math.min(3,level+1):0;
-            return new Review(now.plusDays(new int[]{1,3,7,14}[step]),step);
+            return new Review(now.plusDays(INTERVALS[step]),step);
         }
     }
     public static List<Integer> due(int course,Map<Integer,Progress> history,Map<Integer,Review> schedule,LocalDate today){
         var dates=new HashMap<Integer,LocalDate>();
         history.forEach((key,p)->{
-            if(!p.complete()||new Lesson(key,true).course()!=course)return;
+            if(new Lesson(key,true).course()!=course||(!p.complete()&&!schedule.containsKey(key)))return;
             var review=schedule.get(key);
             var day=review==null?LocalDate.parse(p.solved()).plusDays(1):review.due();
             if(!today.isBefore(day))dates.put(key,day);

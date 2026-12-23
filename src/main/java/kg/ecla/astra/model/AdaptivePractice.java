@@ -32,6 +32,7 @@ public record AdaptivePractice(boolean concept,int misses) {
             case 10,13,16,17,19,20 -> en?"Number the positions from zero. Which positions does the code use?":"Пронумеруй позиции с нуля. К каким из них обращается код?";
             case 12 -> en?"Substitute the argument for the parameter. What does the function return?":"Подставь аргумент вместо параметра. Что вернёт функция?";
             case 18 -> en?"Mark where text becomes a number. When does addition happen?":"Отметь, где текст становится числом. В какой момент выполняется сложение?";
+            case 24,25,26,27,28,30 -> new LogicLab(l).question();
             case 21,22,23 -> en?"Write out the collection after each change. Which elements remain?":"Запиши коллекцию после каждого изменения. Какие элементы в ней остались?";
             default -> en?"Locate the output statement. Trace the values it reads, one line at a time.":"Найди команду вывода. Проследи по строкам, как менялись значения, которые она выводит.";
         };

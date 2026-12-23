@@ -10,8 +10,8 @@ public record Diagnosis(int line,String message) {
     private record Tip(String tokens,String ru,String en){}
     private static final List<Tip> TIPS=List.of(
         new Tip("zerodivisionerror|dividebyzeroexception|/ by zero|division by zero|деление на ноль",
-            "Делитель равен нулю. Перед делением проверь число справа от / или %. Если там ноль, обработай этот случай отдельно.",
-            "The divisor is zero. Check the value after / or % before dividing and handle zero separately."),
+            "На какое число делится значение? Может ли оно быть нулём? Проверь, что стоит справа от / или % в момент деления.",
+            "What are you dividing by? Can it be zero? Check the value to the right of / or % at that moment."),
         new Tip("indentationerror|taberror","Python определяет блоки по отступам. После if, for или def добавь четыре пробела в начале следующей строки. Не смешивай табуляцию и пробелы.",
             "Python uses indentation for blocks. Indent the line after if, for or def by four spaces. Avoid mixing tabs and spaces."),
         new Tip("expected ':'|expected ‘:’","После условия или заголовка цикла нужно двоеточие. Например, if score > 0:",

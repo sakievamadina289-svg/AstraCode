@@ -9,13 +9,17 @@ import javafx.util.Duration;
 /** Both strokes use the same local centre, independent of the arc bounds. */
 final class GoalRing extends Pane {
     GoalRing(long done,int goal,boolean motion){
-        setMinSize(20,20);setPrefSize(20,20);setMaxSize(20,20);
-        var track=new Circle(10,10,8);
+        this(done,goal,motion,20);
+    }
+    GoalRing(long done,long goal,boolean motion,double size){
+        setMinSize(size,size);setPrefSize(size,size);setMaxSize(size,size);
+        double center=size/2,radius=center-(size>30?5:2);
+        var track=new Circle(center,center,radius);
         track.getStyleClass().add("rim");
         getChildren().add(track);
         if(done<=0 || goal<=0)return;
         double angle=-360*Math.min(1,done/(double)goal);
-        var arc=new Arc(10,10,8,8,90,angle);
+        var arc=new Arc(center,center,radius,radius,90,angle);
         arc.getStyleClass().add("goalRing");
         getChildren().add(arc);
         if(motion){

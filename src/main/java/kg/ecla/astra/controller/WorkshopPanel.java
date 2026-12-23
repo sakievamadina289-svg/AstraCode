@@ -11,21 +11,27 @@ import static kg.ecla.astra.controller.Ui.*;
 
 /** One editor for authored examples, input experiments and guided builds. */
 final class WorkshopPanel {
+    private final Runnable studied;
+    WorkshopPanel(Runnable studied){this.studied=studied;}
     private int variant,round=1;
+    private Runnable reveal=()->{};
+    private boolean attempted;
+    boolean attempted(){return attempted;}
+    void onAttempt(Runnable action){reveal=action;}
     private boolean solved,english,motion;
     private final List<String> entries=new ArrayList<>();
     private final VBox lines=new VBox(6);
     private Workshop unit;
     private String t(String ru,String en){return english?en:ru;}
     void reset(){variant=0;round=1;clear();}
-    private void clear(){solved=false;entries.clear();}
+    private void clear(){solved=false;attempted=false;reveal=()->{};entries.clear();}
     private Button action(String text,String style,Runnable run){
         var b=new Button(text);
         b.getStyleClass().add(style);
         b.setOnAction(e->run.run());
         return b;
     }
-    void load(Lesson lesson,int index){unit=lesson.lab(index);english=lesson.en();}
+    void load(Lesson lesson,int index){activeLesson=lesson;unit=lesson.lab(index);english=lesson.en();}
     VBox panel(Lesson lesson,int tab,boolean animate,boolean celebrating,Runnable refresh,IntConsumer mode,BiFunction<NaviMemory.Kind,Integer,NaviMemory> record,Runnable next,Runnable coach,Runnable write){
         english=lesson.en();motion=animate;
         load(lesson,tab==1?variant:round);
@@ -72,6 +78,7 @@ final class WorkshopPanel {
                     Motion.shake(fields.get(i),motion);fields.get(i).requestFocus();return;
                 }
             }
+            attempted=true;reveal.run();
             for(int i=0;i<=count;i++){
                 if(!unit.accepts(i,entries.get(i))){
                     var memory=record.apply(i==count?NaviMemory.Kind.OUTPUT:NaviMemory.Kind.BLANK,i==count?0:i+1);
@@ -90,7 +97,7 @@ final class WorkshopPanel {
             var field=new TextField(entries.get(i));
             field.setId("part"+i);
             field.setTextFormatter(new TextFormatter<String>(change->change.getControlNewText().length()<=32?change:null));
-            field.setPromptText(unit.clue(i));
+            field.setPromptText(i==count?t("Твой прогноз","Your prediction"):t("Фрагмент кода","Code fragment"));
             field.textProperty().addListener((o,old,value)->{
                 entries.set(index,value);Motion.reset(feedback);
                 if(index<count)draw(unit.code(entries));
@@ -111,21 +118,26 @@ final class WorkshopPanel {
         var result=label("","body");result.setManaged(false);
         var check=action(t("Проверить","Check"),"selected",()->{
             result.setManaged(true);
+            if(guess.getText().isBlank())return;
             boolean ok=unit.accepts(unit.answers().size(),guess.getText());
+            if(ok)studied.run();
             Motion.withNavi(result,ok,motion);
             if(!ok)Motion.shake(guess,motion);
             result.setText(ok
                 ?t("Верно!  ","Correct!  ")+unit.trace()
-                :unit.hint());
+                :AdaptivePractice.hint(activeLesson));
         });
         guess.textProperty().addListener((o,b,v)->{Motion.reset(result);result.setManaged(false);});
         guess.setOnAction(e->check.fire());
         var show=action(t("Показать разбор","Show reasoning"),"plain",()->{
             Motion.reset(result);Motion.reveal(result,motion);result.setManaged(true);result.setText(unit.trace()+"  ·  "+t("Вывод ","Output ")+unit.output());
         });
+        show.setVisible(false);show.managedProperty().bind(show.visibleProperty());
+        check.addEventHandler(javafx.event.ActionEvent.ACTION,e->{if(!guess.getText().isBlank())show.setVisible(true);});
         var panel=box("inset",row(expand(guess),check),result,show);panel.setSpacing(4);
         return panel;
     }
+    private Lesson activeLesson;
     String runnable(){return unit.runnable();}
     String goal(){return unit.goal();}
     VBox editor(Lesson lesson,int tab){

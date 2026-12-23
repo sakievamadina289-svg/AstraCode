@@ -107,7 +107,7 @@ final class Coach {
             }
         });
     }
-    static void lesson(App app,Lesson lesson,String goal,String draft,String example,List<Workshop.Step> frames,NaviMemory memory){
+    static void lesson(App app,Lesson lesson,String goal,String draft,String example,List<Workshop.Step> frames,NaviMemory memory,boolean allowSolution){
         var c=new Coach(app,lesson.language()+"  /  "+lesson.title(),lesson.language()+"\n"+(memory==null?"":memory.summary(app.english)+" "+memory.question(app.english)+"\n")+goal+"\n"+draft);
         var area=new VBox(12);
         var controls=row();
@@ -115,7 +115,7 @@ final class Coach {
         var trace=new VBox(10);
         var drill=new VBox(10);
         var panes=List.of(help,trace,drill);
-        String[] names={c.t("Подсказки","Hints"),c.t("По шагам","Step through"),c.t("Тренировка","Drill")};
+        String[] names={c.t("Намёк","Hint"),c.t("Разбор","Walkthrough"),c.t("Тренировка","Drill")};
         for(int i=0;i<3;i++){
             int index=i;
             var b=c.action(names[i],"plain",()->{
@@ -138,11 +138,25 @@ final class Coach {
         clue.setOnAction(e->{
             help.getChildren().remove(clue);
             c.checkpoint(help,lesson,memory);
+            var more=c.action(c.t("Похожий пример","Similar example"),"outline",()->{});
+            more.setOnAction(ev->{
+                help.getChildren().remove(more);
+                var demo=new VBox(10);
+                c.trace(demo,lesson.workshop()?lesson.lab(0).example():lesson.code(false,lesson.parameter()),
+                    lesson.workshop()?lesson.lab(0).frames():Walkthrough.basic(lesson,false,lesson.parameter()).steps(),-1);
+                help.getChildren().add(demo);
+            });
+            help.getChildren().add(more);
             Platform.runLater(()->c.scroll.setVvalue(1));
         });
         help.getChildren().add(clue);
-        c.trace(trace,example,frames,-1);
-        c.drill(drill,example);
+        var similar=lesson.workshop()?lesson.lab(0).example():lesson.code(false,lesson.parameter());
+        if(allowSolution)c.trace(trace,example,frames,-1);
+        else trace.getChildren().add(label(c.t("Сначала проверь свой ответ. Пока можно разобрать похожий пример во вкладке «Намёк».",
+            "Check your answer first. For now, use a similar example in Hint."),"inset"));
+        c.drill(drill,allowSolution?example:similar);
+        help.getChildren().add(0,label(c.t("Начни с вопроса. Если трудно, попроси подсказку.","Start with a question, then ask for a clue."),"muted"));
+        drill.getChildren().add(0,label(c.t("Потренируйся исправлять и собирать код.","Practise fixing and arranging code."),"muted"));
         c.content.getChildren().addAll(controls,area);
         c.chat();c.stage.show();Motion.reveal(c.content,app.motion);
     }

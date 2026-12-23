@@ -68,7 +68,7 @@ class ScreenCheck {
         area.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED,"","",key,false,control,false,false));
     }
     private void awaitNode(String selector)throws Exception{
-        for(int i=0;i<100;i++){
+        for(int i=0;i<(selector.equals("#why")?500:100);i++){
             var found=new java.util.concurrent.atomic.AtomicBoolean();
             fx(()->found.set(root().lookup(selector)!=null));
             if(found.get())return;
@@ -188,19 +188,17 @@ class ScreenCheck {
             Thread.sleep(830);
             fx(()->{
                 if(preview!=null){preview.save("routine.gif");preview=null;}
-                shot("plan-reminder");pressId("planOption0");
-            });
-            Thread.sleep(830);
-            fx(()->{
                 shot("plan-summary");
                 pressId("planFinish");
+                assertNotNull(root().lookup("#module"));
+                pressId("openProfile");pressId("openMail");
                 var owner=stage;
                 stage=(Stage)javafx.stage.Window.getWindows().stream()
                     .filter(w->w instanceof Stage s&&s.getOwner()==owner&&s.isShowing()).findFirst().orElseThrow();
                 shot("mail-settings");
                 assertNotNull(root().lookup("#reminderEmail"));
                 assertInstanceOf(PasswordField.class,root().lookup("#reminderPassword"));
-                pressId("closeMail");stage=owner;
+                pressId("closeMail");stage=owner;click("Уроки");
                 assertNotNull(root().lookup("#module"));
                 assertNull(root().lookup("#planSetup"));
                 pressId("openProfile");pressId("editPlan");pressId("planOption1");pressId("cancelPlan");
@@ -239,11 +237,18 @@ class ScreenCheck {
                 if(Boolean.getBoolean("demo.tabs"))preview.save("tabs.gif");
                 preview=null;
             });
-            fx(()->{shot("home");pressId("themeToggle");shot("dark-home");pressId("themeToggle");click("Уроки");});
+            fx(()->{
+                assertEquals(7,root().lookupAll(".studyMark").size());
+                assertEquals("0 дней",((Label)root().lookup("#streakCount")).getText());
+                assertEquals("Первый вывод",((Label)root().lookup("#recommendedLesson")).getText());
+                shot("home");pressId("themeToggle");
+            });
+            Thread.sleep(400);
+            fx(()->{shot("dark-home");pressId("themeToggle");pressId("naviToday");});
             Thread.sleep(410);
             fx(()->{shot("intro");
                 assertNotNull(root().lookup("#stepExplanation"));
-                click("Эксперимент");
+                click("Измени");
                 var panels=((Parent)root().lookup("#lessonBody")).getChildrenUnmodifiable();
                 assertEquals(2,panels.size());
                 for(var panel:panels)assertTrue(panel.getTranslateX()>0);
@@ -268,10 +273,13 @@ class ScreenCheck {
             fx(()->{
                 if(preview!=null)preview.save();
                 shot("check-success");
-                click("Теория");
+                click("Разбери");
                 ((Button)root().lookup("#lessonCoach")).fire();
                 var owner=stage;
                 stage=(Stage)javafx.stage.Window.getWindows().stream().filter(w->w instanceof Stage s&&s.getOwner()==owner).findFirst().orElseThrow();
+            });
+            Thread.sleep(460);
+            fx(()->{
                 shot("coach");
                 click("Дай подсказку");
                 assertTrue(((Button)root().lookup("#checkReasoning")).isDisabled());
@@ -287,15 +295,16 @@ class ScreenCheck {
                 ((Button)root().lookup("#coachTab2")).fire();
                 assertNotNull(root().lookup("#naviQuestion"));
                 stage.close();stage=(Stage)owner;stage.requestFocus();
-                click("Практика");});
+                click("Предскажи");});
             fx(()->{
                 ((TextField)root().lookup("#part0")).setText("\"Navi\"");
                 ((TextField)root().lookup("#part1")).setText("Navi");
                 ((Button)root().lookup("#checkLab")).fire();
                 assertNotNull(root().lookup(".good"));
-                ((Button)root().lookup("#unit5")).fire();click("Проект");
+                ((Button)root().lookup("#unit5")).fire();click("Предскажи");
             });
             fx(()->{
+                assertNull(root().lookup("#openTrace"));
                 int i=0;
                 for(var value:new String[]{"*","-","change","19"})
                     ((TextField)root().lookup("#part"+i++)).setText(value);
@@ -380,17 +389,13 @@ class ScreenCheck {
                 ((Button)root().lookup("#traceReset")).fire();
                 assertEquals("Пока пусто",((Label)root().lookup("#traceOutput")).getText());
                 var owner=stage.getOwner();stage.close();stage=(Stage)owner;stage.requestFocus();
-                pressId("themeToggle");click("Эксперимент");
+                pressId("themeToggle");click("Измени");
             });
             Thread.sleep(410);
             fx(()->{
                 assertNull(root().lookup("#experimentResult"));
-                pressId("checkExperiment");
-                assertNotNull(root().lookup("#experimentResult.retry"));
-                var counter=root().lookup("#experimentValue");
+                assertFalse(root().lookup("#checkExperiment").isVisible());
                 for(int i=0;i<5;i++)pressId("increase");
-                assertSame(counter,root().lookup("#experimentValue"));
-                assertEquals(0,counter.getTranslateY());
                 assertEquals("7",((Label)root().lookup("#experimentValue")).getText());
                 assertNull(root().lookup("#experimentResult"));
                 assertNull(root().lookup("#experimentOutput"));
@@ -398,13 +403,16 @@ class ScreenCheck {
             Thread.sleep(320);
             fx(()->{
                 shot("experiment");
-                pressId("checkExperiment");
+                ((TextField)root().lookup("#value0")).setText("3");
+                ((TextField)root().lookup("#value1")).setText("10");
+                ((TextField)root().lookup("#why")).setText("Добавляем бонус к старому значению.");
+                pressId("compare");pressId("compare");
                 assertNotNull(root().lookup("#experimentResult.positive"));
                 assertTrue(((Label)root().lookup("#experimentOutput")).getText().contains("10"));
                 pressId("decrease");
                 assertNull(root().lookup("#experimentResult"));
                 assertNull(root().lookup("#experimentOutput"));
-                click("Практика");
+                click("Предскажи");
             });
             fx(()->{
                 click("6");click("Проверить");
@@ -418,7 +426,10 @@ class ScreenCheck {
                 shot("feedback");
                 click("8");click("Проверить");assertNull(root().lookup("#feedback"));
                 assertNull(root().lookup("#lessonReward"));
-                click("Главная");click("Уроки");
+                click("Главная");
+                assertEquals("1 день",((Label)root().lookup("#streakCount")).getText());
+                assertEquals("Закрепить тему",((Button)root().lookup("#naviToday")).getText());
+                pressId("naviToday");
                 assertNotNull(root().lookup("#extraAnswer"));
             });
             Thread.sleep(410);
@@ -475,7 +486,7 @@ class ScreenCheck {
                 pressId("startLanding");
                 assertTrue(root().lookup("#unit3").getStyleClass().contains("selected"));
                 pressId("unit2");
-                click("Практика");
+                click("Предскажи");
                 assertNull(root().lookup("#lessonReward"));
                 click("8");click("Проверить");
                 assertNull(root().lookup("#lessonReward"));
@@ -487,6 +498,9 @@ class ScreenCheck {
             fx(()->{
                 ((Button)root().lookup("#readLine3")).fire();
                 click("Показать значения");
+            });
+            Thread.sleep(460);
+            fx(()->{
                 shot("writing");
                 ((Button)root().lookup("#writePhase1")).fire();
             });
@@ -506,7 +520,7 @@ class ScreenCheck {
             fx(()->{
                 var code=(CodeArea)root().lookup("#source");
                 assertTrue(code.getText().isEmpty());
-                code.replaceText("public class Main {\n    public static void main(String[] args) {\n        int points = 6;\n        points = points + 5;\n        System.out.println(points);\n    }\n}");
+                code.replaceText("int points = score + 5;\nSystem.out.println(points);");
                 Platform.runLater(this::approveTestDialog);
                 ((Button)root().lookup("#writeRun")).fire();
             });
@@ -517,13 +531,52 @@ class ScreenCheck {
                 if(done.get())break;
             }
             fx(()->{
-                assertEquals("11",((TextArea)root().lookup("#writeConsole")).getText().strip());
+                assertEquals("✓  6 → 11\n✓  0 → 5\n✓  20 → 25",((TextArea)root().lookup("#writeConsole")).getText().strip());
                 shot("writing-blank");
+                click("Новая задача · заряд телефона");
+                ((CodeArea)root().lookup("#source")).replaceText("charge += 15;\ncharge += 20;\nSystem.out.println(charge);");
+                pressId("writeRun");
+            });
+            awaitNode("#why");
+            fx(()->{
+                ((TextField)root().lookup("#value0")).setText("4");
+                ((TextField)root().lookup("#value1")).setText("10");
+                ((TextField)root().lookup("#why")).setText("До изменения сохранена копия.");
+                pressId("compare");pressId("compare");
+                shot("transfer");
+
                 ((Button)root().lookup("#writePhase0")).fire();
                 ((Button)root().lookup("#writePhase2")).fire();
                 var code=(CodeArea)root().lookup("#source");
-                assertTrue(code.getText().contains("points"));
+                assertTrue(code.getText().contains("charge"));
                 code.clear();
+                click("‹  К уроку");
+                pressId("unit1");pressId("writeLesson");pressId("writePhase2");
+                ((CodeArea)root().lookup("#source")).replaceText("System.out.println(\"Hi\");");
+                pressId("writeRun");
+            });
+            for(int i=0;i<240;i++){
+                Thread.sleep(100);
+                var done=new java.util.concurrent.atomic.AtomicBoolean();
+                fx(()->done.set(!root().lookup("#writeRun").isDisabled()));
+                if(done.get())break;
+            }
+            fx(()->{
+                assertNull(root().lookup("#why"));
+                assertTrue(((TextArea)root().lookup("#writeConsole")).getText().contains("×"));
+                shot("logic-constant");
+                ((CodeArea)root().lookup("#source")).replaceText("System.out.println(word);");
+                pressId("writeRun");
+            });
+            awaitNode("#why");
+            fx(()->{
+                assertTrue(((TextArea)root().lookup("#writeConsole")).getText().contains("007"));
+                ((TextField)root().lookup("#value0")).setText("Sun");
+                ((TextField)root().lookup("#value1")).setText("Go!");
+                ((TextField)root().lookup("#why")).setText("Выводим текст, записанный под этим именем.");
+                pressId("compare");pressId("compare");
+                shot("logic-transfer");
+                click("‹  К уроку");pressId("unit2");
                 click("Заметки");
             });
             fx(()->{Platform.runLater(()->fillDialog("Loops","A counter starts at zero."));click("+ Создать");});
@@ -547,12 +600,14 @@ class ScreenCheck {
                 shot("stats");
                 assertNotNull(root().lookup(".javaCup"));
                 assertNotNull(root().lookup(".javaSteam"));
-                pressId("themeToggle");shot("stats-light");pressId("themeToggle");
+                pressId("themeToggle");});
+            Thread.sleep(350);
+            fx(()->{shot("stats-light");pressId("themeToggle");
                 click("Заметки");
                 assertEquals("score",((TextField)root().lookup("#noteSearch")).getText());
                 click("Главная");});
             Thread.sleep(550);
-            fx(()->click("План курса"));
+            fx(()->{shot("home-done");pressId("finishDay");click("На главную");click("План курса");});
             Thread.sleep(900);
             fx(()->{
                 assertNull(root().lookup("#jumpingNavi"));
@@ -575,7 +630,7 @@ class ScreenCheck {
                 assertTrue(app.motion);
             });
             Thread.sleep(650);
-            fx(()->{shot("profile");click("Выйти");assertNotNull(root().lookup("#username"));assertTrue(app.dark);assertNull(root().lookup("#motion"));shot("login");((TextField)root().lookup("#password")).requestFocus();});
+            fx(()->{shot("profile");Platform.runLater(this::approveTestDialog);click("Выйти");assertNotNull(root().lookup("#username"));assertTrue(app.dark);assertNull(root().lookup("#motion"));shot("login");((TextField)root().lookup("#password")).requestFocus();});
             Thread.sleep(600);
             fx(()->{shot("covered");});
             fx(()->{
@@ -592,12 +647,12 @@ class ScreenCheck {
             }
             fx(()->{assertNull(root().lookup("#planSetup"));assertNotNull(root().lookup("#module"));click("EN");pressId("themeToggle");click("Home");});
             Thread.sleep(550);
-            fx(()->{shot("english-home");click("Lessons");((Button)root().lookup("#unit5")).fire();click("Project");});
+            fx(()->{shot("english-home");click("Lessons");((Button)root().lookup("#unit5")).fire();click("Predict");});
             Thread.sleep(410);
             fx(()->{
                 shot("english-project");
                 ((ComboBox<?>)root().lookup("#module")).getSelectionModel().select(3);
-                ((Button)root().lookup("#unit15")).fire();click("Project");
+                ((Button)root().lookup("#unit15")).fire();click("Predict");
             });
             fx(()->{
                 int n=0;
@@ -606,7 +661,7 @@ class ScreenCheck {
                 ((Button)root().lookup("#checkLab")).fire();
                 assertNotNull(root().lookup(".good"));
                 shot("final-project");
-                click("From scratch");
+                click("Write");
                 ((Button)root().lookup("#readLine5")).fire();
                 click("Show values");
             });
@@ -621,9 +676,9 @@ class ScreenCheck {
                 ((Button)root().lookup("#unit2")).fire();
             });
             Thread.sleep(410);
-            fx(()->{shot("english-lesson");click("Experiment");});
+            fx(()->{shot("english-lesson");click("Change");});
             Thread.sleep(450);
-            fx(()->{shot("english-lab");click("Practice");});
+            fx(()->{shot("english-lab");click("Predict");});
             fx(()->{click("6");click("Check");click("Think with Navi");closeLessonCoach();});
             Thread.sleep(410);
             fx(()->{shot("english-practice");click("Notes");});
@@ -681,12 +736,15 @@ class ScreenCheck {
             });
             awaitCode();
             fx(()->{
-                assertTrue(((Label)root().lookup("#naviMessage")).getText().contains("divisor"));
+                assertTrue(((Label)root().lookup("#naviMessage")).getText().contains("What are you dividing by?"));
                 ((Button)root().lookup("#errorLine")).fire();
                 var source=(CodeArea)root().lookup("#source");
                 assertEquals("print(score / 0)",source.getSelectedText());
                 shot("english-editor");
                 click("RU");pressId("themeToggle");
+            });
+            Thread.sleep(460);
+            fx(()->{
                 shot("editor");
             });
             if(Boolean.getBoolean("navi.live")){
@@ -727,7 +785,7 @@ class ScreenCheck {
                 assertEquals("Madi",((Label)root().lookup("#profileName")).getText());
                 pressId("editPlan");
             });
-            for(int index:new int[]{1,0,1,1,1}){
+            for(int index:new int[]{1,0,1,1}){
                 Thread.sleep(810);
                 fx(()->pressId("planOption"+index));
             }
@@ -793,7 +851,7 @@ class ScreenCheck {
             fx(()->{
                 assertEquals(6,((ComboBox<?>)root().lookup("#module")).getSelectionModel().getSelectedIndex());
                 shot("python-board");
-                click("Project");
+                click("Predict");
                 int index=0;
                 for(String part:new String[]{"name","+=","scores","sun-3"})
                     ((TextField)root().lookup("#part"+index++)).setText(part);

@@ -66,8 +66,8 @@ public class AuthController {
     }
     private String t(String a,String b){return app.text(a,b);}
     private void labels(){
-        heading.setText(create?t("Создать аккаунт","Create account"):t("С возвращением","Welcome back"));
-        caption.setText(create?t("Один локальный профиль. Сохрани пароль — его нельзя восстановить.","One local profile. Keep your password safe. It cannot be recovered."):t("Войди, чтобы продолжить обучение.","Sign in to continue learning."));
+        heading.setText(create?t("Создать профиль","Create profile"):t("С возвращением","Welcome back"));
+        caption.setText(create?t("Один локальный профиль. Сохрани пароль — его нельзя восстановить.","One local profile. Keep your password safe. It cannot be recovered."):t("На этом компьютере уже есть профиль. Войди, чтобы продолжить.","A profile already exists on this computer. Sign in to continue."));
         sampleLine();
         run.setAccessibleText(t("Показать результат print","Preview print output"));
         safety.setText(t("Данные хранятся на этом компьютере","Your data stays on this computer"));
@@ -78,7 +78,7 @@ public class AuthController {
         updateEye();
         password.setPromptText(create?t("От 8 символов","At least 8 characters"):t("Введи пароль","Enter your password"));
         revealed.setPromptText(password.getPromptText());confirm.setPromptText(t("Повтори пароль","Repeat the password"));
-        submit.setText(create?t("Создать аккаунт","Create account"):t("Войти","Sign in"));
+        submit.setText(create?t("Создать профиль","Create profile"):t("Войти","Sign in"));
         restore.setText(t("У меня есть резервная копия","Restore an existing backup"));
         language.setText(app.english?"RU":"EN");Ui.themeIcon(theme,app);message.setText("");
     }

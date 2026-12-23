@@ -2,7 +2,7 @@
 
 Offline Windows learning app for five languages. Each course has eight stages with 32 units in total, including eight guided mini-projects. Beginner plans start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
 
-Choose **Trace code** in a lesson or experiment to follow the active example. In practice, **Trace solution** reveals the worked example. Use Next and Back (arrow keys), Play and Pause (Space), Restart or 0.5× / 1× / 2× speed. The highlighted line shows which instruction produced the current variables. The console fills at the print step. The walkthrough uses authored snapshots for the five courses. It does not execute student input or debug arbitrary Editor programs.
+Choose **Trace code** in a lesson or experiment to follow the active example. In Predict, **Trace solution** becomes available after an attempt. Use Next and Back (arrow keys), Play and Pause (Space), Restart or 0.5× / 1× / 2× speed. The highlighted line shows which instruction produced the current variables. The console fills at the print step. The walkthrough uses authored snapshots for the five courses. It does not execute student input or debug arbitrary Editor programs.
 
 ![Tracing a variable with Navi](docs/walkthrough.gif)
 
@@ -34,13 +34,17 @@ Only the 256 × 256 thumbnail and nickname are saved in the local database. Thes
 
 Choose one language, a starting level, a 7, 14 or 30-day plan and 5, 10 or 15 minutes per day. Each answer advances automatically. Use the back arrow to revise an answer before saving. The optional three-question check uses code from your selected course and recommends a starting point. The result is a suggestion. Beginner starts at chapter 1, Intermediate at chapter 3, Advanced at chapter 7. Skipped lessons stay available and earn no credit. Existing accounts see setup once if no plan is saved.
 
-The daily target counts new solutions from the selected track. Course path shows chapter progress. Longer plans can include review days. An expired plan remains usable. Saving a plan or signing in opens the next unfinished lesson, or the final challenge when the plan is complete. Home shows the current chapter. To change the course or pace, open Profile → Change programming language. Select the same language to adjust the pace. Notes, bookmarks, solutions and statistics stay with each course. RU/EN only changes the interface language.
+One correct checked step or review meets the daily goal. Attempts can extend a streak without meeting the goal. Minutes are a planning aid, not a timer. Finish opens a summary and offers optional email setup. Course path shows chapter progress. Longer plans can include review days. An expired plan remains usable. Saving a plan or signing in opens the next unfinished lesson, or the final challenge when the plan is complete. Home shows the current chapter. To change the course or pace, open Profile → Change programming language. Select the same language to adjust the pace. Notes, bookmarks, solutions and statistics stay with each course. RU/EN only changes the interface language.
+
+### Variables and transfer
+
+Explore → Change → Predict → Write. A completed prediction is a lesson milestone, not proof of independent work. The Variables writing task runs learner statements with a supplied starting line for 6, 0 and 20. The transfer task uses battery levels 40, 0 and 20. Output checks cannot enforce a particular algorithm. A second prediction distinguishes a copy from an updated value. Numbers are checked automatically. Learners compare their own explanation with a model. The other 155 course slots use three separate runs with supplied input declarations, then require two predictions and a learner explanation. The function lesson accepts only a function body. A few tasks also use source checks for the requested technique. These checks are heuristics and may miss equivalent techniques. Independent completions persist separately from prediction milestones. Older progress is retained without inventing past independent work. All five final challenges test three inputs.
 
 ### Optional email reminders on Windows
 
 Use Profile → Set up Gmail in the packaged Windows app. Choose a local time, enter your own Gmail address and a separate [Google app password](https://support.google.com/accounts/answer/185833), then select Enable email. Do not use your regular Google password. If your Google account does not support app passwords, skip this option. Lessons work without email.
 
-After Gmail authentication, Windows Task Scheduler runs the packaged launcher with the reminder flag under the current signed-in user. The app can be closed. Delivery requires a running computer, an active Windows session and internet access. A successful delivery is recorded locally to avoid a second reminder that day. Review days, completed plans and days with a new lesson completion in the planned track are skipped. Offline delivery is not guaranteed.
+After Gmail authentication, Windows Task Scheduler runs the packaged launcher with the reminder flag under the current signed-in user. The app can be closed. Delivery requires a running computer, an active Windows session and internet access. A successful delivery is recorded locally to avoid a second reminder that day. Review days, completed plans and days with a completed step are skipped. Offline delivery is not guaranteed.
 
 Mail is sent through Gmail SMTP from your address to itself. It includes the course, next lesson and chosen minutes. The device stores the connection using Windows DPAPI separately from the study backup. Profile → Set up Gmail → Disable removes the saved connection and task. Disable before uninstalling or moving the portable folder. After a move, configure it again. You can also revoke the app password in Google.
 
@@ -102,7 +106,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Navy213. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Today214. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

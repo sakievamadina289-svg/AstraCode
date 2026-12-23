@@ -9,11 +9,41 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.nio.file.*;
 import java.time.*;
 import java.sql.*;
+import java.util.Set;
 
 class StorageTest {
     @TempDir Path dir;
     private final Clock clock=Clock.fixed(Instant.parse("2026-01-02T00:00:00Z"),ZoneOffset.UTC);
     private char[] sample(){return "test-only-secret".toCharArray();}
+
+    @Test void dayHistoryIncludesOlderSolvesAndChecksButNotLessonViews()throws Exception{
+        var path=dir.resolve("days.db");
+        var db=new Database(path);
+        try(var vault=new UserDao(db,clock).register("Test",sample(),false,false).vault()){
+            var dao=new StudyDao(db,vault);
+            int key=Lesson.key(0,0);
+            dao.record(key,Progress.EMPTY);
+            assertTrue(dao.studyDays(0).isEmpty());
+            var day=LocalDate.now().minusDays(1);
+            dao.record(key,new Progress(1,1,day.toString(),false,false));
+            dao.record(key,null,NaviMemory.Activity.RECALL,NaviMemory.Kind.CONCEPT,0);
+            dao.studyDay(0,LocalDate.now());
+            assertEquals(Set.of(day,LocalDate.now()),dao.studyDays(0));
+            assertTrue(dao.studyDays(1).isEmpty());
+            assertEquals(-1,dao.completedStep(0,day));
+            dao.completeStep(key,day);
+            dao.completeStep(Lesson.key(0,1),day);
+            assertEquals(-1,dao.completedStep(1,day));
+            dao.record(key,null,NaviMemory.Activity.WRITING,NaviMemory.Kind.OUTPUT,0);
+            assertTrue(dao.independentWork().isEmpty());
+            dao.record(key,null,NaviMemory.Activity.WRITING,null,0);
+            var backup=dir.resolve("days-backup.db");
+            db.backup(backup);dao.studyDay(0,day.minusDays(1));db.restore(backup);
+            assertEquals(2,dao.studyDays(0).size());
+            assertEquals(Set.of(key),dao.independentWork());
+            assertEquals(key,dao.completedStep(0,day));
+        }
+    }
 
     @Test void pendingPracticeSurvivesBackupAndClearsWithCompletion()throws Exception{
         var path=dir.resolve("adaptive.db");

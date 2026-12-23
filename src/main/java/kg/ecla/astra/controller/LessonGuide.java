@@ -53,6 +53,9 @@ final class LessonGuide {
         var value=label((last?t("Вывод   ","Output   "):"")+detail,"guideValue");
         var text=new VBox(12,body);
         if(!detail.isBlank()&&!detail.equals(body.getText()))text.getChildren().add(value);
+        if(index==0&&walk.lesson().topic()==0)text.getChildren().add(label(
+            t("До запуска подумай, каким станет score после второй строки. Почему?",
+              "Before running, predict score after line two. Why?"),"inset"));
         var back=new Button("←");back.setId("guideBack");back.getStyleClass().add("outline");
         back.setAccessibleText(t("Предыдущий шаг","Previous step"));back.setDisable(index==0);
         back.setOnAction(e->show(index-1));

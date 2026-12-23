@@ -98,7 +98,7 @@ public final class GmailReminder {
         if(!p.waitFor(30,TimeUnit.SECONDS)){p.destroyForcibly();throw new IOException();}
         if(p.exitValue()!=0)throw new IOException("Task Scheduler");
     }
-    private record State(String owner,boolean english,StudyPlan plan,Map<Integer,Progress> progress){}
+    private record State(String owner,boolean english,StudyPlan plan,Map<Integer,Progress> progress,boolean done){}
     private State state()throws Exception{
         Path db=folder.resolve("study.db");
         if(!Files.isRegularFile(db))throw new IOException();
@@ -112,7 +112,10 @@ public final class GmailReminder {
             try(var q=c.prepareStatement("SELECT lesson_id,solved FROM progress WHERE user_id=1 AND solved IS NOT NULL");var r=q.executeQuery()){
                 while(r.next())history.put(r.getInt(1),new Progress(1,1,r.getString(2),false,false));
             }
-            return new State(row.getString(1),row.getBoolean(2),plan,history);
+            try(var q=c.prepareStatement("SELECT 1 FROM daily_steps WHERE course=? AND day=?")){
+                q.setInt(1,plan.course());q.setString(2,LocalDate.now().toString());
+                try(var r=q.executeQuery()){return new State(row.getString(1),row.getBoolean(2),plan,history,r.next());}
+            }
         }
     }
     static boolean due(StudyPlan plan,Map<Integer,Progress> history,LocalDateTime now,LocalTime time,String sent){
@@ -134,7 +137,7 @@ public final class GmailReminder {
         var now=LocalDateTime.now();
         Path marker=folder.resolve("navi-sent.txt");
         String last=Files.exists(marker)?Files.readString(marker).strip():"";
-        if(!due(state.plan,state.progress,now,account.settings.time,last))return;
+        if(state.done||!due(state.plan,state.progress,now,account.settings.time,last))return;
         var lesson=new Lesson(state.plan.next(state.progress),state.english);
         int minutes=state.plan.minutes();
         String text=state.english?"Hi! It’s Navi. Can you spare "+minutes+" minutes for "+lesson.language()+" today?\n\nOpen AstraCode and try “"+lesson.title()+"”. Start with one line and predict what it does.\n\nManage reminders in Profile → Gmail.":

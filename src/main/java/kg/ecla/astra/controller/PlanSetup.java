@@ -6,7 +6,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import javafx.animation.*;
 import javafx.util.Duration;
 import kg.ecla.astra.App;
@@ -17,9 +17,9 @@ import static kg.ecla.astra.controller.Ui.*;
 final class PlanSetup extends VBox {
     private final App app;
     private final Map<Integer,Progress> history;
-    private final BiConsumer<StudyPlan,Boolean> save;
+    private final Consumer<StudyPlan> save;
     private final StudyPlan existing;
-    private int minutes,mail=-1;
+    private int minutes;
     private final int[] answers={-1,-1,-1};
     private final VBox copy;
     private final PauseTransition pending=new PauseTransition();
@@ -39,7 +39,7 @@ final class PlanSetup extends VBox {
         var b=new Button(text);b.setId(id);b.getStyleClass().add(style);
         b.setOnAction(e->click.run());return b;
     }
-    PlanSetup(App app,StudyPlan existing,Map<Integer,Progress> history,BiConsumer<StudyPlan,Boolean> save,Runnable cancel){
+    PlanSetup(App app,StudyPlan existing,Map<Integer,Progress> history,Consumer<StudyPlan> save,Runnable cancel){
         super(18);
         this.app=app;this.history=history;this.save=save;this.existing=existing;
         if(existing!=null){course=existing.course();level=existing.level();days=existing.days();minutes=existing.minutes();if(minutes==0)page=3;}
@@ -53,7 +53,7 @@ final class PlanSetup extends VBox {
         back.setGraphic(glyph("M18 10H2M9 3L2 10L9 17"));
         back.setAccessibleText(t("Назад","Back"));
         back.setTooltip(new Tooltip(back.getAccessibleText()));
-        forward=button("planFinish","","primary",()->save.accept(draft(),mail==0));forward.setMinWidth(180);
+        forward=button("planFinish","","primary",()->save.accept(draft()));forward.setMinWidth(180);
         getChildren().addAll(brand,row(back,expand(progress)),intro,choices,row(gap(),forward));
         sceneProperty().addListener((o,a,b)->{if(b==null){pending.stop();if(turn!=null)turn.stop();}});
         showPage(1);
@@ -99,12 +99,11 @@ final class PlanSetup extends VBox {
     }
     private void showPage(int direction){
         choices.getChildren().clear();options.clear();
-        forward.setManaged(page==5);forward.setVisible(page==5);
-        forward.setText(mail==0?t("Сохранить и настроить Gmail","Save and set up Gmail"):
-            existing==null?t("Начать обучение","Start learning"):t("Сохранить план","Save plan"));
+        forward.setManaged(page==4);forward.setVisible(page==4);
+        forward.setText(existing==null||existing.minutes()==0?t("Начать урок","Start lesson"):t("Сохранить план","Save plan"));
         back.setVisible(page>0);
-        number.setText(t("Мой план","My plan")+"    "+(page+1)+" / 6");
-        double goal=(page+1)/6d;
+        number.setText(t("Мой план","My plan")+"    "+(page+1)+" / 5");
+        double goal=(page+1)/5d;
         if(fill!=null)fill.stop();
         if(app.motion){fill=new Timeline(new KeyFrame(Duration.millis(345),
             new KeyValue(progress.progressProperty(),goal,Interpolator.EASE_BOTH)));fill.play();}
@@ -115,7 +114,6 @@ final class PlanSetup extends VBox {
             case 1->levels();
             case 2->duration();
             case 3->dailyTime();
-            case 4->reminders();
             default->summary();
         }
         choices.setTranslateX(0);choices.setOpacity(1);copy.setOpacity(1);
@@ -134,7 +132,6 @@ final class PlanSetup extends VBox {
             }else if(page==1)level=i;
             else if(page==2)days=StudyPlan.DURATIONS.get(i);
             else if(page==3)minutes=StudyPlan.MINUTES.get(i);
-            else mail=i;
             select(i);cat.celebrate();advance(app.motion?125:1);
         });
         b.getStyleClass().add("planChoice");
@@ -247,9 +244,8 @@ final class PlanSetup extends VBox {
         choices.getChildren().addAll(expand(code),row,expand(check),result);
     }
     private void duration(){
-        headline.setText(t("За сколько дней пройдём курс?","How long should your plan run?"));
-        hint.setText(t("Считаю оставшиеся уроки. Темп можно изменить в профиле.",
-            "I’ll count the remaining lessons. You can adjust the pace in Profile."));
+        headline.setText(t("На сколько дней составим план?","How long should your plan run?"));
+        hint.setText(t("Срок помогает оценить темп. Можно продолжать и после него.","Use this period to estimate pace. You can continue afterwards."));
         for(int i=0;i<3;i++){
             int n=StudyPlan.DURATIONS.get(i);
             var plan=new StudyPlan(course,level,n,LocalDate.now());
@@ -262,21 +258,11 @@ final class PlanSetup extends VBox {
     }
     private void dailyTime(){
         headline.setText(t("Сколько минут в день?","How much time can you spend each day?"));
-        hint.setText(t("Выбирай удобный ритм. Даже короткое занятие помогает закрепить навык.",
-            "Pick a pace that fits your day. Even a short session helps."));
+        hint.setText(t("Минуты — ориентир. Для дневной цели достаточно одного верного шага или повторения.","Minutes are a guide. One correct step or review meets your daily goal."));
         String[] tips=app.english?new String[]{"Review one idea","Study an example and practise","Write code and review mistakes"}:
             new String[]{"Повторить одну тему","Разобрать пример и потренироваться","Написать код и разобрать ошибки"};
         for(int i=0;i<3;i++)choices.getChildren().add(option(i,StudyPlan.MINUTES.get(i)+t(" минут"," minutes"),tips[i],bars(i)));
         select(StudyPlan.MINUTES.indexOf(minutes));
-    }
-    private void reminders(){
-        headline.setText(t("Напоминать об уроках по почте?","Would you like email reminders?"));
-        hint.setText(t("Время и адрес можно настроить после сохранения плана или позже в профиле.",
-            "Set the time and address after saving your plan or later in Profile."));
-        choices.getChildren().addAll(
-            option(0,t("Настроить Gmail","Set up Gmail"),t("Письмо от Navi в дни без пройденного урока.","A note from Navi on days without a completed lesson."),glyph("M1 3H21V18H1ZM1 4L11 12L21 4")),
-            option(1,t("Позже","Later"),t("Оставить настройки почты без изменений.","Leave email settings unchanged."),glyph("M11 1A10 10 0 1 1 10.99 1M11 5V11L15 14")));
-        select(mail);
     }
     private void summary(){
         var plan=draft();
@@ -287,7 +273,7 @@ final class PlanSetup extends VBox {
             label(plan.remaining(history)==0?t("Можно перейти к финальному испытанию.","Ready for the final challenge."):
                 t("Начнём с урока «","First lesson: “")+first.title()+t("».","”."),"sub"),
             label(t("Стартовая глава: ","Starting chapter: ")+CoursePath.stage(course,plan.chapter(),app.english),"body"),
-            label(t("Осталось пройти: ","Lessons left: ")+plan.remaining(history)+t("   ·   цель на сегодня: ","   ·   today’s goal: ")+plan.target(history,LocalDate.now()),"muted"));
+            label(t("Осталось пройти: ","Lessons left: ")+plan.remaining(history)+t("   ·   Цель дня — один шаг","   ·   Daily goal — one step"),"muted"));
         choices.getChildren().add(card);cat.react(true);
     }
 }

@@ -78,7 +78,7 @@ final class CourseTrail extends HBox {
         }
     }
 
-    CourseTrail(App app,StudyPlan plan,Map<Integer,Progress> history,Button resume,Button launch,
+    CourseTrail(App app,StudyPlan plan,Map<Integer,Progress> history,Button launch,
                 Node review,IntConsumer open,int jumpFrom){
         this.app=app;this.plan=plan;this.history=history;this.open=open;
         course=plan.course();target=plan.next(history);finished=plan.remaining(history)==0;
@@ -136,7 +136,7 @@ final class CourseTrail extends HBox {
         var info=box("trailInfo",row(languageIcon(course,32),label(plan.language(),"heading"),gap(),label(t("План курса","Course path"),"muted")),
             row(label(t("Уроки","Lessons")+"  "+total+"/"+Lesson.SIZE,"body"),gap(),
                 label(t("Проекты","Projects")+"  "+projects+"/"+Lesson.STAGES,"muted")),
-            expand(new ProgressBar(total/(double)Lesson.SIZE)),expand(resume));
+            expand(new ProgressBar(total/(double)Lesson.SIZE)));
         var locate=new Button(finished?t("К финалу","Show finale"):t("К текущему уроку","Show current lesson"));
         locate.setId("locateLesson");locate.getStyleClass().add("outline");
         locate.setOnAction(e->{if(range()>0)slide(focusOffset()/range(),520);});

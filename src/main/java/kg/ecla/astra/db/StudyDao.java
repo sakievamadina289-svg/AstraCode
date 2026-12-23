@@ -94,6 +94,49 @@ public final class StudyDao {
             p.setInt(1,lesson);p.setString(2,review.due().toString());p.setInt(3,review.level());p.executeUpdate();
         }
     }
+    public Set<LocalDate> studyDays(int course)throws Exception{
+        var dates=new HashSet<LocalDate>();
+        // First solves are the only reliable activity dates in older backups.
+        try(var c=db.open();var p=c.prepareStatement("""
+            SELECT day FROM study_days WHERE course=?
+            UNION SELECT solved FROM progress JOIN lessons ON lesson_id=lessons.id
+            WHERE user_id=1 AND language=? AND solved IS NOT NULL
+            """)){
+            p.setInt(1,course);p.setString(2,Lesson.LANGUAGES.get(course));
+            try(var rows=p.executeQuery()){while(rows.next())dates.add(LocalDate.parse(rows.getString(1)));}
+        }
+        return Set.copyOf(dates);
+    }
+    public Set<Integer> independentWork()throws Exception{
+        var keys=new HashSet<Integer>();
+        try(var c=db.open();var p=c.prepareStatement("SELECT lesson_id FROM independent_work");var rows=p.executeQuery()){
+            while(rows.next())keys.add(rows.getInt(1));
+        }
+        return keys;
+    }
+    public void completeStep(int key,LocalDate day)throws Exception{
+        int course=new Lesson(key,true).course();
+        try(var c=db.open();var p=c.prepareStatement("INSERT OR IGNORE INTO daily_steps(course,day,lesson) VALUES(?,?,?)")){
+            c.setAutoCommit(false);
+            studyDay(c,course,day);
+            p.setInt(1,course);p.setString(2,day.toString());p.setInt(3,key);p.executeUpdate();
+            c.commit();
+        }
+    }
+    public int completedStep(int course,LocalDate day)throws Exception{
+        try(var c=db.open();var p=c.prepareStatement("SELECT lesson FROM daily_steps WHERE course=? AND day=?")){
+            p.setInt(1,course);p.setString(2,day.toString());
+            try(var r=p.executeQuery()){return r.next()?r.getInt(1):-1;}
+        }
+    }
+    public void studyDay(int course,LocalDate day)throws Exception{
+        try(var c=db.open()){studyDay(c,course,day);}
+    }
+    private static void studyDay(java.sql.Connection c,int course,LocalDate day)throws java.sql.SQLException{
+        try(var p=c.prepareStatement("INSERT OR IGNORE INTO study_days(course,day) VALUES(?,?)")){
+            p.setInt(1,course);p.setString(2,day.toString());p.executeUpdate();
+        }
+    }
     public Map<Integer,AdaptivePractice> pendingPractice()throws Exception{
         var rows=new HashMap<Integer,AdaptivePractice>();
         try(var c=db.open();var p=c.prepareStatement("SELECT * FROM adaptive_practice");var r=p.executeQuery()){
@@ -124,6 +167,12 @@ public final class StudyDao {
                     p.setInt(1,lesson);p.setInt(2,value.attempts());p.setInt(3,value.hits());p.setString(4,value.solved());
                     p.setBoolean(5,value.bookmark());p.setBoolean(6,value.wrong());p.setLong(7,System.currentTimeMillis());p.executeUpdate();
                 }
+                if(activity==NaviMemory.Activity.WRITING&&kind==null){
+                    try(var p=c.prepareStatement("INSERT OR IGNORE INTO independent_work(lesson_id) VALUES(?)")){
+                        p.setInt(1,lesson);p.executeUpdate();
+                    }
+                }
+                if(activity!=null||practice!=null)studyDay(c,new Lesson(lesson,true).course(),LocalDate.now());
                 if(practice!=null){
                     try(var p=c.prepareStatement("INSERT OR REPLACE INTO adaptive_practice VALUES(?,?,?)")){
                         p.setInt(1,lesson);p.setBoolean(2,practice.concept());p.setInt(3,practice.misses());p.executeUpdate();

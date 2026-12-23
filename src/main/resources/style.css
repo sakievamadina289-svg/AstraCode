@@ -205,9 +205,9 @@
 #coursePath {-fx-padding:10 13;}
 
 .label.positive,.label.retry {-fx-background-radius:14;-fx-padding:14 17;-fx-font-size:15px;-fx-line-spacing:3;}
-.label.positive {-fx-background-color:#e3f7ee;-fx-text-fill:#115640;}
+.label.positive {-fx-background-color:#e3f7ee;-fx-text-fill:#084431;}
 .label.retry {-fx-background-color:#fff0e5;-fx-text-fill:#8a3815;}
-.dark .label.positive {-fx-background-color:#102d25;-fx-text-fill:#a3f4d5;}
+.dark .label.positive {-fx-background-color:#102d25;-fx-text-fill:#c3ffe7;}
 .dark .label.retry {-fx-background-color:#301f18;-fx-text-fill:#ffc19d;}
 #motionPreference {-fx-text-fill:-ink;}
 
@@ -349,20 +349,20 @@
 .editor .button.step:hover { -fx-background-color:#254769; }
 .sidebar .button,.header .button.plain,.button .muted { -fx-font-weight:normal; }
 .header .button.selected,.sidebar .button.selected { -fx-font-weight:bold; }
-.workspace .titled-pane>.title { -fx-background-color:-soft;-fx-background-radius:9;-fx-font-size:14px;-fx-padding:9; }
-.workspace .titled-pane>.content { -fx-border-color:transparent;-fx-background-color:-paper; }
+.workspace .titled-pane>.title,.statistics .titled-pane>.title { -fx-text-fill:-ink; -fx-background-color:-soft;-fx-background-radius:9;-fx-font-size:14px;-fx-padding:9; }
+.workspace .titled-pane>.content,.statistics .titled-pane>.content { -fx-border-color:transparent;-fx-background-color:-paper; }
 
 /* Shared palette and type scale */
 .root {
     -canvas:#f4f7fb;-paper:#ffffff;-ink:#102440;-line:#dce5f0;-dim:#50647e;
     -navy:#112d56;-sky:#a2d2ff;
     -accent:-navy;-soft:#e5f0fc;-on-accent:white;-action-hover:#1c497c;
-    -chart-past:#81a8d6;-chart-hover:#edf4fc;-ok:#087a6e;-fx-font-family:"Inter";-fx-font-size:15px;
+    -chart-past:#81a8d6;-chart-hover:#edf4fc;-ok:#065c50;-fx-font-family:"Inter";-fx-font-size:15px;
 }
 .root.dark,.dialog-pane.dark {
     -canvas:#000000;-paper:#111216;-ink:#f4f5fa;-line:#263343;-dim:#afbed0;
     -accent:-sky;-soft:#182d47;-on-accent:#0b1b3a;-action-hover:#c7e5ff;
-    -chart-past:#446da5;-chart-hover:#182538;-ok:#5cdec2;
+    -chart-past:#446da5;-chart-hover:#182538;-ok:#95f4dc;
 }
 .button,.sub,.heading,.header .button,.trailUnit .sub,.trailName,.button.landingStart,.accountForm .fieldLabel {
     -fx-font-family:"Inter Medium";-fx-font-weight:normal;
@@ -429,3 +429,34 @@
 .tag,.guideValue {
     -fx-font-family:"JetBrains Mono";-fx-font-weight:normal;
 }
+
+/* Home dashboard */
+.hero.homeHero,.dark .hero.homeHero {
+    -fx-min-height:236; -fx-pref-height:-1; -fx-padding:20 34;
+}
+.homeHero .heroCopy {-fx-spacing:10;}
+.homeHero .heroTitle {-fx-font-size:33px;-fx-line-spacing:0;}
+.homeHero .description {-fx-max-width:565;-fx-padding:0 0 5 0;-fx-text-fill:-ink;}
+.homeMentor {-fx-alignment:center;-fx-spacing:-10;}
+.naviCaption {-fx-font-family:"Inter Medium";-fx-text-fill:-accent;-fx-background-color:-paper;
+    -fx-padding:6 14;-fx-background-radius:18;-fx-font-size:13px;}
+.button.goalDetails,.homeSeries {
+    -fx-background-color:-paper;-fx-border-color:-line;-fx-border-radius:18;-fx-background-radius:18;
+    -fx-padding:16 22;-fx-min-height:134;-fx-pref-height:134;
+}
+.button.goalDetails:hover,.button.goalDetails:focused {-fx-border-color:-chart-past;}
+.goalDetails .rim,.goalDetails .goalRing {-fx-stroke-width:7;}
+.goalDetails .goalRing {-fx-stroke:-accent;}
+.dailyPercent,.dailyValue,.streakTotal {-fx-font-family:"Inter SemiBold";-fx-text-fill:-accent;}
+.dailyPercent {-fx-font-size:17px;}
+.dailyText {-fx-spacing:4;-fx-padding:0 0 0 12;}
+.dailyText .dailyValue {-fx-font-size:25px;}
+.streakTotal {-fx-font-size:18px;}
+.dayName {-fx-font-size:12px;-fx-text-fill:-dim;}
+.studyMark {
+    -fx-min-width:33;-fx-pref-width:33;-fx-max-width:33;-fx-min-height:33;
+    -fx-background-color:-canvas;-fx-background-radius:17;-fx-border-radius:17;-fx-text-fill:-dim;
+    -fx-font-family:"Inter Medium";-fx-font-size:13px;
+}
+.currentDay {-fx-border-color:-accent;-fx-border-width:1.5;-fx-text-fill:-accent;}
+.activeDay {-fx-background-color:-accent;-fx-text-fill:-on-accent;-fx-font-size:16px;}

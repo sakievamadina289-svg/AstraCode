@@ -27,9 +27,7 @@ final class Navi extends Region {
     private boolean hidden, motion;
 
     Navi(boolean enabled){
-        var sign=Ui.picture("brand-64",49);
-        sign.setX(335);sign.setY(360);
-        art=new Group(syntax,cat,part("laptop"),sign);
+        art=new Group(syntax,cat,part("laptop"));
         art.setManaged(false);
         art.getTransforms().add(zoom);
         getChildren().add(art);
@@ -161,6 +159,11 @@ final class Navi extends Region {
         return new KeyFrame(Duration.millis(ms),ease(cat.translateYProperty(),lift),
             ease(right.translateYProperty(),paw),ease(tilt.angleProperty(),angle),
             ease(gaze.translateXProperty(),x),ease(gaze.translateYProperty(),y));
+    }
+    void landed(){
+        if(!motion)return;
+        expression(true);
+        smile.playFrom(Duration.millis(450));
     }
     void celebrate(){
         if(hidden||!motion)return;

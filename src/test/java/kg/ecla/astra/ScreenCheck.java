@@ -369,7 +369,10 @@ class ScreenCheck {
                 assertNull(root().lookup("#experimentResult"));
                 pressId("checkExperiment");
                 assertNotNull(root().lookup("#experimentResult.retry"));
+                var counter=root().lookup("#experimentValue");
                 for(int i=0;i<5;i++)pressId("increase");
+                assertSame(counter,root().lookup("#experimentValue"));
+                assertEquals(0,counter.getTranslateY());
                 assertEquals("7",((Label)root().lookup("#experimentValue")).getText());
                 assertNull(root().lookup("#experimentResult"));
                 assertNull(root().lookup("#experimentOutput"));
@@ -515,6 +518,14 @@ class ScreenCheck {
             });
             fx(()->{
                 assertNull(root().lookup("#motionPreference"));
+                pressId("editIdentity");
+            });
+            Thread.sleep(580);
+            fx(()->{
+                shot("profile-edit");
+                ((TextField)root().lookup("#nickname")).setText("Madi");
+                pressId("saveIdentity");
+                assertEquals("Madi",((Label)root().lookup("#profileName")).getText());
                 assertTrue(app.motion);
             });
             Thread.sleep(650);
@@ -660,7 +671,9 @@ class ScreenCheck {
             awaitCode();
             fx(()->{
                 assertEquals("42",((TextArea)root().lookup("#console")).getText().strip());
-                pressId("openProfile");pressId("editPlan");
+                pressId("openProfile");
+                assertEquals("Madi",((Label)root().lookup("#profileName")).getText());
+                pressId("editPlan");
             });
             for(int index:new int[]{1,0,1,1,1}){
                 Thread.sleep(810);
@@ -681,6 +694,15 @@ class ScreenCheck {
                 assertEquals(32,root().lookupAll(".trailUnit").size());
                 assertEquals("pathUnit0",root().lookup(".trailUnit.now").getId());
                 shot("python-route");
+                var map=(ScrollPane)root().lookup("#trailViewport");
+                for(int i=0;i<4;i++)map.fireEvent(new ScrollEvent(ScrollEvent.SCROLL,
+                    30,30,30,30,false,false,false,false,false,false,0,-40,0,-40,
+                    ScrollEvent.HorizontalTextScrollUnits.NONE,0,ScrollEvent.VerticalTextScrollUnits.NONE,0,0,null));
+            });
+            Thread.sleep(460);
+            fx(()->{
+                double moved=((ScrollPane)root().lookup("#trailViewport")).getVvalue();
+                assertTrue(moved>.03&&moved<.2,"Wheel distance "+moved);
                 pressId("jumpStage6");
             });
             Thread.sleep(780);

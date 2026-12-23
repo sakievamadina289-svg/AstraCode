@@ -13,26 +13,23 @@ import static javafx.util.Duration.millis;
 final class TrailJump {
     private static final Interpolator SOFT=Interpolator.EASE_BOTH;
     private static final Interpolator RISE=Interpolator.SPLINE(.2,.65,.45,1);
-    private static final Interpolator FALL=Interpolator.SPLINE(.55,0,.8,.35);
     private TrailJump(){}
 
     static void hop(Timeline time,Navi cat,double dx,double dy,double lift){
-        double tilt=dx>0?-1:1;
-        pose(time,0,cat,dx,dy,0,1,1,SOFT);
-        pose(time,425,cat,dx,dy,0,1,1,SOFT);
-        pose(time,560,cat,dx,dy+5,-4*tilt,1.07,.89,SOFT);
-        pose(time,835,cat,dx*.58,Math.min(dy,0)-lift,7*tilt,.97,1.04,RISE);
-        pose(time,1190,cat,0,4,0,1.09,.9,FALL);
-        pose(time,1310,cat,0,-3,0,.98,1.04,SOFT);
-        pose(time,1480,cat,0,0,0,1,1,SOFT);
-        time.getKeyFrames().add(new KeyFrame(millis(1180),e->cat.celebrate()));
-    }
-    private static void pose(Timeline time,int ms,Node n,double x,double y,double angle,double sx,double sy,Interpolator ease){
-        time.getKeyFrames().add(new KeyFrame(millis(ms),
-            new KeyValue(n.translateXProperty(),x,Interpolator.LINEAR),
-            new KeyValue(n.translateYProperty(),y,ease),
-            new KeyValue(n.rotateProperty(),angle,SOFT),
-            new KeyValue(n.scaleXProperty(),sx,SOFT),new KeyValue(n.scaleYProperty(),sy,SOFT)));
+        var phase=new javafx.beans.property.SimpleDoubleProperty();
+        cat.setTranslateX(dx);cat.setTranslateY(dy);
+        phase.addListener((o,a,b)->{
+            double t=b.doubleValue(),u=t*t*(3-2*t);
+            double arc=4*t*(1-t);
+            cat.setTranslateX(dx*(1-u));
+            // Peak early so the arc still lifts when a chapter boundary adds distance.
+            double rise=Math.max(lift,Math.abs(dy)*.24);
+            cat.setTranslateY(dy*(1-u)-rise*arc*arc*(1-t)*2.4);
+            cat.setRotate(-Math.signum(dx)*5*arc);
+        });
+        time.getKeyFrames().addAll(
+            new KeyFrame(millis(390),new KeyValue(phase,0)),
+            new KeyFrame(millis(1210),new KeyValue(phase,1,Interpolator.LINEAR)));
     }
 
     static void light(Timeline time,StackPane coin,StackPane disc,double radius){

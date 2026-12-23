@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import javafx.stage.FileChooser;
 
 public class AuthController {
-    @FXML private Label brand,heading,message,caption,sample,userLabel,passLabel,repeatLabel,safety;
+    @FXML private Label heading,message,caption,sample,userLabel,passLabel,repeatLabel,safety;
     @FXML private TextField username,revealed;
     @FXML private PasswordField password,confirm;
     @FXML private Button submit,language,theme,restore,eye,run;
@@ -25,7 +25,11 @@ public class AuthController {
 
     public void init(App app,UserDao users,boolean create){
         this.app=app;this.users=users;this.create=create;
-        brand.setGraphic(Ui.picture("brand-128",35));
+        for(var field:new PasswordField[]{password,confirm}){
+            field.setSkin(new javafx.scene.control.skin.TextFieldSkin(field){
+                @Override protected String maskText(String text){return "•".repeat(text.length());}
+            });
+        }
         navi=new Navi(app.motion);
         stageArt.getChildren().add(navi);
         var root=app.window().getScene().getRoot();
@@ -37,7 +41,6 @@ public class AuthController {
         }
         username.textProperty().addListener((o,a,b)->sampleLine());
         reset.setOnFinished(e->sampleLine());
-        brand.setGraphicTextGap(10);
         userLabel.setLabelFor(username);passLabel.setLabelFor(password);repeatLabel.setLabelFor(confirm);
         repeatLabel.setVisible(create);repeatLabel.setManaged(create);
         submit.setContentDisplay(ContentDisplay.RIGHT);

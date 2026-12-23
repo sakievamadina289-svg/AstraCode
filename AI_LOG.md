@@ -195,3 +195,10 @@ The student identified a numeric experiment that revealed the answer as soon as 
 The lesson guide uses the existing walkthrough for the active example, highlights the current source line and explains one operation at a time. The score example explains the initial value, the += update and printing. The lesson navigation arrows and editor action moved beside their context. Profile no longer offers a symbol gallery or motion switch. A single generated mark, bundled Golos Text, vector theme controls and a simplified Home view replace the previous presentation. Plan data still drives goals without showing dates on the course cards.
 
 The Windows scenario checks the 3 + 7 experiment before and after Check, clears feedback after editing, checks a placement selection, navigates the score explanation, verifies the profile controls and exercises both themes. All 31 regular tests and the JavaFX scenario passed. The checks cover rendered examples and the existing course-wide walkthrough tests, not a manual pedagogical review of every lesson.
+## 2.8.0 Personal profile and course motion
+
+The local profile stores an optional nickname and a cropped photo separately from the sign-in name. The app reads a JPEG or PNG off the UI thread and stores a 256 × 256 thumbnail. Profile groups the course, reminders and data actions. Manrope, a simpler header and smaller password dots update the interface.
+
+The experiment keeps its controls in place during edits. The trail combines wheel input into a single moving target. Navi pauses idle motion and reuses a cached image while moving between lessons.
+
+All 33 regular tests and the Windows JavaFX scenario passed. Checks included photo conversion, profile persistence and restore, a nickname change across sign-in, a stationary experiment counter and repeated wheel events. The trail recording uses a temporary account. No frame rate benchmark was run.

@@ -45,7 +45,7 @@ public class App extends Application {
             users=new UserDao(db,Clock.systemUTC());
             stage.setTitle("AstraCode");
             for(String weight:new String[]{"Regular","SemiBold","Bold"}){
-                var url=getClass().getResource("/fonts/GolosText-"+weight+".ttf");
+                var url=getClass().getResource("/fonts/Manrope-"+weight+".ttf");
                 javafx.scene.text.Font.loadFont(url.toExternalForm(),15);
             }
             applyIcon();

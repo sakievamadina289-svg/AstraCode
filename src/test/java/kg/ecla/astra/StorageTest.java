@@ -15,6 +15,29 @@ class StorageTest {
     private final Clock clock=Clock.fixed(Instant.parse("2026-01-02T00:00:00Z"),ZoneOffset.UTC);
     private char[] sample(){return "test-only-secret".toCharArray();}
 
+    @Test void nicknameAndPhotoSurviveRestoreWithoutRenamingLogin()throws Exception{
+        Path path=dir.resolve("profile.db"),backup=dir.resolve("profile-copy.db");
+        var db=new Database(path);
+        var users=new UserDao(db,clock);
+        try(var vault=users.register("user",sample(),false,false).vault()){
+            var dao=new StudyDao(db,vault);
+            assertEquals("user",dao.profile().nickname());
+            assertNull(dao.profile().avatar());
+            assertThrows(IllegalArgumentException.class,()->new StudyDao.Profile("  ",null));
+            byte[] png=getClass().getResourceAsStream("/icons/brand-32.png").readAllBytes();
+            dao.saveProfile(new StudyDao.Profile("  Мади  ",png));
+            db.backup(backup);
+            dao.saveProfile(new StudyDao.Profile("New",null));
+            assertNull(dao.profile().avatar());
+            db.restore(backup);
+            assertArrayEquals(png,dao.profile().avatar());
+        }
+        var session=users.login("user",sample());
+        try(var vault=session.vault()){
+            assertEquals("Мади",new StudyDao(db,vault).profile().nickname());
+        }
+    }
+
     @Test void planSurvivesRestartAndRestoreWithoutAwardingLessons()throws Exception{
         Path path=dir.resolve("planned.db"),copy=dir.resolve("plan-copy.db");
         var db=new Database(path);

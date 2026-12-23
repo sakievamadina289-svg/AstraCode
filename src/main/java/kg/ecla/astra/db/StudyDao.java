@@ -10,6 +10,28 @@ public final class StudyDao {
     private final Vault vault;
     public StudyDao(Database db,Vault vault){this.db=db;this.vault=vault;}
 
+    public record Profile(String nickname,byte[] avatar){
+        public Profile{
+            nickname=nickname.strip();
+            if(nickname.isBlank()||nickname.codePointCount(0,nickname.length())>32||
+                    nickname.codePoints().anyMatch(Character::isISOControl)||avatar!=null&&avatar.length>300000)
+                throw new IllegalArgumentException();
+            if(avatar!=null)avatar=avatar.clone();
+        }
+        @Override public byte[] avatar(){return avatar==null?null:avatar.clone();}
+    }
+    public Profile profile()throws Exception{
+        try(var c=db.open();var p=c.prepareStatement("SELECT coalesce(p.nickname,u.name),p.avatar FROM users u LEFT JOIN learner_profile p ON u.id=p.user_id WHERE u.id=1");var rows=p.executeQuery()){
+            if(!rows.next())throw new IllegalStateException();
+            return new Profile(rows.getString(1),rows.getBytes(2));
+        }
+    }
+    public void saveProfile(Profile profile)throws Exception{
+        try(var c=db.open();var p=c.prepareStatement("INSERT OR REPLACE INTO learner_profile(user_id,nickname,avatar) VALUES(1,?,?)")){
+            p.setString(1,profile.nickname());p.setBytes(2,profile.avatar());p.executeUpdate();
+        }
+    }
+
     public StudyPlan plan()throws Exception{
         try(var c=db.open();var p=c.prepareStatement("SELECT course,level,days,started,COALESCE(minutes,0) FROM study_plan LEFT JOIN daily_minutes USING(user_id) WHERE user_id=1");var rows=p.executeQuery()){
             if(!rows.next())return null;

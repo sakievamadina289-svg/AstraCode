@@ -29,6 +29,8 @@ public class MainController {
     private Database db;
     private StudyDao dao;
     private String name;
+    private StudyDao.Profile identity;
+    private Button profileButton;
     private Map<Integer,Progress> progress;
     private int page,id,tab,parameter,choice=-1;
     private boolean checked;
@@ -79,7 +81,7 @@ public class MainController {
 
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
         reward=new LessonCelebration(celebration);
-        this.app=app;this.db=db;this.dao=dao;this.name=name;
+        this.app=app;this.db=db;this.dao=dao;this.name=name;identity=dao.profile();
         studio=new Studio(app,()->attempt(this::render));
         app.window().setOnCloseRequest(e->{
             if((studio.unsaved()||writing.unsaved())&&!confirm(app,t("Закрыть приложение и потерять несохранённый код?","Close and discard unsaved code?"))){e.consume();return;}
@@ -115,13 +117,11 @@ public class MainController {
         render(old==page?0:direction==0?Integer.compare(page,old):direction);
         scroll.setVvalue(0);
     }
-    private Button brand,languageButton,themeButton;
+    private Button languageButton,themeButton;
     private final Motion.Pages pages=new Motion.Pages();
 
     private void updateHeader(){
         if(navigation==null){
-            brand=button("AstraCode","brand",()->go(0));
-            brand.setGraphicTextGap(10);
             navigation=new NavigationBar(index->{
                 var nav=button("","plain",()->{if(page!=index)go(index);});
                 nav.setGraphic(navigationIcon(index));nav.setGraphicTextGap(6);
@@ -130,13 +130,13 @@ public class MainController {
             });
             languageButton=button("","plain",()->{app.english=!app.english;app.preferences();render();});
             themeButton=button("","plain",()->{app.dark=!app.dark;app.preferences();render();});
-            var profile=button("","plain",()->go(4));
-            profile.setId("openProfile");
-            profile.setGraphic(glyph("M14 6A4 4 0 1 1 6 6A4 4 0 1 1 14 6 M2 19C2 11 18 11 18 19"));
-            brand.setGraphic(picture("brand-128",34));
-            header.getChildren().setAll(brand,gap(),navigation,gap(),languageButton,themeButton,profile);
+            profileButton=button("","plain",()->go(4));
+            profileButton.setId("openProfile");
+            profileButton.setGraphic(ProfilePhoto.avatar(identity.nickname(),identity.avatar(),32));
+            header.getChildren().setAll(navigation,gap(),languageButton,themeButton,profileButton);
         }
-        header.getChildren().getLast().setAccessibleText(t("Профиль","Profile"));
+        profileButton.setAccessibleText(t("Профиль","Profile"));
+        profileButton.setTooltip(new Tooltip(identity.nickname()));
         languageButton.setText(app.english?"RU":"EN");
         themeIcon(themeButton,app);
         navigation.select(page,app.motion,t("Главная","Home"),t("Уроки","Lessons"),
@@ -240,7 +240,7 @@ public class MainController {
         int key=plan.next(progress);
         var milestones=Milestones.from(courseProgress(),LocalDate.now());
         var current=new Lesson(key,app.english);
-        var intro=label(t("Привет, ","Hi, ")+name,"heading");
+        var intro=label(t("Привет, ","Hi, ")+identity.nickname(),"heading");intro.setMinWidth(0);
         var daily=button(t("Цель на день    ","Daily goal    ")+today()+" / "+target(),"outline",()->go(3));
         daily.setId("dailyGoal");
         daily.setGraphic(new GoalRing(today(),Math.max(1,target()),app.motion));
@@ -256,7 +256,7 @@ public class MainController {
             });
         start.setGraphic(glyph("M1 8H17M11 2L17 8L11 14"));
         start.setContentDisplay(ContentDisplay.RIGHT);start.setGraphicTextGap(19);
-        var pathButton=button(t("План курса","Course path")+(due().isEmpty()?"":"   ·   "+due().size()+" ↻"),"outline",()->go(7));
+        var pathButton=button(t("План курса","Course path"),"outline",()->go(7));
         pathButton.setId("coursePath");
         var copy=box("heroCopy",row(languageIcon(current.course(),25),label(tag(current),"tag")),
                 label(current.title(),"heroTitle"),label(current.question(),"description"),row(start,pathButton));
@@ -385,20 +385,15 @@ public class MainController {
         var layout=new HBox(side,expand(v));layout.setAlignment(Pos.TOP_LEFT);layout.setMaxWidth(1450);
         side.minHeightProperty().bind(scroll.heightProperty().subtract(3));return layout;
     }
-    private void adjust(int value)throws Exception{
-        int direction=Integer.compare(value,parameter);
-        parameter=value;
-        render();
-        Motion.number(content.lookup("#experimentValue"),direction);
-    }
     private VBox experiment(Lesson l){
-        var minus=button("−","selected",()->adjust(parameter-1));
-        var plus=button("+","selected",()->adjust(parameter+1));
+        var minus=button("−","stepper",()->{});
+        var plus=button("+","stepper",()->{});
         minus.setDisable(parameter==0);plus.setDisable(parameter==8);
         minus.setId("decrease");plus.setId("increase");
         String field=switch(l.topic()){case 0->t("Бонус","Bonus");case 1->t("Порог","Threshold");default->t("Шаги","Steps");};
         var value=label(""+parameter,"heading");value.setId("experimentValue");
-        var panel=box("card",label(l.challenge(),"sub"),row(label(field,"body"),gap(),minus,value,plus));
+        var counter=row(minus,value,plus);counter.getStyleClass().add("counter");
+        var panel=box("card",label(l.challenge(),"sub"),row(label(field,"body"),gap(),counter));
         var check=button(t("Проверить","Check"),"primary",()->{});
         check.setId("checkExperiment");
         check.setOnAction(e->{
@@ -420,7 +415,21 @@ public class MainController {
                 check.setOnAction(event->attempt(()->mode(2)));
             }else check.setDisable(true);
         });
-        panel.getChildren().add(row(expand(check),button(t("Сбросить","Reset"),"plain",()->adjust(l.parameter()))));
+        var verify=check.getOnAction();
+        java.util.function.IntConsumer adjust=n->{
+            parameter=Math.clamp(n,0,8);
+            value.setText(Integer.toString(parameter));
+            minus.setDisable(parameter==0);plus.setDisable(parameter==8);
+            var code=(VBox)content.lookup("#exampleCode");
+            var line=(HBox)code.lookup("#sourceRow1");
+            fillCode((TextFlow)line.getChildren().getLast(),l.code(false,parameter).lines().skip(1).findFirst().orElseThrow());
+            panel.getChildren().removeIf(node->"experimentResult".equals(node.getId()));
+            code.getChildren().removeIf(node->"experimentOutput".equals(node.getId()));
+            check.setDisable(false);check.setText(t("Проверить","Check"));check.setOnAction(verify);
+        };
+        minus.setOnAction(e->adjust.accept(parameter-1));
+        plus.setOnAction(e->adjust.accept(parameter+1));
+        panel.getChildren().add(row(expand(check),button(t("Сбросить","Reset"),"plain",()->adjust.accept(l.parameter()))));
         return panel;
     }
     private boolean correct(){return choice>=0&&lesson().choices().get(choice)==lesson().answer();}
@@ -499,6 +508,14 @@ public class MainController {
         return l.workshop()?Walkthrough.workshop(l,lab.current()):
             Walkthrough.basic(l,tab==2,tab==1?parameter:l.parameter());
     }
+    private void fillCode(TextFlow flow,String source){
+        flow.getChildren().clear();
+        for(String part:source.split("(?=\\b)|(?<=\\b)")){
+            Text text=new Text(part);
+            text.getStyleClass().add(part.matches("[0-9]+")?"literal":part.matches("if|for|int|let|range|in")?"keyword":"normal");
+            flow.getChildren().add(text);
+        }
+    }
     private VBox code(Lesson l){
         boolean practice=tab==2;
         int value=tab==1?parameter:l.parameter();
@@ -507,11 +524,7 @@ public class MainController {
         for(int i=0;i<lines.length;i++){
             boolean active=tab==1&&i==1;
             var flow=new TextFlow();
-            for(String part:lines[i].split("(?=\\b)|(?<=\\b)")){
-                Text text=new Text(part);
-                text.getStyleClass().add(part.matches("[0-9]+")?"literal":part.matches("if|for|int|let|range|in")?"keyword":"normal");
-                flow.getChildren().add(text);
-            }
+            fillCode(flow,lines[i]);
             flow.setMinWidth(0);
             var line=row(label(" "+(i+1),"codeHead"),expand(flow));line.setId("sourceRow"+i);
             line.getStyleClass().add(active?"activeLine":"codeLine");box.getChildren().add(line);
@@ -614,27 +627,92 @@ public class MainController {
     }
     private VBox profile(){
         var status=label("","good");
+        status.setManaged(false);
         var revise=button(t("Сменить язык программирования","Change programming language"),"outline",this::setup);
         revise.setId("editPlan");
-        var settings=box("card",label(name,"heading"),
-            row(languageIcon(plan.course(),30),label(planStatus(),"sub"),gap(),revise),
-            label(plan.levelName(app.english)+"   ·   "+t("Уроков по плану: ","Plan progress: ")+(plan.length()-plan.remaining(progress))+" / "+plan.length()
-                +t("   ·   Дней по плану: ","   ·   Planned days: ")+plan.days(),"muted"));
         var reminders=button(t("Настроить Gmail","Set up Gmail"),"outline",()->new MailSettings(app).show());
         reminders.setId("openMail");
-        settings.getChildren().addAll(row(label(t("Напоминания об уроках","Lesson reminders"),"body"),gap(),reminders));
+        var course=box("profileCopy",label(plan.language(),"sub"),
+            label(plan.levelName(app.english)+"   ·   "+plan.minutes()+t(" мин в день"," min a day"),"muted"));
+        var bar=expand(new ProgressBar((plan.length()-plan.remaining(progress))/(double)plan.length()));
+        var mail=glyph("M1 3H21V18H1ZM1 4L11 12L21 4");
+        var settings=box("card",row(languageIcon(plan.course(),36),course,gap(),revise),
+            row(bar,label((plan.length()-plan.remaining(progress))+" / "+plan.length()+t(" уроков"," lessons"),"muted")),
+            new Separator(),row(mail,label(t("Напоминания об уроках","Lesson reminders"),"body"),gap(),reminders));
+        settings.setSpacing(19);
         var backup=button(t("Создать копию","Back up"),"outline",()->{
             var picker=chooser();picker.setInitialFileName("AstraCode-"+LocalDate.now()+".db");
             var file=picker.showSaveDialog(app.window());
-            if(file!=null){db.backup(file.toPath());status.setText(t("Копия сохранена","Backup saved"));}
+            if(file!=null){db.backup(file.toPath());status.setManaged(true);status.setText(t("Копия сохранена","Backup saved"));}
         });
         var restore=button(t("Восстановить","Restore"),"outline",()->{if(Ui.restore(app))logout();});
-        return frame(row(label(t("Профиль","Profile"),"title"),gap(),button(t("Выйти","Sign out"), "outline",()->{
-                if(!(studio.unsaved()||writing.unsaved())||confirm(app,t("Выйти и потерять несохранённый код?","Sign out and discard unsaved code?")))logout();
-            })),
-            settings,box("card",label(t("Резервные копии","Backups"),"heading"),
-            label(t("Копия содержит все данные. Для доступа к заметкам нужен исходный пароль. Его нельзя восстановить.",
-            "The backup includes all data. You need the original password to read notes. It cannot be recovered."),"muted"),row(backup,restore)),status);
+        var data=new MenuButton(t("Данные","Data"));
+        data.getStyleClass().add("dataMenu");
+        for(var control:List.of(backup,restore)){
+            var item=new MenuItem(control.getText());
+            item.setOnAction(e->control.fire());data.getItems().add(item);
+        }
+        var exit=button(t("Выйти","Sign out"),"plain",()->{
+            if(!(studio.unsaved()||writing.unsaved())||confirm(app,t("Выйти и потерять несохранённый код?","Sign out and discard unsaved code?")))logout();
+        });
+        var identityBox=box("identityCard");
+        showIdentity(identityBox);
+        var view=frame(row(label(t("Профиль","Profile"),"title"),gap(),data,exit),
+            identityBox,label(t("Мой курс","My course"),"sub"),settings,status);
+        view.setMaxWidth(920);view.setSpacing(16);
+        return view;
+    }
+
+    private void showIdentity(VBox card){
+        var heading=label(identity.nickname(),"heading");heading.setId("profileName");
+        var info=box("profileCopy",heading,label(t("Логин · ","Login · ")+name,"muted"));
+        info.setMinWidth(0);
+        var edit=button(t("Редактировать","Edit profile"),"outline",()->editIdentity(card));
+        edit.setId("editIdentity");
+        var line=row(ProfilePhoto.avatar(identity.nickname(),identity.avatar(),88),expand(info),edit);
+        line.setSpacing(20);
+        card.getChildren().setAll(line);
+    }
+
+    private void editIdentity(VBox card){
+        var draft=new javafx.beans.property.SimpleObjectProperty<byte[]>(identity.avatar());
+        var photo=new StackPane(ProfilePhoto.avatar(identity.nickname(),draft.get(),88));
+        var input=new TextField(identity.nickname());input.setId("nickname");
+        var title=label(t("Ник","Display name"),"sub");title.setLabelFor(input);
+        var error=label("","error");error.managedProperty().bind(error.textProperty().isNotEmpty());
+        var save=button(t("Сохранить","Save"),"primary",()->{
+            StudyDao.Profile updated;
+            try{updated=new StudyDao.Profile(input.getText(),draft.get());}
+            catch(IllegalArgumentException invalid){
+                error.setText(t("Введи ник от 1 до 32 символов.","Use 1 to 32 characters."));return;
+            }
+            dao.saveProfile(updated);identity=updated;
+            profileButton.setGraphic(ProfilePhoto.avatar(updated.nickname(),updated.avatar(),32));
+            profileButton.setTooltip(new Tooltip(updated.nickname()));
+            showIdentity(card);Motion.reveal(card,true);
+        });
+        save.setId("saveIdentity");input.setOnAction(e->save.fire());
+        var choose=button(t("Выбрать фото","Choose photo"),"outline",()->{
+            var picker=new javafx.stage.FileChooser();
+            picker.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("PNG / JPEG","*.png","*.jpg","*.jpeg"));
+            var file=picker.showOpenDialog(app.window());if(file==null)return;
+            var task=new javafx.concurrent.Task<byte[]>(){
+                @Override protected byte[] call()throws Exception{return ProfilePhoto.thumbnail(file);}
+            };
+            error.setText("");save.setDisable(true);photo.setOpacity(.55);
+            task.setOnSucceeded(e->{draft.set(task.getValue());save.setDisable(false);photo.setOpacity(1);});
+            task.setOnFailed(e->{error.setText(t("Выбери фото PNG или JPEG до 15 МБ.","Choose a PNG or JPEG up to 15 MB."));save.setDisable(false);photo.setOpacity(1);});
+            Thread.startVirtualThread(task);
+        });
+        choose.setId("chooseAvatar");choose.disableProperty().bind(save.disabledProperty());
+        var remove=button(t("Убрать фото","Remove photo"),"plain",()->draft.set(null));
+        remove.disableProperty().bind(draft.isNull().or(save.disabledProperty()));
+        draft.addListener((o,old,value)->photo.getChildren().setAll(ProfilePhoto.avatar(identity.nickname(),value,88)));
+        var fields=box("profileCopy",title,input,row(choose,remove));
+        var top=row(photo,expand(fields));top.setSpacing(20);
+        card.getChildren().setAll(top,error,row(gap(),
+            button(t("Отмена","Cancel"),"plain",()->showIdentity(card)),save));
+        input.requestFocus();input.selectAll();
     }
     private void logout()throws Exception{
         writing.clear();studio.clear();

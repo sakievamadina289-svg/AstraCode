@@ -47,11 +47,36 @@ final class CourseTrail extends HBox {
         }
     };
     private final ScrollPane viewport=new ScrollPane(road);
-    private final Timeline glide=new Timeline();
+    private final TrailScroll glide=new TrailScroll();
     private final ParallelTransition entrance=new ParallelTransition();
     private final FadeTransition pulse=new FadeTransition(millis(1150));
     private Node current,currentChapter;
-    private double destination;
+    private final Button[] units=new Button[Lesson.SIZE];
+    // Retarget one continuous motion instead of stopping and restarting on each wheel event.
+    private final class TrailScroll extends AnimationTimer {
+        private double destination,velocity,frequency;
+        private long last;
+        private boolean active;
+        void move(double target,double speed){
+            destination=Math.clamp(target,0d,1d);frequency=speed;
+            if(!active){active=true;last=System.nanoTime();start();}
+        }
+        void wheel(double delta){
+            move((active?destination:viewport.getVvalue())+delta,28);
+        }
+        @Override public void stop(){super.stop();active=false;velocity=0;}
+        @Override public void handle(long now){
+            if(getScene()==null){stop();return;}
+            double dt=Math.clamp((now-last)*1e-9,0d,.04d);last=now;
+            double dx=viewport.getVvalue()-destination;
+            double decay=Math.exp(-frequency*dt),v=velocity+frequency*dx;
+            double remaining=(dx+v*dt)*decay;
+            velocity=(velocity-v*frequency*dt)*decay;
+            if(Math.abs(remaining)*range()<.35&&Math.abs(velocity)*range()<10){
+                viewport.setVvalue(destination);stop();
+            }else viewport.setVvalue(Math.clamp(destination+remaining,0d,1d));
+        }
+    }
 
     CourseTrail(App app,StudyPlan plan,Map<Integer,Progress> history,Button resume,Button launch,
                 Node review,IntConsumer open,int jumpFrom){
@@ -124,12 +149,12 @@ final class CourseTrail extends HBox {
             if(!app.motion||e.isDirect()||e.getDeltaY()==0||e.isControlDown())return;
             double range=range();
             if(range<=0)return;
-            double start=glide.getStatus()==Animation.Status.RUNNING?destination:viewport.getVvalue();
-            slide(start-e.getDeltaY()*2.25/range,195);
+            cancelFollow();
+            glide.wheel(-e.getDeltaY()*(e.isInertia()?1:2.15)/range);
             e.consume();
         });
-        viewport.setOnMousePressed(e->glide.stop());
-        viewport.setOnKeyPressed(e->glide.stop());
+        viewport.setOnMousePressed(e->{cancelFollow();glide.stop();});
+        viewport.setOnKeyPressed(e->{cancelFollow();glide.stop();});
         sceneProperty().addListener((o,a,b)->{
             if(b==null){glide.stop();entrance.stop();pulse.stop();jump.stop();}
             else Platform.runLater(this::start);
@@ -194,7 +219,7 @@ final class CourseTrail extends HBox {
         if(!app.motion)return;
         if(!finished)pulse.playFromStart();
         if(jumpFrom>=0){
-            var previous=(Button)road.lookup("#pathUnit"+jumpFrom);
+            var previous=units[jumpFrom];
             var delta=anchor(previous).subtract(anchor(current));
             var disc=(StackPane)previous.lookup(".trailDisc");
             TrailJump.light(jump,(StackPane)disc.getParent(),disc,31);
@@ -204,12 +229,17 @@ final class CourseTrail extends HBox {
                 double from=Math.clamp((top(previous)-66)/range(),0,1);
                 double to=viewport.getVvalue();
                 viewport.setVvalue(from);
-                jump.getKeyFrames().addAll(
-                    new KeyFrame(millis(600),new KeyValue(viewport.vvalueProperty(),from)),
-                    new KeyFrame(millis(1340),new KeyValue(viewport.vvalueProperty(),to,Interpolator.EASE_BOTH)));
+                jump.getKeyFrames().add(new KeyFrame(millis(520),e->{
+                    if(follow)glide.move(to,15);
+                }));
             }
             navi.setId("jumpingNavi");
-            jump.setOnFinished(e->navi.setId("trailNavi"));
+            navi.setMotion(false);
+            navi.setCache(true);navi.setCacheHint(javafx.scene.CacheHint.SPEED);
+            jump.setOnFinished(e->{
+                navi.setCache(false);navi.setMotion(true);navi.landed();
+                navi.setId("trailNavi");
+            });
             // Hold the takeoff pose until the page slide finishes, even on slow frames.
             jump.playFromStart();
             if(getTranslateX()!=0){
@@ -222,7 +252,7 @@ final class CourseTrail extends HBox {
         }
         int sequence=0;
         for(int i=0;i<Lesson.SIZE;i++){
-            var unit=road.lookup("#pathUnit"+i);
+            var unit=units[i];
             double y=top(unit)-viewport.getVvalue()*range();
             if(y < -STEP||y>h)continue;
             var reveal=new TranslateTransition(millis(430),unit);
@@ -250,11 +280,13 @@ final class CourseTrail extends HBox {
         if(range()>0)slide((top(node)-margin)/range(),520);
     }
     private void slide(double value,double ms){
-        glide.stop();destination=Math.clamp(value,0,1);
-        if(!app.motion){viewport.setVvalue(destination);return;}
-        glide.getKeyFrames().setAll(new KeyFrame(millis(ms),new KeyValue(viewport.vvalueProperty(),destination,EASE)));
-        glide.playFromStart();
+        cancelFollow();
+        if(!app.motion){viewport.setVvalue(Math.clamp(value,0d,1d));return;}
+        glide.move(value,11000/ms);
     }
+
+    private boolean follow=true;
+    private void cancelFollow(){follow=false;}
 
     private double center(int i){return 175+56*Math.sin(i*Math.PI/2);}
     private double stepTop(int i,int first){
@@ -273,7 +305,7 @@ final class CourseTrail extends HBox {
             curve.setMouseTransparent(true);lane.getChildren().add(curve);
         }
         for(int i=first;i<end;i++){
-            var button=step(i);
+            var button=step(i);units[i]=button;
             button.setLayoutX(center(i)-44);button.setLayoutY(stepTop(i,first)+5);
             button.prefWidthProperty().bind(lane.widthProperty().subtract(center(i)-44));
             lane.getChildren().add(button);

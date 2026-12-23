@@ -7,6 +7,7 @@ module kg.ecla.astra {
     requires wellbehavedfx;
     requires javafx.fxml;
     requires java.sql;
+    requires java.desktop;
     requires jakarta.mail;
     requires org.eclipse.angus.mail;
     requires com.sun.jna.platform;

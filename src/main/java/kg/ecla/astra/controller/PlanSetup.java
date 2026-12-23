@@ -45,7 +45,7 @@ final class PlanSetup extends VBox {
         if(existing!=null){course=existing.course();level=existing.level();days=existing.days();minutes=existing.minutes();if(minutes==0)page=3;}
         setId("planSetup");setMaxWidth(820);setPadding(new Insets(25,32,25,32));
         cat=new Navi(app.motion);cat.setMinSize(135,114);cat.setMaxSize(135,114);cat.setPrefSize(135,114);
-        var brand=row(picture("brand-128",30),label("AstraCode","heading"),gap(),number);
+        var brand=row(number,gap());
         if(cancel!=null)brand.getChildren().add(button("cancelPlan",t("Отмена","Cancel"),"plain",cancel));
         copy=new VBox(6,headline,hint);copy.setMinWidth(0);
         var intro=row(cat,expand(copy));intro.setSpacing(20);

@@ -6,6 +6,12 @@ Choose **Trace code** in a lesson or experiment to follow the active example. In
 
 ![Tracing a variable with Navi](docs/walkthrough.gif)
 
+### Personal profile
+
+Open the avatar at the top right and select Edit profile. Choose a nickname of up to 32 characters and an optional PNG or JPEG up to 15 MB. The preview uses a centered square crop. Save updates the profile and header. The original login stays the same. When no photo is set, the first letter of your nickname appears instead.
+
+Only the 256 × 256 thumbnail and nickname are saved in the local database. These are readable in backups. The original image and its path are not stored. Use Profile → Data to back up or restore. Keep your original password to access encrypted notes. Restoring a backup made before profiles were added uses the login as the default nickname.
+
 ### First sign-in
 
 Choose one language, a starting level, a 7, 14 or 30-day plan and 5, 10 or 15 minutes per day. Each answer advances automatically. Use the back arrow to revise an answer before saving. The optional three-question check uses code from your selected course and recommends a starting point. The result is a suggestion. Beginner starts at chapter 1, Intermediate at chapter 3, Advanced at chapter 7. Skipped lessons stay available and earn no credit. Existing accounts see setup once if no plan is saved.
@@ -78,11 +84,11 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Clarity. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Studio28. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 
-The single AstraCode symbol is shared by the application, Navi’s laptop and the Windows executable. Run `java tools/Brand.java` to regenerate its PNG layers. The Windows package assembles them into an ICO. Golos Text is bundled under the [SIL Open Font License](src/main/resources/fonts/OFL.txt). Language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs followed by tools/navi.cjs with Node, playwright-core and Edge. Run tools/Brand.java last to refresh the app icon.
+The AstraCode mark is used for the Windows executable and window icon. The in-app header contains navigation and profile controls. Run `java tools/Brand.java` to regenerate its PNG layers. The Windows package assembles them into an ICO. Manrope is bundled under the [SIL Open Font License](src/main/resources/fonts/Manrope-OFL.txt). Language marks are from [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0/icons) under the [included MIT license](src/main/resources/icons/LICENSE-Devicon.txt). The marks identify their respective languages. They are bundled for offline use. Source SVG files are in tools/devicon. The committed PNGs require no additional tools at runtime. To regenerate them, run tools/graphics.cjs followed by tools/navi.cjs with Node, playwright-core and Edge. Run tools/Brand.java last to refresh the app icon.
 
 ## Data and features
 

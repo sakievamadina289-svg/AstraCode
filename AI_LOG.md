@@ -224,3 +224,7 @@ All 39 regular tests, the Windows UI scenario and the adaptive execution check p
 ## 2.12.1 Typography and Windows icon
 
 Bundled Inter and JetBrains Mono and included their licenses. Loading font resources as streams supports development paths containing spaces. Updated the Windows mark with mirrored braces and an angled star on navy. Rebuilt eight native image sizes and checked the packaged executable icon. All 39 regular tests and the JavaFX screen scenario passed. Reviewed light and dark test-account screenshots and verified launch of the portable Windows build.
+
+## 2.12.2 Pixel icon
+
+Applied the selected navy Pixel design to the Windows launcher and JavaFX window. Regenerated all size variants, checked all seven ICO layers against the packaged app resources and verified the icon extracted from the executable. The 39 regular tests passed and the portable build launched.

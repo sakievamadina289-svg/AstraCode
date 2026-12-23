@@ -790,6 +790,7 @@ public class MainController {
             label(t("Дней подряд с новыми решениями","Days in a row with new solves")+"  "+m.streak(),"body"),gap(),
             label(t("Проекты","Projects")+"  "+m.projects()+" / "+Lesson.STAGES,"body"));
         var v=frame(label(t("Статистика","Progress"),"title"),metrics,rewards);
+        v.getStyleClass().add("statistics");
         var focus=memories.stream().filter(x->!x.resolved()&&new Lesson(x.lesson(),true).course()==plan.course()).findFirst();
         var unfinished=pending.keySet().stream().map(k->new Lesson(k,app.english))
             .filter(l->l.course()==plan.course()).min(Comparator.comparingInt(Lesson::position));

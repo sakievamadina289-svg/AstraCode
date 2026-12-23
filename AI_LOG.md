@@ -228,3 +228,7 @@ Bundled Inter and JetBrains Mono and included their licenses. Loading font resou
 ## 2.12.2 Pixel icon
 
 Applied the selected navy Pixel design to the Windows launcher and JavaFX window. Regenerated all size variants, checked all seven ICO layers against the packaged app resources and verified the icon extracted from the executable. The 39 regular tests passed and the portable build launched.
+
+## 2.12.3 Java icon and progress colors
+
+Replaced bitmap scaling for the Java cup with native vector shapes. Switched the weekly chart and course progress bar to a blue palette with separate dark and light theme colors. Checked five icon sizes and both chart themes. All 39 regular tests and the Windows UI scenario passed.

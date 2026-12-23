@@ -544,7 +544,11 @@ class ScreenCheck {
             });
             Thread.sleep(550);
             fx(()->{assertEquals(7,((javafx.scene.layout.HBox)root().lookup("#weekChart")).getChildren().size());
-                shot("stats");click("Заметки");
+                shot("stats");
+                assertNotNull(root().lookup(".javaCup"));
+                assertNotNull(root().lookup(".javaSteam"));
+                pressId("themeToggle");shot("stats-light");pressId("themeToggle");
+                click("Заметки");
                 assertEquals("score",((TextField)root().lookup("#noteSearch")).getText());
                 click("Главная");});
             Thread.sleep(550);

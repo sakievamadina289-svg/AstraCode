@@ -34,7 +34,27 @@ final class Ui {
         view.setFitWidth(width);
         return view;
     }
-    static javafx.scene.image.ImageView languageIcon(int course,double width){
+    // Draw the small Java mark at display resolution so fine lines survive DPI scaling.
+    private static Node javaCup(double width){
+        var bounds=new javafx.scene.shape.Rectangle(32,32,javafx.scene.paint.Color.TRANSPARENT);
+        var steam=new javafx.scene.shape.SVGPath();
+        steam.setContent("M17.5 0.5 C21 6 5 7 14.8 15 C11 8.3 24 7.6 17.5 0.5Z "
+            +"M24 6 C18 7.4 12 11 19.5 15.4 C16.6 11.5 20.7 9.4 24 6Z");
+        steam.getStyleClass().add("javaSteam");
+        var cup=new javafx.scene.shape.SVGPath();
+        cup.setContent("M11 14.2 C-4 16.4 9 21.7 23.5 16.2 C13.2 17.6 3.5 16.7 11 14.2Z "
+            +"M24 15.6 C31 11.5 34 21 23.5 22.6 C29 19.9 30 15.4 24 15.6Z "
+            +"M9 19 C3 22.7 15 24 22.8 20.8 L20.7 19.4 C13 21 8 20.5 9 19Z "
+            +"M10 23 C5 26.6 16.4 28.1 22.2 24.6 L19.8 23.2 C14.5 24.6 9 24.4 10 23Z "
+            +"M7 24.5 C-4 26.2 0.5 30.6 16 30 C24 29.7 32 27 27 24.4 C30 28 2 29.6 4 26.7Z");
+        cup.getStyleClass().add("javaCup");
+        var icon=new Group(bounds,steam,cup);
+        icon.getTransforms().add(new javafx.scene.transform.Scale(width/32,width/32));
+        return new Group(icon);
+    }
+
+    static Node languageIcon(int course,double width){
+        if(course==0)return javaCup(width);
         return picture(LANGUAGE_ICONS[course],course==2?width*.86:width);
     }
 

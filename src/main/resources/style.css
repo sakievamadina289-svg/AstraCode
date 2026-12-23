@@ -409,10 +409,18 @@
 .landingPointer {-fx-fill:#4943ce;}
 .landingTitle {-fx-font-family:"Inter Medium";-fx-font-size:15px;-fx-font-weight:normal;}
 
-.weekEmpty { -fx-background-color: -line; -fx-background-radius: 5; }
-.weekBar { -fx-background-color: -accent; -fx-background-radius: 8 8 3 3; }
-.weekToday { -fx-background-color: #12b999; -fx-background-radius: 8 8 3 3; }
-.weekDay:hover { -fx-background-color: -soft; -fx-background-radius: 12; }
+.javaCup {-fx-fill:#086ba9;}
+.javaSteam {-fx-fill:#dc3824;}
+.dark .javaCup {-fx-fill:#76c6ff;}
+.dark .javaSteam {-fx-fill:#ff8067;}
+
+.statistics {-chart-current:#112d56;-chart-past:#81a8d6;-chart-hover:#edf4fc;}
+.dark .statistics {-chart-current:#a2d2ff;-chart-past:#446da5;-chart-hover:#182538;}
+.statistics .progress-bar .bar,.weekToday {-fx-background-color:-chart-current;}
+.weekBar {-fx-background-color:-chart-past;}
+.weekBar,.weekToday {-fx-background-radius:8 8 3 3;}
+.weekEmpty {-fx-background-color:-line;-fx-background-radius:5;}
+.weekDay:hover {-fx-background-color:-chart-hover;-fx-background-radius:12;}
 
 .title,.heroTitle,.heading,.landingTitle {
     -fx-font-family:"Inter SemiBold";-fx-font-weight:normal;

@@ -408,3 +408,8 @@
 .landingBody {-fx-background-color:linear-gradient(to bottom right,#625aea,#4540c7);}
 .landingPointer {-fx-fill:#4943ce;}
 .landingTitle {-fx-font-family:"Manrope SemiBold";-fx-font-size:15px;-fx-font-weight:normal;}
+
+.weekEmpty { -fx-background-color: -line; -fx-background-radius: 5; }
+.weekBar { -fx-background-color: -accent; -fx-background-radius: 8 8 3 3; }
+.weekToday { -fx-background-color: #12b999; -fx-background-radius: 8 8 3 3; }
+.weekDay:hover { -fx-background-color: -soft; -fx-background-radius: 12; }

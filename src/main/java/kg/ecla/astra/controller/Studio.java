@@ -32,6 +32,12 @@ final class Studio {
     private final boolean[] dirty=new boolean[5];
     private final Result[] results=new Result[5];
     private int language;
+    private final int[] carets=new int[5],anchors=new int[5];
+    private Label changes;
+    private void showChanges(){
+        changes.setVisible(dirty[language]);
+        changes.setManaged(dirty[language]);
+    }
     void selectCourse(int course){language=course;}
     private boolean trusted;
     private LocalRunner current;
@@ -50,7 +56,7 @@ final class Studio {
     boolean example(int lang,String program){
         if(dirty[lang]&&!drafts[lang].equals(program)&&!confirm(app,t(
             "Заменить несохранённый код в редакторе примером?","Replace unsaved code with this example?")))return false;
-        language=lang;drafts[lang]=program;inputs[lang]="";results[lang]=null;dirty[lang]=false;
+        language=lang;carets[lang]=anchors[lang]=0;drafts[lang]=program;inputs[lang]="";results[lang]=null;dirty[lang]=false;
         return true;
     }
     boolean unsaved(){
@@ -72,7 +78,10 @@ final class Studio {
         select.getItems().setAll(Lesson.LANGUAGES);
         select.getSelectionModel().select(language);
         select.setId("studioLanguage");select.setPrefWidth(145);
-        select.setOnAction(e->{language=select.getSelectionModel().getSelectedIndex();refresh.run();});
+        select.getSelectionModel().selectedIndexProperty().addListener((o,old,value)->{
+            int next=value.intValue();
+            if(next>=0&&next!=language){language=next;refresh.run();}
+        });
         var open=btn(t("Открыть","Open"),"outline",()->file(false));
         var save=btn(t("Сохранить как…","Save as…"),"outline",()->file(true));
         run=btn(t("Запустить","Run"),"primary",this::start);
@@ -82,15 +91,26 @@ final class Studio {
         stop.setId("stopCode");
         var top=row(label(t("Редактор","Editor"),"heading"),select,gap(),open,save,stop,run);
         var caret=label("1 : 1","codeHead");
-        var title=row(label(FILES.get(language),"codeHead"),gap(),caret);
+        final int slot=language;
+        changes=label(t("Не сохранено","Unsaved"),"codeHead");
+        changes.setId("draftStatus");showChanges();
+        var title=row(label(FILES.get(language),"codeHead"),changes,gap(),caret);
+        save.setTooltip(new Tooltip("Ctrl + S"));
         var edit=new SourceEditor(drafts[language],language,app.english);
         source=edit.area;
         source.setAccessibleText(t("Код программы","Source code"));
         source.textProperty().addListener((o,b,v)->{
-            drafts[language]=v;dirty[language]=true;invalidate();
+            drafts[slot]=v;dirty[slot]=true;
+            if(language==slot){showChanges();invalidate();}
         });
-        source.caretPositionProperty().addListener((o,b,v)->
-            caret.setText((source.getCurrentParagraph()+1)+" : "+(source.getCaretColumn()+1)));
+        var area=source;
+        area.anchorProperty().addListener((o,b,v)->anchors[slot]=v.intValue());
+        area.caretPositionProperty().addListener((o,b,v)->{
+            carets[slot]=v.intValue();
+            caret.setText((area.getCurrentParagraph()+1)+" : "+(area.getCaretColumn()+1));
+        });
+        area.selectRange(anchors[slot],carets[slot]);
+        area.requestFollowCaret();
         VBox.setVgrow(edit,Priority.ALWAYS);
         var editor=box("editor",title,edit,row(label(TOOLS.get(language),"codeHead"),gap(),label(t("Ctrl + Пробел","Ctrl + Space"),"codeHead"),label("Ctrl + Enter","codeHead")));
         editor.getStyleClass().add("studioEditor");editor.setSpacing(5);editor.setMinWidth(325);
@@ -130,6 +150,7 @@ final class Studio {
         view.setMaxWidth(1400);view.setSpacing(12);
         view.addEventFilter(KeyEvent.KEY_PRESSED,e->{
             if(e.isControlDown()&&e.getCode()==KeyCode.ENTER){e.consume();run.fire();}
+            if(e.isShortcutDown()&&e.getCode()==KeyCode.S){e.consume();save.fire();}
         });
         select.disableProperty().bind(stop.disableProperty().not());
         open.disableProperty().bind(select.disableProperty());
@@ -204,7 +225,7 @@ final class Studio {
         try{
             if(!f.getName().toLowerCase(Locale.ROOT).endsWith(ext))throw new IOException();
             if(save){
-                Files.writeString(f.toPath(),source.getText());dirty[language]=false;
+                Files.writeString(f.toPath(),source.getText());dirty[language]=false;showChanges();
                 note.setText(t("Файл сохранён.","File saved."));
             }else{
                 if(Files.size(f.toPath())>131072)throw new IOException();

@@ -34,6 +34,7 @@ public class MainController {
     private Map<Integer,Progress> progress;
     private int page,id,tab,parameter,choice=-1;
     private boolean checked;
+    private final int[] guideSteps=new int[Lesson.TOTAL];
     private final WritingPanel writing=new WritingPanel();
     private final WorkshopPanel lab=new WorkshopPanel();
     private String t(String ru,String en){return app.text(ru,en);}
@@ -250,7 +251,7 @@ public class MainController {
         var hello=row(intro,gap(),label(milestones.xp()+" XP","muted"),daily);
         boolean finished=plan.course()==current.course()&&plan.remaining(progress)==0;
         var start=button(finished?t("Финальное испытание","Final challenge"):at(key).wrong()?t("Разобрать ошибку","Review mistake"):
-            progress.isEmpty()?t("Начать урок","Start lesson"):t("Продолжить","Continue"),"primary",()->{
+            courseProgress().isEmpty()?t("Начать урок","Start lesson"):t("Продолжить","Continue"),"primary",()->{
                 if(finished){go(8);return;}
                 if(at(key).wrong()){open(key);mode(2);}else if(key==id&&progress.containsKey(key))go(1);else open(key);
             });
@@ -336,7 +337,7 @@ public class MainController {
         String[] titles={t("Теория","Theory"),t("Эксперимент","Experiment"),l.project()?t("Проект","Project"):t("Практика","Practice")};
         for(int i=0;i<3;i++){
             int m=i;
-            var b=button(titles[i],tab==i?"selected":"plain",()->mode(m));
+            var b=button(titles[i],tab==i?"selected":"plain",()->{if(tab!=m)mode(m);});
             b.setGraphic(label(""+(i+1),"stepDot"));b.setGraphicTextGap(8);
             b.getStyleClass().add("lessonTab");tabs.getChildren().add(b);
         }
@@ -364,8 +365,9 @@ public class MainController {
         if(tab==0){
             var quiz=recall(id,false);
             quiz.getStyleClass().remove("card");
-            var guide=new LessonGuide(walkthrough(l),editor,right,quiz,()->attempt(()->mode(1)));
-            guide.show(0);
+            int key=id;
+            var guide=new LessonGuide(walkthrough(l),editor,right,quiz,()->attempt(()->mode(1)),step->guideSteps[key]=step);
+            guide.show(guideSteps[key]);
         }
         editor.setPrefWidth(480);editor.setMinWidth(295);right.setPrefWidth(440);right.setMinWidth(295);
         var traceButton=button(tab==2?t("▶  Разобрать решение","▶  Trace solution"):t("▶  По строкам","▶  Trace code"),
@@ -535,6 +537,8 @@ public class MainController {
     private TableColumn<Note,String> column(String title,Function<Note,String> f){
         var col=new TableColumn<Note,String>(title);col.setCellValueFactory(cell->new ReadOnlyStringWrapper(f.apply(cell.getValue())));return col;
     }
+    private final String[] noteQueries={"","","","",""};
+    private final int[] noteSelection=new int[Lesson.LANGUAGES.size()];
     private VBox notebook()throws Exception{
         var notes=dao.notes().stream().filter(n->n.language().equals(plan.language())).toList();
         var table=new TableView<Note>();
@@ -543,14 +547,40 @@ public class MainController {
         table.getColumns().add(column(t("Курс","Course"),Note::language));
         table.getColumns().add(column(t("Тема","Topic"),n->new Lesson(n.lesson(),app.english).title()));
         table.getColumns().add(column(t("Дата","Date"),Note::updated));
-        table.setPlaceholder(label(t("Нет заметок. Создай запись или измени поиск.","No notes. Add one or change the search."),"muted"));
-        table.setPrefHeight(265);table.getItems().setAll(notes);
-        var search=new TextField();search.setPromptText(t("Поиск по заголовку, тексту или языку","Search titles, text or languages"));
-        search.textProperty().addListener((o,a,b)->table.getItems().setAll(notes.stream().filter(n->
-            (n.title()+" "+n.body()+" "+n.language()).toLowerCase(Locale.ROOT).contains(b.strip().toLowerCase(Locale.ROOT))).toList()));
+        table.setPrefHeight(265);
+        int course=plan.course();
+        var search=new TextField();
+        search.setPromptText(t("Поиск по теме урока, заголовку или тексту","Search by lesson, title or text"));
+        search.setId("noteSearch");
+        var clear=button(t("Сбросить","Clear"),"plain",search::clear);
+        clear.disableProperty().bind(search.textProperty().isEmpty());
         var selected=table.getSelectionModel().selectedItemProperty();
         var preview=label("","body");
-        selected.addListener((o,old,n)->preview.setText(n==null?"":n.body()));
+        selected.addListener((o,old,n)->{
+            preview.setText(n==null?"":n.body());
+            if(n!=null)noteSelection[course]=n.id();
+        });
+        var total=label("","muted");
+        Runnable filter=()->{
+            String query=search.getText().strip().toLowerCase(Locale.ROOT);
+            noteQueries[course]=search.getText();
+            int previous=noteSelection[course];
+            table.getItems().setAll(notes.stream().filter(n->
+                (n.title()+" "+n.body()+" "+n.language()+" "+new Lesson(n.lesson(),app.english).title())
+                    .toLowerCase(Locale.ROOT).contains(query)).toList());
+            table.sort();
+            total.setText(table.getItems().size()+" / "+notes.size());
+            table.setPlaceholder(label(notes.isEmpty()?t("Здесь появятся твои заметки к урокам.","Your lesson notes will appear here."):
+                t("Совпадений нет. Попробуй другое слово.","No matches. Try a different word."),"muted"));
+            if(!table.getItems().isEmpty()){
+                var match=table.getItems().stream().filter(n->n.id()==previous).findFirst().orElse(table.getItems().getFirst());
+                table.getSelectionModel().select(match);
+                table.scrollTo(match);
+            }
+        };
+        search.setText(noteQueries[course]);
+        filter.run();
+        search.textProperty().addListener((o,a,b)->filter.run());
         var edit=button(t("Изменить","Edit"),"outline",()->edit(selected.get()));
         var remove=button(t("Удалить","Delete"),"danger",()->{
             if(confirm(app,t("Удалить заметку?","Delete this note?"))){dao.delete(selected.get().id());render();}
@@ -558,7 +588,7 @@ public class MainController {
         var jump=button(t("Открыть урок","Open lesson"),"plain",()->open(selected.get().lesson()));
         for(var b:List.of(edit,remove,jump))b.disableProperty().bind(selected.isNull());
         return frame(row(label(t("Заметки","Notebook"),"title"),gap(),button(t("+ Создать","+ New note"),"primary",()->edit(null))),
-            search,table,row(edit,jump,gap(),remove),preview);
+            row(expand(search),clear,total),table,row(edit,jump,gap(),remove),preview);
     }
     private void edit(Note note){
         var title=new TextField(note==null?"":note.title());
@@ -575,7 +605,8 @@ public class MainController {
             if(title.getText().isBlank()||title.getLength()>100||body.getText().isBlank()||body.getLength()>10000){
                 error.setText(t("Заполни заголовок (до 100 символов) и текст (до 10 000).","Enter a title (max 100) and text (max 10,000)."));return;
             }
-            dao.save(note==null?0:note.id(),Lesson.key(plan.course(),lesson.getSelectionModel().getSelectedIndex()),title.getText().strip(),body.getText());go(2);
+            dao.save(note==null?0:note.id(),Lesson.key(plan.course(),lesson.getSelectionModel().getSelectedIndex()),title.getText().strip(),body.getText());
+            noteQueries[plan.course()]="";go(2);
             dialog.close();
         };
         var cancel=new ButtonType(t("Отмена","Cancel"),ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -616,13 +647,31 @@ public class MainController {
         int course=plan.course();
         v.getChildren().add(row(languageIcon(course,25),label(plan.language(),"sub"),
             expand(new ProgressBar(count(course)/(double)Lesson.SIZE)),label(count(course)+" / "+Lesson.SIZE,"muted")));
+        var now=LocalDate.now();
+        var days=now.minusDays(6).datesUntil(now.plusDays(1)).toList();
+        var solved=days.stream().mapToLong(day->progress.values().stream()
+            .filter(p->day.toString().equals(p.solved())).count()).toArray();
+        long peak=Math.max(1,Arrays.stream(solved).max().orElse(0));
         var week=row();
-        for(int j=6;j>=0;j--){
-            LocalDate date=LocalDate.now().minusDays(j);
-            long n=progress.values().stream().filter(p->date.toString().equals(p.solved())).count();
-            week.getChildren().add(expand(box("card",label(date.getDayOfMonth()+"."+date.getMonthValue(),"muted"),label(""+n,"sub"))));
+        week.setId("weekChart");
+        var locale=app.english?Locale.ENGLISH:Locale.forLanguageTag("ru");
+        for(int j=0;j<days.size();j++){
+            var day=days.get(j);
+            var bar=new Region();
+            bar.getStyleClass().add(solved[j]==0?"weekEmpty":day.equals(now)?"weekToday":"weekBar");
+            bar.setMaxWidth(40);
+            double height=solved[j]==0?3:Math.max(8,82.0*solved[j]/peak);
+            bar.setMinHeight(height);bar.setMaxHeight(height);
+            var plot=new StackPane(bar);plot.setAlignment(Pos.BOTTOM_CENTER);plot.setPrefHeight(84);
+            String weekday=day.equals(now)?t("Сегодня","Today"):day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT,locale);
+            var col=box("weekDay",label(""+solved[j],"sub"),plot,label(weekday,"muted"));
+            col.setAlignment(Pos.CENTER);col.setSpacing(6);col.setPrefWidth(0);col.setMinWidth(0);
+            Tooltip.install(col,new Tooltip(day.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM",locale))+" · "+solved[j]));
+            week.getChildren().add(expand(col));
         }
-        v.getChildren().addAll(label(t("Решено за неделю","Solved in the last seven days"),"heading"),week);
+        var summary=row(label(t("За последние 7 дней","Last 7 days"),"heading"),gap(),
+            label(t("Решено  ","Solved  ")+Arrays.stream(solved).sum(),"sub"));
+        v.getChildren().add(box("card",summary,week));
         return v;
     }
     private VBox profile(){
@@ -645,7 +694,12 @@ public class MainController {
             var file=picker.showSaveDialog(app.window());
             if(file!=null){db.backup(file.toPath());status.setManaged(true);status.setText(t("Копия сохранена","Backup saved"));}
         });
-        var restore=button(t("Восстановить","Restore"),"outline",()->{if(Ui.restore(app))logout();});
+        var restore=button(t("Восстановить","Restore"),"outline",()->{
+            if((studio.unsaved()||writing.unsaved())&&!confirm(app,t(
+                "После восстановления несохранённый код исчезнет. Продолжить?",
+                "Restoring will discard unsaved code. Continue?")))return;
+            if(Ui.restore(app))logout();
+        });
         var data=new MenuButton(t("Данные","Data"));
         data.getStyleClass().add("dataMenu");
         for(var control:List.of(backup,restore)){
@@ -656,14 +710,21 @@ public class MainController {
             if(!(studio.unsaved()||writing.unsaved())||confirm(app,t("Выйти и потерять несохранённый код?","Sign out and discard unsaved code?")))logout();
         });
         var identityBox=box("identityCard");
-        showIdentity(identityBox);
+        if(profileDraft==null)showIdentity(identityBox);else editIdentity(identityBox);
         var view=frame(row(label(t("Профиль","Profile"),"title"),gap(),data,exit),
             identityBox,label(t("Мой курс","My course"),"sub"),settings,status);
         view.setMaxWidth(920);view.setSpacing(16);
         return view;
     }
 
+    private static final class ProfileDraft {
+        String nickname;
+        byte[] photo;
+        ProfileDraft(StudyDao.Profile saved){nickname=saved.nickname();photo=saved.avatar();}
+    }
+    private ProfileDraft profileDraft;
     private void showIdentity(VBox card){
+        profileDraft=null;
         var heading=label(identity.nickname(),"heading");heading.setId("profileName");
         var info=box("profileCopy",heading,label(t("Логин · ","Login · ")+name,"muted"));
         info.setMinWidth(0);
@@ -675,9 +736,13 @@ public class MainController {
     }
 
     private void editIdentity(VBox card){
-        var draft=new javafx.beans.property.SimpleObjectProperty<byte[]>(identity.avatar());
+        if(profileDraft==null)profileDraft=new ProfileDraft(identity);
+        var pending=profileDraft;
+        var draft=new javafx.beans.property.SimpleObjectProperty<byte[]>(pending.photo);
+        draft.addListener((o,old,value)->pending.photo=value);
         var photo=new StackPane(ProfilePhoto.avatar(identity.nickname(),draft.get(),88));
-        var input=new TextField(identity.nickname());input.setId("nickname");
+        var input=new TextField(pending.nickname);input.setId("nickname");
+        input.textProperty().addListener((o,old,value)->pending.nickname=value);
         var title=label(t("Ник","Display name"),"sub");title.setLabelFor(input);
         var error=label("","error");error.managedProperty().bind(error.textProperty().isNotEmpty());
         var save=button(t("Сохранить","Save"),"primary",()->{

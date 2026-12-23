@@ -11,8 +11,10 @@ final class LessonGuide {
     private final Walkthrough walk;
     private final VBox editor,panel,quiz;
     private final Runnable experiment;
+    private final java.util.function.IntConsumer remember;
     private int position=-1;
-    LessonGuide(Walkthrough walk,VBox editor,VBox panel,VBox quiz,Runnable experiment){
+    LessonGuide(Walkthrough walk,VBox editor,VBox panel,VBox quiz,Runnable experiment,java.util.function.IntConsumer remember){
+        this.remember=remember;
         this.walk=walk;this.editor=editor;this.panel=panel;this.quiz=quiz;this.experiment=experiment;
     }
     private String t(String ru,String en){return walk.lesson().en()?en:ru;}
@@ -78,5 +80,6 @@ final class LessonGuide {
             if(active!=null)Motion.number(active,index-position);
         }
         position=index;
+        remember.accept(index);
     }
 }

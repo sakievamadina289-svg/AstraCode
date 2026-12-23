@@ -202,3 +202,9 @@ The local profile stores an optional nickname and a cropped photo separately fro
 The experiment keeps its controls in place during edits. The trail combines wheel input into a single moving target. Navi pauses idle motion and reuses a cached image while moving between lessons.
 
 All 33 regular tests and the Windows JavaFX scenario passed. Checks included photo conversion, profile persistence and restore, a nickname change across sign-in, a stationary experiment counter and repeated wheel events. The trail recording uses a temporary account. No frame rate benchmark was run.
+
+## 2.9.0 Review of learning and editing workflows
+
+Added session state for lesson steps, note filters, profile edits and per-language cursor positions. The editor now indicates unsaved changes and supports Ctrl + S for Save As. Restore checks for unsaved code. The progress chart shows seven days of first solves. A new rapid Java to Python to Java check exposed stale language selection. The editor now listens directly to selection changes.
+
+Verified 33 regular tests and nine integration tests across ScreenCheck, RunnerCheck, CoachCheck, AdvancedCheck and WritingCheck. The final run passed including all 160 reference programs. UI checks used disposable data. Gmail delivery and clean-machine installation were not exercised.

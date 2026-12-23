@@ -317,6 +317,8 @@ class ScreenCheck {
                 pressId("guideNext");
                 assertNotNull(root().lookup("#sourceRow1.guideLine"));
                 assertTrue(((Label)root().lookup("#stepExplanation")).getText().contains("+="));
+                click("Заметки");click("Уроки");
+                assertNotNull(root().lookup("#sourceRow1.guideLine"));
                 pressId("guideBack");
                 ((Button)root().lookup("#openTrace")).fire();
                 var owner=stage;
@@ -502,11 +504,15 @@ class ScreenCheck {
                 var table=(TableView<?>)root().lookup(".table-view");
                 TextField search=(TextField)root().lookup(".text-field");
                 search.setText("missing");assertTrue(table.getItems().isEmpty());
+                search.setText("Переменные");assertEquals(1,table.getItems().size());
                 search.setText("score");assertEquals(1,table.getItems().size());
                 table.getSelectionModel().select(0);shot("notes");click("Статистика");
             });
             Thread.sleep(550);
-            fx(()->{shot("stats");click("Главная");});
+            fx(()->{assertEquals(7,((javafx.scene.layout.HBox)root().lookup("#weekChart")).getChildren().size());
+                shot("stats");click("Заметки");
+                assertEquals("score",((TextField)root().lookup("#noteSearch")).getText());
+                click("Главная");});
             Thread.sleep(550);
             fx(()->click("План курса"));
             Thread.sleep(900);
@@ -524,6 +530,8 @@ class ScreenCheck {
             fx(()->{
                 shot("profile-edit");
                 ((TextField)root().lookup("#nickname")).setText("Madi");
+                click("Главная");pressId("openProfile");
+                assertEquals("Madi",((TextField)root().lookup("#nickname")).getText());
                 pressId("saveIdentity");
                 assertEquals("Madi",((Label)root().lookup("#profileName")).getText());
                 assertTrue(app.motion);
@@ -619,6 +627,12 @@ class ScreenCheck {
                 assertEquals(')',a.getText().charAt(a.getCaretPosition()));
                 a.fireEvent(new KeyEvent(KeyEvent.KEY_TYPED,"\"","",KeyCode.UNDEFINED,false,false,false,false));
                 assertTrue(a.getText().contains("println(\"\")"));
+                ((ComboBox<?>)root().lookup("#studioLanguage")).getSelectionModel().select(1);
+                ((ComboBox<?>)root().lookup("#studioLanguage")).getSelectionModel().select(0);
+                var restored=(CodeArea)root().lookup("#source");
+                assertEquals(a.getText(),restored.getText());
+                assertEquals(a.getCaretPosition(),restored.getCaretPosition());
+                assertTrue(root().lookup("#draftStatus").isVisible());
                 ((ComboBox<?>)root().lookup("#studioLanguage")).getSelectionModel().select(1);
                 click("Example");
                 assertEquals("40",((TextArea)root().lookup("#stdin")).getText());

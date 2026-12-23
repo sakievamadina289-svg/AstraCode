@@ -6,6 +6,12 @@ Choose **Trace code** in a lesson or experiment to follow the active example. In
 
 ![Tracing a variable with Navi](docs/walkthrough.gif)
 
+### Returning to your work
+
+During a session the theory guide remembers the last step of each lesson. Notes keep a separate search and selection for each programming language. Searches match lesson titles as well as note titles and text. Progress shows first solves by day for the selected course over the last seven days.
+
+Editor remembers the selection and caret for each language. Ctrl + S opens Save As. Save any source you want to keep before signing out. Program input and editor drafts stay in memory only. Profile changes follow you between tabs until saved, cancelled or signed out.
+
 ### Personal profile
 
 Open the avatar at the top right and select Edit profile. Choose a nickname of up to 32 characters and an optional PNG or JPEG up to 15 MB. The preview uses a centered square crop. Save updates the profile and header. The original login stays the same. When no photo is set, the first letter of your nickname appears instead.
@@ -84,7 +90,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Studio28. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Studio29. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
 
 ## Visual assets
 

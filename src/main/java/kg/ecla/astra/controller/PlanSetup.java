@@ -141,10 +141,12 @@ final class PlanSetup extends VBox {
         b.getStyleClass().add("planChoice");
         var names=new VBox(3,label(title,"sub"),label(subtitle,"muted"));
         var check=label("✓","planTick");check.setVisible(false);
+        names.setMinWidth(0);
         var line=row(icon,expand(names),check);line.setSpacing(18);
         line.prefWidthProperty().bind(b.widthProperty().subtract(44));
-        line.setMinHeight(54);line.setPrefHeight(54);line.setMaxHeight(54);
-        b.setMinHeight(82);b.setPrefHeight(82);b.setMaxHeight(82);
+        int height=page==0?74:54;
+        line.setMinHeight(height);line.setPrefHeight(height);line.setMaxHeight(height);
+        b.setMinHeight(height+28);b.setPrefHeight(height+28);b.setMaxHeight(height+28);
         b.setGraphic(line);b.setMaxWidth(Double.MAX_VALUE);
         b.setMinWidth(0);b.setAccessibleText(title+" "+subtitle);
         options.add(b);return b;
@@ -160,10 +162,20 @@ final class PlanSetup extends VBox {
     }
     private void languages(){
         headline.setText(t("Какой язык хочешь изучать?","Which language would you like to learn?"));
-        hint.setText(t("Я Navi. Помогу составить план. Другие курсы тоже будут доступны.",
-            "I’m Navi. Let’s build your plan. You can still explore other courses."));
-        String[] hints=app.english?new String[]{"Apps and services","First steps and data","Interactive websites","Games and systems","Apps and Unity"}:
-            new String[]{"Приложения и сервисы","Первые шаги и данные","Интерактивные сайты","Игры и системы","Приложения и Unity"};
+        hint.setText(t("Сменить язык программирования можно в профиле. Прогресс сохранится.",
+            "You can switch programming languages in your profile without losing progress."));
+        String[] hints=app.english?new String[]{
+            "Java powers banking services and Android apps.",
+            "Python helps you analyze data and automate tasks.",
+            "JavaScript makes websites respond to clicks and typing.",
+            "C++ powers game engines and fast graphics software.",
+            "C# is used for Windows apps and Unity games."}:
+            new String[]{
+            "На Java создают банковские сервисы и приложения для Android.",
+            "На Python анализируют данные и автоматизируют задачи.",
+            "JavaScript помогает сайтам реагировать на клики и ввод текста.",
+            "На C++ пишут игровые движки и графические редакторы.",
+            "На C# создают приложения для Windows и игры на Unity."};
         var grid=new GridPane();grid.setHgap(12);grid.setVgap(10);
         for(int col=0;col<2;col++){var size=new ColumnConstraints();size.setPercentWidth(50);grid.getColumnConstraints().add(size);}
         for(int i=0;i<5;i++){
@@ -173,7 +185,7 @@ final class PlanSetup extends VBox {
         choices.getChildren().add(grid);select(course);
     }
     private void levels(){
-        headline.setText(t("Как ты знаешь ","How well do you know ")+Lesson.LANGUAGES.get(course)+"?");
+        headline.setText(t("Насколько хорошо ты знаешь ","How well do you know ")+Lesson.LANGUAGES.get(course)+"?");
         hint.setText(assessed?t("Результат: ","Score: ")+score+"/3. "+t("Рекомендую уровень «","Suggested level: “")+new StudyPlan(course,StudyPlan.recommend(score),7,LocalDate.now()).levelName(app.english)+t("». Выбор можно изменить.","”. You can change it."):
             t("Выбери уровень или пройди три задания. Пропущенные уроки останутся открыты.",
               "Pick a level or try three questions. Earlier lessons stay open."));

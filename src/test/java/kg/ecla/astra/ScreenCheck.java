@@ -117,7 +117,7 @@ class ScreenCheck {
             Thread.sleep(550);
             fx(()->{
                 assertNotNull(root().lookup("#planSetup"));
-                assertTrue(root().lookup("#planOption0").getLayoutBounds().getHeight()<=90);
+                assertTrue(root().lookup("#planOption0").getLayoutBounds().getHeight()<=105);
                 assertNull(root().lookup("#planNext"));
                 shot("plan-language");pressId("planOption0");
             });
@@ -176,10 +176,15 @@ class ScreenCheck {
                 assertNotNull(root().lookup("#reminderEmail"));
                 assertInstanceOf(PasswordField.class,root().lookup("#reminderPassword"));
                 pressId("closeMail");stage=owner;
-                assertTrue(((Button)root().lookup("#changePlan")).getText().contains("10 мин"));
+                assertNotNull(root().lookup("#module"));
                 assertNull(root().lookup("#planSetup"));
-                pressId("changePlan");pressId("planOption1");pressId("cancelPlan");
-                assertTrue(((Button)root().lookup("#changePlan")).getText().startsWith("Java "));
+                click("M");pressId("editPlan");pressId("planOption1");pressId("cancelPlan");
+                click("Главная");
+                assertNull(root().lookup(".course"));
+                assertTrue(((Button)root().lookup("#dailyGoal")).getTooltip().getText().startsWith("Java "));
+            });
+            Thread.sleep(600);
+            fx(()->{
                 root().applyCss();root().layout();
                 preview=new MotionPreview(root().lookup("#destinations"));
                 if(Boolean.getBoolean("demo.tabs"))preview.start();
@@ -441,7 +446,9 @@ class ScreenCheck {
                 fx(()->ready.set(root().lookup("#header")!=null));
                 if(ready.get())break;
             }
-            fx(()->{assertNull(root().lookup("#planSetup"));click("EN");click("☀");shot("english-home");click("Lessons");((Button)root().lookup("#unit5")).fire();click("Project");});
+            fx(()->{assertNull(root().lookup("#planSetup"));assertNotNull(root().lookup("#module"));click("EN");click("☀");click("Home");});
+            Thread.sleep(550);
+            fx(()->{shot("english-home");click("Lessons");((Button)root().lookup("#unit5")).fire();click("Project");});
             Thread.sleep(410);
             fx(()->{
                 shot("english-project");
@@ -565,12 +572,22 @@ class ScreenCheck {
             awaitCode();
             fx(()->{
                 assertEquals("42",((TextArea)root().lookup("#console")).getText().strip());
-                click("Home");click("Course path");
+                click("M");pressId("editPlan");
             });
+            for(int index:new int[]{1,0,1,1,1}){
+                Thread.sleep(810);
+                fx(()->pressId("planOption"+index));
+            }
+            Thread.sleep(820);
             fx(()->{
-                ((Button)root().lookup("#pathLang1")).fire();
+                pressId("planFinish");
+                assertNotNull(root().lookup("#module"));
+                click("Home");
+                assertTrue(((Button)root().lookup("#dailyGoal")).getTooltip().getText().startsWith("Python "));
+                click("Course path");
+                assertNull(root().lookup("#pathLang1"));
             });
-            Thread.sleep(410);
+            Thread.sleep(510);
             fx(()->{
                 shot("python-route");
                 ((Button)root().lookup("#finalChallenge")).fire();

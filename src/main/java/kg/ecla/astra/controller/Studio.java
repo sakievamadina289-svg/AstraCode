@@ -32,6 +32,7 @@ final class Studio {
     private final boolean[] dirty=new boolean[5];
     private final Result[] results=new Result[5];
     private int language;
+    void selectCourse(int course){language=course;}
     private boolean trusted;
     private LocalRunner current;
     private CodeArea source;

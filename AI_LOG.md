@@ -153,3 +153,9 @@ Tested 45 course, level and duration combinations, prior backup restoration, per
 The student requested automatic forward movement after each choice, a back arrow and 5, 10 or 15 minutes of daily practice. The old plan deadline survives edits to minutes only. Accounts with a saved plan and no daily time start on the new question. The final save is explicit. The optional email integration uses Gmail SMTP to the same address and a per-user scheduled Windows task. Device credentials are protected by Windows DPAPI, outside the SQLite backup and the repository. Disabling email removes the credential file and requests removal of the task.
 
 ScreenCheck verified automatic navigation, placement answers, reverse navigation, changing 15 minutes to 10, opening the mail form without credentials, cancelling edits and signing in again. Tests cover the reminder decision, read-only database access with a temporary account, protected local settings, legacy backups and a disconnected mail transport. A local smoke check created an in-memory Windows task definition without registering it. The packaged reminder worker exited normally without configuration. No real Gmail authentication or email delivery was tested.
+
+## 2026-12-23 — Active programming course
+
+The student requested short examples of how each language is used, a clearer experience question and direct entry into the selected course. The saved plan now determines the lesson on sign-in, home chapter, course path, notebook, statistics and initial editor language. Profile allows course changes. Interface translation remains independent.
+
+ScreenCheck used a temporary account to exercise onboarding, cancelling a course change, signing in again, switching from Java to Python and completing Python practice. The Windows build passed 31 regular tests and this UI scenario.

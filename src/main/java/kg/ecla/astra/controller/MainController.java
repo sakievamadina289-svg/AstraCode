@@ -37,7 +37,13 @@ public class MainController {
     private Lesson lesson(){return new Lesson(id,app.english);}
     private Progress at(int key){return progress.getOrDefault(key,Progress.EMPTY);}
     private long count(int c){return progress.entrySet().stream().filter(e->new Lesson(e.getKey(),true).course()==c&&e.getValue().complete()).count();}
-    private long solved(){return progress.values().stream().filter(Progress::complete).count();}
+    private Map<Integer,Progress> courseProgress(){
+        var active=new HashMap<Integer,Progress>();
+        progress.forEach((key,value)->{
+            if(new Lesson(key,true).course()==plan.course())active.put(key,value);
+        });
+        return active;
+    }
     private StudyPlan plan;
     private long today(){return plan.today(progress,LocalDate.now());}
     private int target(){return plan.target(progress,LocalDate.now());}
@@ -46,8 +52,8 @@ public class MainController {
         header.setManaged(false);header.setVisible(false);
         var flow=new PlanSetup(app,plan,progress,(selected,connectMail)->attempt(()->{
             dao.savePlan(selected);
-            plan=selected;id=plan.next(progress);parameter=lesson().parameter();
-            lab.reset();tab=0;reset();page=0;
+            plan=selected;
+            focusCourse();
             leaveSetup();
             if(connectMail)new MailSettings(app).show();
         }),plan==null||plan.minutes()==0?null:()->attempt(this::leaveSetup));
@@ -58,8 +64,12 @@ public class MainController {
         header.setManaged(true);header.setVisible(true);
         render();scroll.setVvalue(0);
     }
-    private int resume(){
-        return lesson().course()==plan.course()?plan.next(progress):CoursePath.resume(id,progress);
+    private void focusCourse(){
+        id=plan.next(progress);
+        parameter=lesson().parameter();
+        studio.selectCourse(plan.course());
+        lab.reset();tab=0;reset();
+        page=plan.remaining(progress)==0?8:1;
     }
     private String planStatus(){
         String dates=plan.deadline().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
@@ -80,8 +90,6 @@ public class MainController {
         });
         progress=dao.progress();reviews=dao.reviews();
         plan=dao.plan();
-        id=plan==null?Lesson.key(0,0):plan.next(progress);
-        parameter=lesson().parameter();
         // Scene-level shortcuts are removed when the user signs out.
         app.window().getScene().setOnKeyPressed(event->{
             if(page!=1||tab!=2||lesson().workshop()||event.isControlDown()||event.isAltDown())return;
@@ -91,7 +99,7 @@ public class MainController {
             if(n>=0){event.consume();attempt(()->pick(n));}
             if(event.getCode()==KeyCode.ENTER&&choice>=0&&!checked){event.consume();attempt(this::check);}
         });
-        if(plan==null||plan.minutes()==0)setup();else render();
+        if(plan==null||plan.minutes()==0)setup();else {focusCourse();render();}
     }
     @FunctionalInterface private interface Action {void run()throws Exception;}
     private void attempt(Action a){
@@ -165,14 +173,6 @@ public class MainController {
             Motion.lesson(body,direction);
         }
     }
-    private int next(int course){
-        if(course==plan.course())return plan.next(progress);
-        for(int j=0;j<Lesson.SIZE;j++){
-            int key=Lesson.key(course,j);
-            if(!at(key).complete())return key;
-        }
-        return Lesson.key(course,0);
-    }
     private VBox frame(Node... nodes){
         var frame=box("frame",nodes);frame.setMaxWidth(1160);frame.setSpacing(20);return frame;
     }
@@ -215,26 +215,15 @@ public class MainController {
     }
     private VBox path(){
         int course=lesson().course();
-        int target=resume();
+        int target=plan.next(progress);
         var resume=button(at(target).wrong()?t("Исправить ошибку","Review mistake"):t("Продолжить →","Continue →"),
             "primary",()->{open(target);if(at(target).wrong())mode(2);});
         var title=row(languageIcon(course,36),label(lesson().language(),"title"),gap(),
             label(count(course)+" / "+Lesson.SIZE+"  "+t("уроков","lessons"),"muted"),resume);
-        var choose=row();
-        for(int c=0;c<5;c++){
-            int selected=c;
-            var lang=button(Lesson.LANGUAGES.get(c),c==course?"selected":"plain",()->{
-                int key=progress.keySet().stream().filter(k->new Lesson(k,true).course()==selected)
-                    .max(Comparator.comparingInt(k->new Lesson(k,true).position())).orElse(Lesson.key(selected,0));
-                if(selected!=course){id=selected==plan.course()?plan.next(progress):CoursePath.resume(key,progress);lab.reset();tab=0;reset();parameter=lesson().parameter();update(at(id));}
-                go(7);
-            });
-            lang.setId("pathLang"+c);lang.setGraphic(languageIcon(c,20));choose.getChildren().add(expand(lang));
-        }
         var projects=java.util.stream.IntStream.range(0,Lesson.SIZE).filter(i->new Lesson(Lesson.key(course,i),true).project()&&at(Lesson.key(course,i)).complete()).count();
         var detail=row(label(t("Этап ","Stage ")+(new Lesson(target,true).stage()+1)+" / 8","muted"),gap(),
                 label(t("Проекты  ","Projects  ")+projects+" / 8","muted"));
-        var view=frame(choose,title,expand(new ProgressBar(count(course)/(double)Lesson.SIZE)),detail);
+        var view=frame(title,expand(new ProgressBar(count(course)/(double)Lesson.SIZE)),detail);
         var queue=due();
         if(!queue.isEmpty())view.getChildren().add(recall(queue.getFirst(),true));
         int active=new Lesson(target,true).stage();
@@ -272,8 +261,8 @@ public class MainController {
         return view;
     }
     private VBox home(){
-        int key=resume();
-        var milestones=Milestones.from(progress,LocalDate.now());
+        int key=plan.next(progress);
+        var milestones=Milestones.from(courseProgress(),LocalDate.now());
         var current=new Lesson(key,app.english);
         var date=LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern(
             app.english?"EEEE, MMMM d":"EEEE, d MMMM",app.english?Locale.ENGLISH:Locale.forLanguageTag("ru")));
@@ -285,8 +274,7 @@ public class MainController {
         if(plan.remaining(progress)==0)daily.setText(t("План выполнен","Plan complete"));
         else if(target()==0)daily.setText(t("День повторения","Review day"));
         daily.setTooltip(new Tooltip(planStatus()));
-        var change=button(planStatus(),"plain",this::setup);
-        change.setId("changePlan");
+        var change=label(planStatus(),"muted");
         var hello=row(intro,gap(),change,label(milestones.xp()+" XP","muted"),daily);
         boolean finished=plan.course()==current.course()&&plan.remaining(progress)==0;
         var start=button(finished?t("Финальное испытание","Final challenge"):at(key).wrong()?t("Разобрать ошибку","Review mistake"):
@@ -307,30 +295,23 @@ public class MainController {
         corners.heightProperty().bind(hero.heightProperty());
         corners.setArcHeight(40);corners.setArcWidth(40);
         hero.setClip(corners);
-        var cards=row();cards.setSpacing(14);
-        for(int i=0;i<5;i++){
-            int c=i;
-            var arrow=glyph("M3 14L15 2M4 2H15V13");
-            var mark=new StackPane(languageIcon(c,45));mark.setMinSize(48,48);
-            var title=label(Lesson.LANGUAGES.get(i),"courseName");
-            var detail=label((i==plan.course()&&plan.remaining(progress)==0)?t("План выполнен","Plan complete"):count(i)==Lesson.SIZE?t("Завершён","Completed"):new Lesson(next(c),app.english).title(),"courseNext");
-            var counter=label(count(i)+"/"+Lesson.SIZE,"courseCount");
-            var state=new boolean[Lesson.SIZE];
-            for(int k=0;k<state.length;k++)state[k]=at(Lesson.key(c,k)).complete();
-            var tile=box("tile",row(mark,gap(),arrow),title,row(detail,gap(),counter),segments(c,state));
-            tile.setPrefSize(130,126);tile.setMinHeight(126);tile.setMaxHeight(126);
-            var b=button("","course",()->open(next(c))); 
-            b.getStyleClass().add("course"+i);
-            b.setGraphic(tile);b.setMinWidth(0);b.setPrefWidth(150);b.setMaxWidth(500);
-            b.setMinHeight(164);b.setPrefHeight(164);b.setMaxHeight(164);
-            tile.prefWidthProperty().bind(b.widthProperty().subtract(34));
-            b.setAccessibleText(Lesson.LANGUAGES.get(i)+" "+count(i)+"/"+Lesson.SIZE);
-            if(current.course()==i)b.getStyleClass().add("current");
-            cards.getChildren().add(expand(b));
+        int course=plan.course(),stage=current.stage();
+        var chapter=box("card",row(label(CoursePath.stage(course,stage,app.english),"sub"),gap(),
+            label(plan.language()+"   ·   "+count(course)+" / "+Lesson.SIZE,"muted")),
+            label(CoursePath.purpose(course,stage,app.english),"muted"));
+        chapter.setSpacing(6);
+        for(int pos=Lesson.start(stage);pos<Lesson.start(stage+1);pos++){
+            int unitKey=Lesson.key(course,pos);
+            var unit=new Lesson(unitKey,app.english);
+            String mark=at(unitKey).complete()?"✓":String.format("%02d",pos+1);
+            var link=button(mark+"     "+unit.title()+(unit.project()?t("    ·    Проект","    ·    Project"):""),
+                unitKey==key?"selected":"plain",()->open(unitKey));
+            link.setAlignment(Pos.CENTER_LEFT);
+            chapter.getChildren().add(expand(link));
         }
-        var v=frame(hello,hero,row(label(t("Курсы","Courses"),"heading"),gap(),label(current.language()+"   ·   "+count(current.course())+" / "+Lesson.SIZE,"muted")),cards);
+        var v=frame(hello,hero,chapter);
         var bookmarks=new FlowPane(10,10);
-        for(int i=0;i<Lesson.TOTAL;i++)if(at(i).bookmark()){
+        for(int i=0;i<Lesson.TOTAL;i++)if(at(i).bookmark()&&new Lesson(i,true).course()==plan.course()){
             int saved=i;var item=new Lesson(i,app.english);
             bookmarks.getChildren().add(button(item.language()+" · "+item.title(),"outline",()->open(saved)));
         }
@@ -530,7 +511,7 @@ public class MainController {
         var col=new TableColumn<Note,String>(title);col.setCellValueFactory(cell->new ReadOnlyStringWrapper(f.apply(cell.getValue())));return col;
     }
     private VBox notebook()throws Exception{
-        var notes=dao.notes();
+        var notes=dao.notes().stream().filter(n->n.language().equals(plan.language())).toList();
         var table=new TableView<Note>();
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.getColumns().add(column(t("Заголовок","Title"),Note::title));
@@ -558,18 +539,18 @@ public class MainController {
         var title=new TextField(note==null?"":note.title());
         var body=new TextArea(note==null?"":note.body());body.setWrapText(true);body.setPrefRowCount(8);
         var lesson=new ComboBox<String>();
-        for(int i=0;i<Lesson.TOTAL;i++){
-            var item=new Lesson(Lesson.ordered(i),app.english);lesson.getItems().add(item.language()+" · "+item.title());
+        for(int i=0;i<Lesson.SIZE;i++){
+            var item=new Lesson(Lesson.key(plan.course(),i),app.english);lesson.getItems().add(item.language()+" · "+item.title());
         }
         var selected=new Lesson(note==null?id:note.lesson(),app.english);
-        lesson.getSelectionModel().select(selected.course()*Lesson.SIZE+selected.position());
+        lesson.getSelectionModel().select(selected.position());
         var error=label("","error");
         var dialog=new Dialog<Void>();dialog.initOwner(app.window());dialog.setTitle(t("Заметка","Note"));
         Action save=()->{
             if(title.getText().isBlank()||title.getLength()>100||body.getText().isBlank()||body.getLength()>10000){
                 error.setText(t("Заполни заголовок (до 100 символов) и текст (до 10 000).","Enter a title (max 100) and text (max 10,000)."));return;
             }
-            dao.save(note==null?0:note.id(),Lesson.ordered(lesson.getSelectionModel().getSelectedIndex()),title.getText().strip(),body.getText());go(2);
+            dao.save(note==null?0:note.id(),Lesson.key(plan.course(),lesson.getSelectionModel().getSelectedIndex()),title.getText().strip(),body.getText());go(2);
             dialog.close();
         };
         var cancel=new ButtonType(t("Отмена","Cancel"),ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -584,17 +565,18 @@ public class MainController {
         dialog.showAndWait();
     }
     private VBox stats(){
+        var progress=courseProgress();
         int tries=progress.values().stream().mapToInt(Progress::attempts).sum(),hits=progress.values().stream().mapToInt(Progress::hits).sum();
         var metrics=row();
         for(String[] pair:List.of(new String[]{t("Сегодня","Today"),target()==0?"✓":today()+" / "+target()},
-                new String[]{t("Решено","Solved"),solved()+" / "+Lesson.TOTAL},new String[]{t("Попытки","Attempts"),""+tries},
+                new String[]{t("Решено","Solved"),count(plan.course())+" / "+Lesson.SIZE},new String[]{t("Попытки","Attempts"),""+tries},
                 new String[]{t("Точность","Accuracy"),tries==0?"—":Math.round(100.0*hits/tries)+"%"})){
             metrics.getChildren().add(expand(box("card",label(pair[0],"muted"),label(pair[1],"heading"))));
         }
         var m=Milestones.from(progress,LocalDate.now());
         var rewards=row(label(m.xp()+" XP","sub"),label(t("+10 за первый успех в уроке","+10 per first solve"),"muted"),gap(),
             label(t("Дней подряд с новыми решениями","Days in a row with new solves")+"  "+m.streak(),"body"),gap(),
-            label(t("Проекты","Projects")+"  "+m.projects()+" / "+Lesson.STAGES*Lesson.LANGUAGES.size(),"body"));
+            label(t("Проекты","Projects")+"  "+m.projects()+" / "+Lesson.STAGES,"body"));
         var v=frame(label(t("Статистика","Progress"),"title"),metrics,rewards);
         if(!m.review().isEmpty()){
             var review=row(label(t("Повтори с Navi","Review with Navi"),"sub"));
@@ -606,11 +588,9 @@ public class MainController {
             }
             v.getChildren().add(review);
         }
-        v.getChildren().add(label(t("Курсы","Courses"),"heading"));
-        for(int i=0;i<5;i++){
-            int c=i;var b=button(Lesson.LANGUAGES.get(i),"plain",()->open(next(c)));b.setGraphic(languageIcon(i,23));b.setGraphicTextGap(10);b.setAlignment(Pos.CENTER_LEFT);b.setPrefWidth(168);
-            v.getChildren().add(row(b,expand(new ProgressBar(count(i)/(double)Lesson.SIZE)),label(count(i)+" / "+Lesson.SIZE,"muted")));
-        }
+        int course=plan.course();
+        v.getChildren().add(row(languageIcon(course,25),label(plan.language(),"sub"),
+            expand(new ProgressBar(count(course)/(double)Lesson.SIZE)),label(count(course)+" / "+Lesson.SIZE,"muted")));
         var week=row();
         for(int j=6;j>=0;j--){
             LocalDate date=LocalDate.now().minusDays(j);
@@ -622,7 +602,7 @@ public class MainController {
     }
     private VBox profile(){
         var status=label("","good");
-        var revise=button(t("Изменить план","Edit plan"),"outline",this::setup);
+        var revise=button(t("Сменить язык программирования","Change programming language"),"outline",this::setup);
         revise.setId("editPlan");
         var settings=box("card",label(name,"heading"),
             row(languageIcon(plan.course(),30),label(planStatus(),"sub"),gap(),revise),

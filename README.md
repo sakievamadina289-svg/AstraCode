@@ -1,6 +1,6 @@
 # AstraCode
 
-Offline Windows learning app for five languages. Each course has eight stages with 32 units in total, including eight guided mini-projects. Beginner plans start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
+Offline Windows learning app for five languages. Each course has 32 basic lessons and 48 additional activities across 12 modules. The modules share goals across languages with language-specific code. Choose Lessons 33–80 from Home or Lessons. Each module has a prediction, ordering task, debugging task and independent project. The last two run as functions over 18 inputs. Beginner plans start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
 
 Choose **Trace code** in a lesson or experiment to follow the active example. In Predict, **Trace solution** becomes available after an attempt. Use Next and Back (arrow keys), Play and Pause (Space), Restart or 0.5× / 1× / 2× speed. The highlighted line shows which instruction produced the current variables. The console fills at the print step. The walkthrough uses authored snapshots for the five courses. It does not execute student input or debug arbitrary Editor programs.
 
@@ -85,6 +85,8 @@ Programs are **not sandboxed**. They run with the current Windows user permissio
 Run the optional Windows integration suite with all five tools installed using `mvnw.cmd "-Dtest=RunnerCheck,ScreenCheck,StorageTest,LanguageSupportTest" test`.
 
 ## Course data
+
+The extended_work table stores practice history, first completion and review dates. daily_steps tracks the daily goal and independent_work stores successful basic coding milestones. Drafts and explanation text are not stored in these tables.
 
 The 15 original lesson IDs keep their original meaning. Existing databases and valid legacy backups gain the extra 65 records on open or restore. Back up your database before upgrading. Older builds cannot interpret new lesson IDs. The guided checker compares specific tokens and the expected output. It does not grade equivalent arbitrary programs.
 
@@ -173,7 +175,7 @@ WritingLessonTest checks both languages of instruction. Run .\mvnw.cmd "-Dtest=W
 
 Open Course path from Home or the lesson sidebar. The trail opens at the first unfinished lesson in the saved plan. Check marks show completed lessons, a blue ring marks the current step and stars mark upcoming mini-projects. Skipped chapters remain available for review. Every step opens directly, including later lessons.
 
-Use the chapter list to move along the trail, Show current lesson to return to your position and Continue to open the lesson. Each of the eight chapters ends with a guided project. The optional final challenge appears at the end of the trail.
+Use the chapter list to move along the trail, Show current lesson to return to your position and the current lesson node to open the lesson. Each of the eight chapters ends with a guided project. The optional final challenge appears at the end of the trail.
 
 Navi stands beside the current lesson. The first time you complete a lesson, a brief XP card appears and the course trail opens automatically. Once the map is visible, Navi jumps from the newly completed step to the first unfinished lesson or to the final challenge. As Navi lands, a speech bubble shows the next lesson title. Choose Start to open that lesson or, when the plan is complete, the final challenge. Completing a later lesson early leaves Navi beside your current goal. Replaying a completed lesson does not trigger the jump.
 

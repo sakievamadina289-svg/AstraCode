@@ -260,3 +260,11 @@ OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
 Prompt summary — Improve the learning experience, Navi, course content, visual design, motivation and verify Capstone requirements.
 
 Integrated the extended catalogue, source editor and prediction forms with new daily challenges, weekly comparisons, activity calendar and milestones. The first catalogue showed only one chapter on screen. After constraining card height and rechecking the screenshot, two sections fit. Verified with 51 tests including real toolchains and a separate JavaFX ScreenCheck using temporary data. The exercise model shares some concepts across all five languages. Classifying explanations remains advisory.
+
+## 2026-12-24 · Capstone check and guide
+
+OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Improve the learning experience, Navi, course content, visual design, motivation and verify Capstone requirements.
+
+Inspected the brief and the current repository. Removed obsolete instructions for avatar selection, one-case coding tasks and the initial course picker. Updated the guide with current test screenshots, rendered all ten pages and verified the page count. The ten-day history requirement is still unmet. The student must review the implementation and present it personally.

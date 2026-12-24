@@ -268,3 +268,11 @@ OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
 Prompt summary — Improve the learning experience, Navi, course content, visual design, motivation and verify Capstone requirements.
 
 Inspected the brief and the current repository. Removed obsolete instructions for avatar selection, one-case coding tasks and the initial course picker. Updated the guide with current test screenshots, rendered all ten pages and verified the page count. The ten-day history requirement is still unmet. The student must review the implementation and present it personally.
+
+## 2026-12-24 · Final submission preparation
+
+OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Finalize AstraCode for tomorrow’s deadline, publish the installer and guide, and prepare a recording script.
+
+Kept the tested 2.17.0 build and distinguished its product version from the required v1.0.0 capstone tag. Corrected a stale build directory in README after checking package.ps1. Reworked the timed demonstration and prepared ten defense slides from app screenshots. Reviewed the slide renders. The Maven run with lab execution enabled passed 51 tests with no skips. A separate launcher produced a fresh local study database for rehearsal. This does not verify installation on a clean Windows machine. The student still needs to review the material, record the demonstration and submit it.

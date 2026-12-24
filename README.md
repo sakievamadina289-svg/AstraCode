@@ -1,5 +1,11 @@
 # AstraCode
 
+[Windows download](https://github.com/sakievamadina289-svg/AstraCode/releases/tag/v1.0.0) · [User guide](docs/AstraCode-Guide.pdf) · [Demo plan](DEMO.md)
+
+The capstone tag is v1.0.0. The product version is 2.17.0. The installer includes the Java runtime for the interface. Student programs use external language tools.
+
+Screencast pending student narration.
+
 Offline Windows learning app for five languages. Each course has 32 basic lessons and 48 additional activities across 12 modules. The modules share goals across languages with language-specific code. Choose Lessons 33–80 from Home or Lessons. Each module has a prediction, ordering task, debugging task and independent project. The last two run as functions over 18 inputs. Beginner plans start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
 
 Choose **Trace code** in a lesson or experiment to follow the active example. In Predict, **Trace solution** becomes available after an attempt. Use Next and Back (arrow keys), Play and Pause (Space), Restart or 0.5× / 1× / 2× speed. The highlighted line shows which instruction produced the current variables. The console fills at the print step. The walkthrough uses authored snapshots for the five courses. It does not execute student input or debug arbitrary Editor programs.
@@ -108,7 +114,7 @@ ScreenCheck opens JavaFX on the local desktop with an isolated temporary databas
 .\package.ps1
 ```
 
-The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Today214. Repeated builds create a dated subfolder. Before publishing, install and uninstall on a clean Windows 10/11 machine without Java, then attach the verified installer to a v1.0.0 GitHub Release.
+The build uses jpackage and the Launcher entry point. Keep the portable AstraCode folder intact. Its executable depends on app and runtime subdirectories. The installer and the portable build are generated in dist/Learn217. Repeated builds create a dated subfolder. A clean Windows 10/11 install and uninstall without a separate JDK remains a manual verification step.
 
 ## Visual assets
 

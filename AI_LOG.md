@@ -244,3 +244,11 @@ OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
 Prompt summary — Improve the learning experience, Navi, course content, visual design, motivation and verify Capstone requirements.
 
 The 2.14–2.16 work added multi-input execution and separate independent milestones. A test initially relied on a fixed answer and an old message. Corrected the expected interaction and verified 48 tests and a separate screen run. This session adds optional local discussion, a cause-and-effect prompt and recall after a wrong prediction. Kept the student in charge of self-assessment since word overlap cannot establish correctness. Added ExplanationTest for the fallback. No learner prose is logged.
+
+## 2026-12-24 · Extended course library
+
+OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Improve the learning experience, Navi, course content, visual design, motivation and verify Capstone requirements.
+
+Added 48 more activities for each of five languages. The first order exercise on overriding had too few lines for its interaction. Separated the method call and return. PathLabTest executed every reference implementation on the installed runtimes. StorageTest checks course isolation, backup and spaced repetition.

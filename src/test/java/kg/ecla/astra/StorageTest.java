@@ -37,10 +37,18 @@ class StorageTest {
             dao.record(key,null,NaviMemory.Activity.WRITING,NaviMemory.Kind.OUTPUT,0);
             assertTrue(dao.independentWork().isEmpty());
             dao.record(key,null,NaviMemory.Activity.WRITING,null,0);
+            dao.practice(1,47,false,day);
+            assertEquals(1,dao.extended(1).get(47).misses());
+            assertFalse(dao.extended(1).get(47).done());
+            dao.practice(1,47,true,day);
+            dao.practice(1,47,true,day.plusDays(1));
+            assertEquals(day.plusDays(4),dao.extended(1).get(47).due());
+            assertTrue(dao.extended(0).isEmpty());
             var backup=dir.resolve("days-backup.db");
             db.backup(backup);dao.studyDay(0,day.minusDays(1));db.restore(backup);
             assertEquals(2,dao.studyDays(0).size());
             assertEquals(Set.of(key),dao.independentWork());
+            assertEquals(day,dao.extended(1).get(47).solved());
             assertEquals(key,dao.completedStep(0,day));
         }
     }

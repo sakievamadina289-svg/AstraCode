@@ -40,6 +40,7 @@ public final class Database {
         if(count!=Lesson.LEGACY&&count!=Lesson.ORIGINAL&&count!=Lesson.TOTAL)throw new IOException();
         if(count<Lesson.TOTAL)seed(c);
     }
+    private static final String EXT="CREATE TABLE IF NOT EXISTS extended_work(course INTEGER,unit INTEGER,misses INTEGER,solved TEXT,last_day TEXT,due TEXT,level INTEGER,PRIMARY KEY(course,unit))";
     private static final String INDEPENDENT="CREATE TABLE IF NOT EXISTS independent_work(lesson_id INTEGER PRIMARY KEY REFERENCES lessons(id))";
     private static final String STEPS="CREATE TABLE IF NOT EXISTS daily_steps(course INTEGER NOT NULL,day TEXT NOT NULL,lesson INTEGER NOT NULL,PRIMARY KEY(course,day))";
     private static final String DAYS="CREATE TABLE IF NOT EXISTS study_days(course INTEGER NOT NULL,day TEXT NOT NULL,PRIMARY KEY(course,day))";
@@ -50,7 +51,7 @@ public final class Database {
     private static final String PLAN="CREATE TABLE IF NOT EXISTS study_plan(user_id INTEGER PRIMARY KEY REFERENCES users(id),course INTEGER NOT NULL,level INTEGER NOT NULL,days INTEGER NOT NULL,started TEXT NOT NULL)";
     private static final String REVIEW="CREATE TABLE IF NOT EXISTS reviews(lesson_id INTEGER PRIMARY KEY REFERENCES lessons(id),due TEXT NOT NULL,level INTEGER NOT NULL)";
     private static final String[] SCHEMA={
-        REVIEW,PLAN,TIME_GOAL,PROFILE,MEMORY,ADAPTIVE,DAYS,STEPS,INDEPENDENT,
+        REVIEW,PLAN,TIME_GOAL,PROFILE,MEMORY,ADAPTIVE,DAYS,STEPS,INDEPENDENT,EXT,
         "CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY CHECK(id=1),name TEXT NOT NULL,verifier TEXT NOT NULL,key_salt TEXT NOT NULL, failures INTEGER DEFAULT 0, locked_until INTEGER DEFAULT 0,goal INTEGER DEFAULT 3,dark INTEGER DEFAULT 0,english INTEGER DEFAULT 0)",
         "CREATE TABLE IF NOT EXISTS lessons(id INTEGER PRIMARY KEY,language TEXT NOT NULL,topic INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY,user_id INTEGER REFERENCES users(id),lesson_id INTEGER REFERENCES lessons(id),title TEXT NOT NULL,body TEXT NOT NULL,updated TEXT NOT NULL)",
@@ -90,6 +91,7 @@ public final class Database {
                     for(String sql:SCHEMA) required.add(sql.replace(" IF NOT EXISTS",""));
                     while(r.next())if(!required.remove(r.getString(1)))throw new IOException();
                     // Older backups predate the review schedule. All original tables remain required.
+                    required.remove(EXT.replace(" IF NOT EXISTS",""));
                     required.remove(INDEPENDENT.replace(" IF NOT EXISTS",""));
                     required.remove(STEPS.replace(" IF NOT EXISTS",""));
                     required.remove(DAYS.replace(" IF NOT EXISTS",""));
@@ -106,6 +108,7 @@ public final class Database {
                 }
                 try(var p=c.prepareStatement(REVIEW)){p.execute();}
                 try(var p=c.prepareStatement(PLAN)){p.execute();}
+                try(var p=c.prepareStatement(EXT)){p.execute();}
                 try(var p=c.prepareStatement(INDEPENDENT)){p.execute();}
                 try(var p=c.prepareStatement(STEPS)){p.execute();}
                 try(var p=c.prepareStatement(DAYS)){p.execute();}

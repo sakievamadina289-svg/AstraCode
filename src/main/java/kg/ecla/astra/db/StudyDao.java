@@ -107,6 +107,46 @@ public final class StudyDao {
         }
         return Set.copyOf(dates);
     }
+    public record Work(int misses,LocalDate solved,LocalDate last,LocalDate due,int level){
+        public boolean done(){return solved!=null;}
+        public boolean needsPractice(LocalDate now){return !due.isAfter(now);}
+    }
+    public Map<Integer,Work> extended(int course)throws Exception{
+        var data=new HashMap<Integer,Work>();
+        try(var c=db.open();var p=c.prepareStatement("SELECT unit,misses,solved,last_day,due,level FROM extended_work WHERE course=?")){
+            p.setInt(1,course);
+            try(var r=p.executeQuery()){
+                while(r.next()){
+                    int index=Objects.checkIndex(r.getInt(1),PathLab.SIZE);
+                    var solved=r.getString(3);
+                    data.put(index,new Work(r.getInt(2),solved==null?null:LocalDate.parse(solved),LocalDate.parse(r.getString(4)),LocalDate.parse(r.getString(5)),r.getInt(6)));
+                }
+            }
+        }
+        return data;
+    }
+    public void practice(int course,int unit,boolean ok,LocalDate today)throws Exception{
+        Objects.checkIndex(unit,PathLab.SIZE);Objects.checkIndex(course,Lesson.LANGUAGES.size());
+        var old=extended(course).get(unit);
+        int misses=ok?0:1+(old==null?0:old.misses());
+        int level=ok&&old!=null&&old.done()&&old.misses()==0?
+            Math.min(3,old.level()+(old.needsPractice(today)?1:0)):0;
+        LocalDate due=ok?today.plusDays(new int[]{1,3,7,14}[level]):today;
+        if(ok&&old!=null&&!old.needsPractice(today))due=old.due();
+        try(var c=db.open();var p=c.prepareStatement("""
+            INSERT INTO extended_work(course,unit,misses,solved,last_day,due,level) VALUES(?,?,?,?,?,?,?)
+            ON CONFLICT(course,unit) DO UPDATE SET misses=excluded.misses,solved=coalesce(extended_work.solved,excluded.solved),
+            last_day=excluded.last_day,due=excluded.due,level=excluded.level""")){
+            c.setAutoCommit(false);
+            p.setInt(1,course);p.setInt(2,unit);p.setInt(3,misses);p.setString(4,ok?today.toString():null);
+            p.setString(5,today.toString());p.setString(6,due.toString());p.setInt(7,level);p.executeUpdate();
+            studyDay(c,course,today);
+            if(ok)try(var day=c.prepareStatement("INSERT OR IGNORE INTO daily_steps(course,day,lesson) VALUES(?,?,?)")){
+                day.setInt(1,course);day.setString(2,today.toString());day.setInt(3,Lesson.TOTAL+unit);day.executeUpdate();
+            }
+            c.commit();
+        }
+    }
     public Set<Integer> independentWork()throws Exception{
         var keys=new HashSet<Integer>();
         try(var c=db.open();var p=c.prepareStatement("SELECT lesson_id FROM independent_work");var rows=p.executeQuery()){

@@ -67,7 +67,7 @@ public record Lesson(int id,boolean en) {
     }
     public int parameter(){return topic()==0?2:3;}
     public int result(boolean practice,int value){return resultFrom(initial(practice),value);}
-    int resultFrom(int x,int value){
+    public int resultFrom(int x,int value){
         return switch(topic()){case 0 -> x+value;case 1 -> x>value?x-1:x;default -> x+2*value;};
     }
     public int answer(){return result(true,parameter());}
@@ -82,7 +82,7 @@ public record Lesson(int id,boolean en) {
         return options;
     }
     public String code(boolean practice,int value){return codeFrom(initial(practice),value);}
-    String codeFrom(int start,int value){
+    public String codeFrom(int start,int value){
         String n=name();
         boolean py=course()==1;
         String first=(py?"":course()==2?"let ":"int ")+n+" = "+start+(py?"":";");

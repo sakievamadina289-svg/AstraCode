@@ -25,6 +25,7 @@ public class MainController {
     @FXML private ScrollPane scroll;
     private App app;
     private Studio studio;
+    private PracticePath advanced;
     private NavigationBar navigation;
     private Database db;
     private StudyDao dao;
@@ -78,6 +79,7 @@ public class MainController {
     private int today()throws Exception{return completedKey(LocalDate.now())<0?0:1;}
     private int completedKey(LocalDate day)throws Exception{
         int key=dao.completedStep(plan.course(),day);
+        if(key>=Lesson.TOTAL&&key<Lesson.TOTAL+PathLab.SIZE)return key;
         if(key>=0&&key<Lesson.TOTAL&&new Lesson(key,true).course()==plan.course())return key;
         return courseProgress().entrySet().stream().filter(e->day.toString().equals(e.getValue().solved()))
             .mapToInt(Map.Entry::getKey).min().orElse(-1);
@@ -123,10 +125,11 @@ public class MainController {
     public void init(App app,Database db,StudyDao dao,String name)throws Exception{
         reward=new LessonCelebration(celebration);
         this.app=app;this.db=db;this.dao=dao;this.name=name;identity=dao.profile();memories=dao.memories();
+        advanced=new PracticePath(app,dao,()->attempt(()->go(9)),()->attempt(()->go(0)));
         studio=new Studio(app,()->attempt(this::render));
         app.window().setOnCloseRequest(e->{
-            if((studio.unsaved()||writing.unsaved())&&!confirm(app,t("Закрыть приложение и потерять несохранённый код?","Close and discard unsaved code?"))){e.consume();return;}
-            writing.clear();studio.clear();
+            if((studio.unsaved()||writing.unsaved()||advanced.unsaved())&&!confirm(app,t("Закрыть приложение и потерять несохранённый код?","Close and discard unsaved code?"))){e.consume();return;}
+            advanced.clear();writing.clear();studio.clear();
         });
         independent=dao.independentWork();progress=dao.progress();pending=dao.pendingPractice();reviews=dao.reviews();
         plan=dao.plan();
@@ -185,9 +188,9 @@ public class MainController {
     }
     private void render()throws Exception{render(0);}
     private void render(int direction)throws Exception{
-        writing.cancel();
+        advanced.cancel();writing.cancel();
         updateHeader();
-        Node panel=switch(page){case 1->inPractice()?adaptiveView():study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();case 7->path();case 8->writing.finalView(app,lesson(),()->attempt(()->go(7)));
+        Node panel=switch(page){case 9->advanced.view(plan.course());case 1->inPractice()?adaptiveView():study();case 2->notebook();case 3->stats();case 4->profile();case 5->studio.view();case 7->path();case 8->writing.finalView(app,lesson(),()->attempt(()->go(7)));
             case 6->writing.view(app,lesson(),()->attempt(()->go(6)),()->attempt(()->go(1)),
                 ()->attempt(()->advance(lesson())),ok->attempt(()->recordResult(NaviMemory.Activity.WRITING,ok?null:NaviMemory.Kind.OUTPUT,0)),
                 ()->memories.stream().filter(m->m.lesson()==id&&(m.activity()==NaviMemory.Activity.GUIDED||m.activity()==NaviMemory.Activity.WRITING)).findFirst().orElse(null),
@@ -275,11 +278,14 @@ public class MainController {
         }
         return panel;
     }
+    private String stepTitle(int key){
+        return key>=Lesson.TOTAL?new PathLab(plan.course(),key-Lesson.TOTAL,app.english).title:new Lesson(key,app.english).title();
+    }
     private void finishDay(int completed)throws Exception{
-        scheduleTomorrow(completed);
-        var topic=new Lesson(completed,app.english);
+        if(completed<Lesson.TOTAL)scheduleTomorrow(completed);
+        var topic=stepTitle(completed);
         var summary=box("card",label(t("На сегодня всё","Done for today"),"heading"),
-            label(t("Завтра повторим тему «","Tomorrow we’ll revisit “")+topic.title()+t("».","”."),"body"),
+            label(t("Завтра повторим тему «","Tomorrow we’ll revisit “")+topic+t("».","”."),"body"),
             row(button(t("На главную","Home"),"outline",()->go(0)),
                 button(t("Напоминать по Gmail","Set up Gmail reminders"),"plain",()->new MailSettings(app).show())));
         content.getChildren().setAll(frame(summary));scroll.setVvalue(0);
@@ -291,6 +297,7 @@ public class MainController {
         launch.setId("finalChallenge");
         var queue=due();
         var rail=new VBox(10);
+        rail.getChildren().add(expand(button(t("Уроки 33–80","Lessons 33–80"),"selected",()->{advanced.select(-1);go(9);})));
         if(at(id).complete()&&!independent.contains(id)){
             int key=id;
             rail.getChildren().addAll(label(t("Урок пройден. Получится ли написать программу самостоятельно?","Prediction complete. Can you write the program yourself?"),"body"),
@@ -302,7 +309,7 @@ public class MainController {
         attempt(()->{
             int step=completedKey(LocalDate.now());
             if(step>=0)rail.getChildren().addAll(
-                label(t("Цель дня выполнена. Завтра повторим тему «","Goal reached. Tomorrow we’ll revisit “")+new Lesson(step,app.english).title()+t("».","”."),"muted"),
+                label(t("Цель дня выполнена. Завтра повторим тему «","Goal reached. Tomorrow we’ll revisit “")+stepTitle(step)+t("».","”."),"muted"),
                 expand(button(t("Закончить","Finish"),"selected",()->finishDay(step))));
         });
         var trail=new CourseTrail(app,plan,courseProgress(),launch,
@@ -418,7 +425,8 @@ public class MainController {
         var current=new Lesson(key,app.english);
         var milestones=Milestones.from(courseProgress(),now);
         var intro=label(t("Привет, ","Hi, ")+identity.nickname(),"heading");intro.setMinWidth(0);
-        var hello=row(intro,gap());
+        var browse=button(t("Уроки 33–80  →","Lessons 33–80  →"),"outline",()->{advanced.select(-1);go(9);});
+        var hello=row(intro,gap(),browse);
         String action=switch(focus.action()){
             case FINISH -> t("Закрепить тему","Finish practice");
             case REPAIR -> t("Разобрать ошибку","Review mistake");
@@ -462,14 +470,18 @@ public class MainController {
         }
         var v=frame(hello,hero,dailySummary(now,days,done,goal));v.setSpacing(16);
         if(done>0){
-            var topic=new Lesson(completed,app.english);
+            var topic=stepTitle(completed);
             var end=button(t("Закончить","Finish"),"primary",()->finishDay(completed));
             end.setId("finishDay");
-            v.getChildren().add(1,box("card",row(expand(label(t("На сегодня всё. Завтра повторим тему «","Done for today. Tomorrow we’ll revisit “")+topic.title()+t("».","”."),"sub")),end)));
+            v.getChildren().add(1,box("card",row(expand(label(t("На сегодня всё. Завтра повторим тему «","Done for today. Tomorrow we’ll revisit “")+topic+t("».","”."),"sub")),end)));
         }
         var review=reviewLinks();
         if(review!=null)v.getChildren().add(review);
+        var beyond=advanced.summary(plan.course());
         chapter.getChildren().add(0,row(pathButton,gap()));
+        if(done==0)v.getChildren().add(dailyExercise(now,focus));
+        if(!dao.extended(plan.course()).isEmpty()||plan.remaining(progress)==0)v.getChildren().add(beyond);
+        else chapter.getChildren().add(beyond);
         v.getChildren().add(chapter);
         var bookmarks=new FlowPane(10,10);
         for(int i=0;i<Lesson.TOTAL;i++)if(at(i).bookmark()&&new Lesson(i,true).course()==plan.course()){
@@ -478,6 +490,45 @@ public class MainController {
         }
         if(!bookmarks.getChildren().isEmpty())v.getChildren().addAll(label(t("Закладки","Bookmarks"),"sub"),bookmarks);
         return v;
+    }
+    private VBox dailyExercise(LocalDate date,DailyFocus focus){
+        var pool=courseProgress().entrySet().stream().filter(e->e.getValue().complete()).map(Map.Entry::getKey).sorted().toList();
+        int key=pool.isEmpty()||focus.action()==DailyFocus.Action.REPAIR||focus.action()==DailyFocus.Action.REVIEW?
+            focus.key():pool.get(Math.floorMod(date.toEpochDay(),pool.size()));
+        var l=new Lesson(key,app.english);
+        var block=box("card");
+        var open=button(t("Попробовать","Try it"),"selected",()->{});
+        var title=label(t("Задание дня   ·   ","Daily challenge   ·   ")+l.title(),"sub");
+        block.getChildren().add(row(title,gap(),open));
+        open.setOnAction(e->{
+            int i=Math.floorMod(date.toEpochDay()+key,3);
+            int start=3+Math.floorMod(date.getDayOfYear()+key,12);
+            String code=l.workshop()?l.lab(i).example():l.codeFrom(start,2+i);
+            String answer=l.workshop()?l.lab(i).output():""+l.resultFrom(start,2+i);
+            var field=new TextField();field.setPromptText(t("Что появится на экране?","Predict the output"));field.setId("dayAnswer");
+            var feedback=label("","body");
+            var check=button(t("Сверить","Check"),"primary",()->{});
+            check.setDisable(true);field.textProperty().addListener((o,a,b)->check.setDisable(b.isBlank()));
+            check.setOnAction(event->attempt(()->{
+                boolean ok=answer.equals(field.getText().strip());
+                dao.record(key,null,NaviMemory.Activity.RECALL,ok?null:NaviMemory.Kind.CONCEPT,0);
+                memories=dao.memories();
+                if(ok){
+                    dao.completeStep(key,LocalDate.now());
+                    var previous=reviews.get(key);
+                    var r=previous==null?new CoursePath.Review(LocalDate.now().plusDays(1),0):
+                        previous.due().isAfter(LocalDate.now())?previous:previous.answer(true,LocalDate.now());
+                    dao.review(key,r);reviews.put(key,r);go(0);
+                }else{
+                    feedback.setText(AdaptivePractice.hint(l));Motion.withNavi(feedback,false,app.motion);
+                    field.selectAll();field.requestFocus();
+                }
+            }));
+            field.setOnAction(event->check.fire());
+            block.getChildren().setAll(title,box("editor",label(code,"codeHead")),row(expand(field),check),feedback);
+            Motion.reveal(block,app.motion);field.requestFocus();
+        });
+        return block;
     }
     private void scheduleTomorrow(int key)throws Exception{
         var tomorrow=LocalDate.now().plusDays(1);
@@ -525,6 +576,7 @@ public class MainController {
             b.setMinWidth(0);b.setWrapText(true);
             b.setAlignment(Pos.CENTER_LEFT);side.getChildren().add(expand(b));
         }
+        side.getChildren().addAll(new Separator(),expand(button(t("Уроки 33–80 →","Lessons 33–80 →"),"plain",()->{advanced.select(-1);go(9);})));
         var previous=button("","plain",()->open(Lesson.key(l.course(),l.position()-1)));
         previous.setDisable(l.position()==0);
         previous.setGraphic(glyph("M12 2L5 9L12 16"));
@@ -538,7 +590,7 @@ public class MainController {
         bookmark.setGraphic(glyph("M3 2H16V19L9.5 14L3 19Z"));
         bookmark.setAccessibleText(at(id).bookmark()?t("Убрать закладку","Remove bookmark"):t("В закладки","Bookmark"));
         for(var control:List.of(previous,next,bookmark))control.setTooltip(new Tooltip(control.getAccessibleText()));
-        var top=row(previous,label(t("Урок ","Lesson ")+(l.position()+1)+" / "+Lesson.SIZE,"muted"),next,
+        var top=row(previous,label(t("Основы · ","Basics · ")+(l.position()+1)+" / "+Lesson.SIZE,"muted"),next,
             gap(),button("+ "+t("Заметка","Note"),"outline",()->edit(null)),bookmark);
         top.setSpacing(4);
         var tabs=row();tabs.setSpacing(6);
@@ -1038,8 +1090,9 @@ public class MainController {
             expand(new ProgressBar(count(course)/(double)Lesson.SIZE)),label(count(course)+" / "+Lesson.SIZE,"muted")));
         var now=LocalDate.now();
         var days=now.minusDays(6).datesUntil(now.plusDays(1)).toList();
+        var work=dao.extended(course);
         var solved=days.stream().mapToLong(day->progress.values().stream()
-            .filter(p->day.toString().equals(p.solved())).count()).toArray();
+            .filter(p->day.toString().equals(p.solved())).count()+work.values().stream().filter(p->day.equals(p.solved())).count()).toArray();
         long peak=Math.max(1,Arrays.stream(solved).max().orElse(0));
         var week=row();
         week.setId("weekChart");
@@ -1060,7 +1113,41 @@ public class MainController {
         }
         var summary=row(label(t("За последние 7 дней","Last 7 days"),"heading"),gap(),
             label(t("Решено  ","Solved  ")+Arrays.stream(solved).sum(),"sub"));
-        v.getChildren().addAll(box("card",summary,week),details);
+        var dates=dao.studyDays(course);
+        long active=days.stream().filter(dates::contains).count();
+        long lastWeek=days.stream().filter(d->dates.contains(d.minusWeeks(1))).count();
+        var report=box("card",summary,week,label(t("Дней с практикой за неделю  ","Practice days this week  ")+active+" / 7   ·   "+
+            t("Неделей раньше  ","Previous week  ")+lastWeek+" / 7","muted"));
+        var weeklyFocus=DailyFocus.choose(plan,this.progress,pending,memories,reviews,now);
+        var suggested=new Lesson(weeklyFocus.key(),app.english);
+        var weeklyAction=button(weeklyFocus.action()==DailyFocus.Action.CHALLENGE?t("Испытание","Challenge"):suggested.title(),"selected",()->follow(weeklyFocus));
+        report.getChildren().add(row(expand(label(active==0?t("Начни с одного короткого задания.","Start with one short exercise."):
+            active>lastWeek?t("На этой неделе ты занимаешься чаще. Попробуй объяснить следующий пример без подсказок.","More active days this week. Try explaining the next example without hints."):
+            t("Для следующего занятия Navi предлагает вернуться к практике.","Navi recommends this for your next session."),"body")),weeklyAction));
+        var calendar=new GridPane();calendar.setHgap(5);calendar.setVgap(5);
+        var beginning=now.minusDays(now.getDayOfWeek().getValue()-1).minusWeeks(4);
+        for(int i=0;i<35;i++){
+            var date=beginning.plusDays(i);
+            var cell=label(""+date.getDayOfMonth(),"studyMark");cell.setAlignment(Pos.CENTER);
+            if(dates.contains(date))cell.getStyleClass().add("activeDay");
+            if(date.equals(now))cell.getStyleClass().add("currentDay");
+            if(date.isAfter(now))cell.setOpacity(.35);
+            var caption=date.toString()+(dates.contains(date)?t(" · занятие"," · active"):"");
+            cell.setAccessibleText(caption);Tooltip.install(cell,new Tooltip(caption));
+            if(i<7)calendar.add(label(date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT,locale),"dayName"),i,0);
+            calendar.add(cell,i%7,1+i/7);
+        }
+        var medals=box("card",label(t("Достижения","Milestones"),"heading"));
+        int combined=(int)count(course)+(int)work.values().stream().filter(StudyDao.Work::done).count();
+        medals.getChildren().add(label(t("Пройдено  ","Completed  ")+combined+" / 80","sub"));
+        int longest=0,length=0;LocalDate previous=null;
+        for(var d:new TreeSet<>(dates)){length=d.minusDays(1).equals(previous)?length+1:1;longest=Math.max(longest,length);previous=d;}
+        boolean project=work.entrySet().stream().anyMatch(e->e.getKey()%4==3&&e.getValue().done());
+        var names=List.of(t("Первый урок","First lesson"),t("Свой код","Own code"),t("Три дня подряд","Three-day streak"),t("Самостоятельный проект","Independent project"));
+        var unlocked=List.of(combined>0,written>0,longest>=3,project);
+        for(int i=0;i<names.size();i++)medals.getChildren().add(label((unlocked.get(i)?"✓   ":"○   ")+names.get(i),unlocked.get(i)?"good":"muted"));
+        var calendarCard=box("card",label(t("Календарь занятий","Activity calendar"),"heading"),calendar);
+        v.getChildren().addAll(report,row(expand(calendarCard),expand(medals)),advanced.summary(course),details);
         return v;
     }
     private VBox profile(){
@@ -1084,7 +1171,7 @@ public class MainController {
             if(file!=null){db.backup(file.toPath());status.setManaged(true);status.setText(t("Копия сохранена","Backup saved"));}
         });
         var restore=button(t("Восстановить","Restore"),"outline",()->{
-            if((studio.unsaved()||writing.unsaved())&&!confirm(app,t(
+            if((studio.unsaved()||writing.unsaved()||advanced.unsaved())&&!confirm(app,t(
                 "После восстановления несохранённый код исчезнет. Продолжить?",
                 "Restoring will discard unsaved code. Continue?")))return;
             if(Ui.restore(app))logout();
@@ -1096,7 +1183,7 @@ public class MainController {
             item.setOnAction(e->control.fire());data.getItems().add(item);
         }
         var exit=button(t("Выйти","Sign out"),"plain",()->{
-            if(!(studio.unsaved()||writing.unsaved())||confirm(app,t("Выйти и потерять несохранённый код?","Sign out and discard unsaved code?")))logout();
+            if(!(studio.unsaved()||writing.unsaved()||advanced.unsaved())||confirm(app,t("Выйти и потерять несохранённый код?","Sign out and discard unsaved code?")))logout();
         });
         var identityBox=box("identityCard");
         if(profileDraft==null)showIdentity(identityBox);else editIdentity(identityBox);
@@ -1169,7 +1256,7 @@ public class MainController {
         input.requestFocus();input.selectAll();
     }
     private void logout()throws Exception{
-        writing.clear();studio.clear();
+        advanced.clear();writing.clear();studio.clear();
         app.window().setOnCloseRequest(null);
         app.window().getScene().setOnKeyPressed(null);
         content.getChildren().clear();header.getChildren().clear();progress.clear();reviews.clear();name=null;dao=null;

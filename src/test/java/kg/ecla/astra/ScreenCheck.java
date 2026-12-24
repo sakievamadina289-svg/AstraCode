@@ -241,7 +241,8 @@ class ScreenCheck {
                 assertEquals(7,root().lookupAll(".studyMark").size());
                 assertEquals("0 дней",((Label)root().lookup("#streakCount")).getText());
                 assertEquals("Первый вывод",((Label)root().lookup("#recommendedLesson")).getText());
-                shot("home");pressId("themeToggle");
+                shot("home");click("Попробовать");
+                assertNotNull(root().lookup("#dayAnswer"));pressId("themeToggle");
             });
             Thread.sleep(400);
             fx(()->{shot("dark-home");pressId("themeToggle");pressId("naviToday");});
@@ -874,6 +875,34 @@ class ScreenCheck {
                     progress.localToScene(progress.getCenterX(),progress.getCenterY()));
                 assertTrue(progress.getLength()<0);
                 assertTrue(root().lookupAll(".label").stream().anyMatch(node->((Label)node).getText().startsWith("PYTHON")));
+                pressId("advancedPath");
+            });
+            Thread.sleep(600);
+            fx(()->{
+                assertNotNull(root().lookup("#advanced47"));
+                shot("extended-catalogue");
+                pressId("advanced1");
+                click("seat = n");click("column = seat % 4");click("return column");
+                pressId("checkOrder");assertNotNull(root().lookup(".positive"));
+                click("Next lesson →");
+            });
+            Thread.sleep(650);
+            fx(()->{
+                shot("extended-debug");
+                ((CodeArea)root().lookup("#source")).replaceText("return (n + 3) // 4");
+                Platform.runLater(this::approveTestDialog);pressId("pathRun");
+            });
+            awaitNode("#why");
+            fx(()->{
+                ((TextField)root().lookup("#value0")).setText("4");
+                ((TextField)root().lookup("#why")).setText("Each car carries four people and the last one may have spare seats.");
+                pressId("compare");pressId("compare");
+                assertNotNull(root().lookup(".positive"));click("Progress");
+            });
+            Thread.sleep(500);
+            fx(()->{
+                assertNotNull(root().lookup("#advancedStart"));
+                var pane=(ScrollPane)root().lookup("#scroll");if(pane!=null)pane.setVvalue(.75);
                 pressId("openProfile");
             });
             Thread.sleep(480);

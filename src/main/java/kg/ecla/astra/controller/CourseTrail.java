@@ -140,8 +140,9 @@ final class CourseTrail extends HBox {
         var locate=new Button(finished?t("К финалу","Show finale"):t("К текущему уроку","Show current lesson"));
         locate.setId("locateLesson");locate.getStyleClass().add("outline");
         locate.setOnAction(e->{if(range()>0)slide(focusOffset()/range(),520);});
-        var side=box("trailSide",info,expand(locate),menu);
+        var side=box("trailSide",info,expand(locate));
         if(review!=null)side.getChildren().add(review);
+        side.getChildren().add(menu);
         var rail=new ScrollPane(side);rail.setFitToWidth(true);rail.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         rail.setMinWidth(324);rail.setPrefWidth(340);rail.setMaxWidth(340);
         getChildren().addAll(expand(viewport),rail);

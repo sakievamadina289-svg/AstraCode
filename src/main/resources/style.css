@@ -460,3 +460,12 @@
 }
 .currentDay {-fx-border-color:-accent;-fx-border-width:1.5;-fx-text-fill:-accent;}
 .activeDay {-fx-background-color:-accent;-fx-text-fill:-on-accent;-fx-font-size:16px;}
+
+.practicePage .practiceTile {-fx-padding:15 16;-fx-background-radius:14;-fx-border-radius:14;}
+.practicePage .practiceTile:hover {-fx-background-color:-soft;-fx-border-color:-accent;}
+.practicePage .practiceTile .tag {-fx-min-width:30;-fx-font-size:13px;}
+.practicePage .practiceTile .sub {-fx-font-size:15px;}
+.practicePage .titled-pane>.title {-fx-background-color:-soft;-fx-background-radius:12;-fx-padding:12;}
+.practicePage .titled-pane>.title>.text {-fx-fill:-ink;}
+.practicePage .titled-pane>.content {-fx-background-color:-canvas;-fx-border-color:transparent;}
+.practicePage .editor .codeHead {-fx-line-spacing:5;}

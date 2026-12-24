@@ -205,7 +205,7 @@ public final class PathLab {
     }
     public List<Integer> probes(){
         var result=new ArrayList<>(List.of(0,1,2,3,4,5,6,7,8,9,10,11,12,13,16,21,27));
-        if(index>=44)result.add(30);
+        result.add(30);
         return result;
     }
     public String program(String body){

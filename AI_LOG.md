@@ -252,3 +252,11 @@ OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
 Prompt summary — Improve the learning experience, Navi, course content, visual design, motivation and verify Capstone requirements.
 
 Added 48 more activities for each of five languages. The first order exercise on overriding had too few lines for its interaction. Separated the method call and return. PathLabTest executed every reference implementation on the installed runtimes. StorageTest checks course isolation, backup and spaced repetition.
+
+## 2026-12-24 · JavaFX learning flow and motivation
+
+OpenAI. (2026). Codex (GPT-6) [AI coding assistant]. https://openai.com/codex/
+
+Prompt summary — Improve the learning experience, Navi, course content, visual design, motivation and verify Capstone requirements.
+
+Integrated the extended catalogue, source editor and prediction forms with new daily challenges, weekly comparisons, activity calendar and milestones. The first catalogue showed only one chapter on screen. After constraining card height and rechecking the screenshot, two sections fit. Verified with 51 tests including real toolchains and a separate JavaFX ScreenCheck using temporary data. The exercise model shares some concepts across all five languages. Classifying explanations remains advisory.

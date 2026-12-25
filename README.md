@@ -4,7 +4,7 @@
 
 The capstone tag is v1.0.0. The product version is 2.17.0. The installer includes the Java runtime for the interface. Student programs use external language tools.
 
-Screencast pending student narration.
+[Watch the narrated AstraCode demo on Google Drive (7 min 16 sec)](https://drive.google.com/file/d/1MUqMrJ4DvKU7LPqMZeI-vP_optAkQYrz/view?usp=sharing)
 
 Offline Windows learning app for five languages. Each course has 32 basic lessons and 48 additional activities across 12 modules. The modules share goals across languages with language-specific code. Choose Lessons 33–80 from Home or Lessons. Each module has a prediction, ordering task, debugging task and independent project. The last two run as functions over 18 inputs. Beginner plans start at First output. Switch stages in Lessons. In the guided workshops, compare three inputs, complete numbered code fragments, predict the output and copy the full program after solving. One completed unit counts once even when repeated. The 20 project slots include shared learning tasks across languages. Final challenges cover a quiz score, order revenue, popular posts, missed step goals and game rewards. Guided exercises still use an authored lesson model. The separate Editor compiles or interprets full single-file programs locally. Navi matches common diagnostics using local rules. No remote AI service receives your source.
 
@@ -149,7 +149,7 @@ Opening Notes joins notes to lessons. The table supports add, edit, confirmed de
 - [Russian walkthrough for code review](WALKTHROUGH-RU.md)
 - [Demo and presentation outline](DEMO.md)
 
-The student-narrated screencast, final slides, clean Windows installation check, instructor access and the GitHub Release and Moodle submission are outstanding. No screencast URL is available yet.
+The repository and Windows release are public. The video is available to anyone with the link. Testing installation on a clean Windows PC without Java and submitting the files on Moodle remain separate checks.
 
 ## Navi in 1.4
 
